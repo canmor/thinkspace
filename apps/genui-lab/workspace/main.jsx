@@ -93,6 +93,8 @@ function checkRenderer(frame) {
 function Interactive({ artifact, onChange, onChangeFrame, onError, disabled }) {
   const [frame, setFrame] = useState(null),
     session = React.useRef(null);
+  const dragging = React.useRef(false);
+  const pending = React.useRef(new Map());
   const [epoch, reopen] = useState(0);
   useEffect(() => {
     let active = true;
@@ -118,28 +120,34 @@ function Interactive({ artifact, onChange, onChangeFrame, onError, disabled }) {
     };
   }, [artifact.id, artifact.revision, epoch]);
   if (!frame) return <p>Validating artifact…</p>;
+  function change(key, value) {
+    pending.current.set(key, value);
+    if (dragging.current) return;
+    onChange(async () => {
+      dragging.current = true;
+      try {
+        while (pending.current.size) {
+          const [binding, latest] = pending.current.entries().next().value;
+          pending.current.delete(binding);
+          const next = await session.current.request({
+            kind: "change", key: binding, value: latest,
+          });
+          setFrame(next);
+          await onChangeFrame(next);
+        }
+      } catch (error) {
+        pending.current.clear();
+        reopen(n => n + 1);
+        throw error;
+      } finally {
+        dragging.current = false;
+      }
+    });
+  }
   return (
-    <fieldset disabled={disabled}>
+    <fieldset disabled={disabled && !dragging.current}>
       <ArtifactBoundary onFailure={onError}>
-        <Surface
-          frame={frame}
-          change={(key, value) =>
-            onChange(async () => {
-              try {
-                const f = await session.current.request({
-                  kind: "change",
-                  key,
-                  value,
-                });
-                await onChangeFrame(f);
-                setFrame(f);
-              } catch (e) {
-                reopen((n) => n + 1);
-                throw e;
-              }
-            })
-          }
-        />
+        <Surface frame={frame} change={change} />
       </ArtifactBoundary>
     </fieldset>
   );
@@ -207,7 +215,7 @@ function Canvas({ w, select, selected, move }) {
   );
 }
 function App() {
-  const [record, setRecord] = useState(null),
+  const [, setRecord] = useState(null),
     [list, setList] = useState([]),
     [selected, select] = useState("");
   const [name, setName] = useState("Architecture Exploration"),
@@ -217,7 +225,9 @@ function App() {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const lock = React.useRef(false);
-  const w = record?.value,
+  const committed = React.useRef(null);
+  const interaction = React.useRef(null);
+  const w = committed.current?.value,
     c = w?.conversations.find((x) => x.id === selected),
     a = w?.artifacts.find((x) => x.id === selected);
   async function run(fn) {
@@ -226,6 +236,7 @@ function App() {
     setBusy(true);
     setError("");
     try {
+      if (interaction.current) await interaction.current;
       await fn();
     } catch (e) {
       setError(e.message);
@@ -234,7 +245,15 @@ function App() {
       setBusy(false);
     }
   }
+  function runInteraction(fn) {
+    if (lock.current || interaction.current) return;
+    interaction.current = fn().catch(error => {
+      setRecord(committed.current);
+      setError(error.message);
+    }).finally(() => { interaction.current = null; });
+  }
   async function open(r) {
+    committed.current = r;
     setRecord(r);
     select(r.value.conversations[0].id);
     setDraft("");
@@ -250,29 +269,32 @@ function App() {
         await open(await api("read", { id: last }));
     });
   }, []);
-  async function persist(next) {
+  async function persist(next, notify = true) {
     const { revision } = await api("save", {
       value: next,
-      revision: record.revision,
+      revision: committed.current.revision,
     });
-    setRecord({ value: next, revision });
+    committed.current = {value: next, revision};
+    if (notify) setRecord(committed.current);
   }
   function mutate(fn) {
     return run(async () => {
-      const next = structuredClone(w);
+      const next = structuredClone(committed.current.value);
       const id = await fn(next);
       await persist(next);
       if (typeof id === "string") select(id);
     });
   }
   async function saveFrame(art, frame) {
-    const next = structuredClone(w),
+    const next = structuredClone(committed.current.value),
       target = next.artifacts.find((x) => x.id === art.id);
     target.state = frame.state;
     target.projection = frame.items;
-    await persist(next);
+    await persist(next, false);
   }
   async function send() {
+    const record = committed.current, w = record.value;
+    const a = w.artifacts.find(item => item.id === selected);
     const next = structuredClone(w),
       node = next.conversations.find(
         (x) => x.id === (c?.id || a.origin.conversation),
@@ -413,7 +435,7 @@ function App() {
     return (
       <Interactive
         artifact={art}
-        onChange={run}
+        onChange={runInteraction}
         onChangeFrame={(frame) => saveFrame(art, frame)}
         onError={setError}
         disabled={busy || frozen}
@@ -428,9 +450,10 @@ function App() {
           aria-label="Workspace"
           value={w?.id || ""}
           disabled={busy}
-          onChange={(e) =>
-            run(async () => open(await api("read", { id: e.target.value })))
-          }
+          onChange={e => {
+            const id = e.target.value;
+            run(async () => open(await api("read", {id})));
+          }}
         >
           <option value="" disabled>
             Workspaces
@@ -487,13 +510,11 @@ function App() {
                 }
                 w={w}
                 selected={selected}
-                select={(id) => {
-                  if (!busy) {
+                select={(id) => run(async () => {
                     select(id);
                     setDraft("");
                     setRef("");
-                  }
-                }}
+                })}
                 move={(id, p) =>
                   mutate((next) => {
                     next.positions[id] = p;
@@ -712,7 +733,7 @@ function App() {
                       const s = sources.find((x) => x.id === ref);
                       try {
                         const values = s.artifact
-                          ? [await artifactValue(s.artifact)]
+                          ? [await artifactValue(next.artifacts.find(item => item.id === s.artifact.id))]
                           : s.values;
                         next.conversations
                           .find((n) => n.id === c.id)

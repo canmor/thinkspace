@@ -115,6 +115,43 @@ try {
   const slider = page.getByRole("slider").first();
   const before = (await record()).value.generations.length;
   const movement = Date.now();
+  if (!live) {
+    // Hold a single gesture across delayed writes, including its final input.
+    const delaySave = async route => {
+      if (route.request().postDataJSON().op === "save")
+        await new Promise(resolve => setTimeout(resolve, 120));
+      await route.continue();
+    };
+    await page.route("**/api", delaySave);
+    await slider.scrollIntoViewIfNeeded();
+    const box = await slider.boundingBox();
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.4, y);
+    await page.evaluate(() => {
+      window.sliderChromeChanges = 0;
+      const observer = new MutationObserver(records => { window.sliderChromeChanges += records.length; });
+      for(const el of document.querySelectorAll("header, aside, section > button:last-child"))
+        observer.observe(el,{attributes:true,childList:true,characterData:true,subtree:true});
+      window.sliderChromeObserver = observer;
+    });
+    await page.mouse.down();
+    try {
+      await page.mouse.move(box.x + box.width * 0.6, y, {steps: 4});
+      await expect(slider).toBeEnabled();
+      await expect.poll(() => table.innerText()).not.toBe(rankingBefore);
+      await page.mouse.move(box.x + box.width - 1, y, {steps: 12});
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(slider).toHaveValue("100");
+    await expect(button("Open as workspace artifact")).toBeEnabled();
+    await expect.poll(async () => (await record()).value.artifacts[0].state.a).toBe(100);
+    assert.equal(await page.evaluate(() => {
+      window.sliderChromeObserver.disconnect();
+      return window.sliderChromeChanges;
+    }),0,"slider persistence changed unrelated workspace controls");
+    await page.unrouteAll({behavior: "wait"});
+  }
   await slider.fill("0");
   await expect(slider).toHaveValue("0");
   await expect.poll(() => table.innerText()).not.toBe(rankingBefore);
