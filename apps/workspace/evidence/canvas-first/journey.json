@@ -1,0 +1,794 @@
+{
+  "observed": {
+    "AC-01": "Selection and capture kept Exploration as the input target.",
+    "AC-02": "Live a=70, stored capture a=60 and source-change warning visible.",
+    "AC-04": "Focus kept its binding and reused the Canvas input and attachment.",
+    "AC-06": "The saved later draft survived result publication.",
+    "AC-17": "The new drag coordinates, slider state and assistant message all survived.",
+    "AC-03": "Updated request captured 75, earlier request stayed at 60, live moved to 78.",
+    "AC-07": "Keeping, replacing and canceling fork drafts left the original Topic, draft and requests intact.",
+    "AC-09": "Three Canvas nodes appeared. The submitted history ended at its original anchor.",
+    "AC-11": "Only the earlier 60 capture survived the anchor cutoff.",
+    "AC-12": "The Artifact origin stayed at the original message and conversation IDs.",
+    "AC-20": "Canvas-only capture, send and fork all completed with Focus closed.",
+    "AC-08": "Cancel preserved the intentionally chosen branch input target and draft.",
+    "AC-05": "Original reply returned to Exploration while the branch draft was active.",
+    "AC-22": "Invalid revision failed, a concurrent change caused conflict, and a later valid revision preserved 82.",
+    "AC-18": "The saved ForkDraft, anchor and second Artifact capture reopened with the rest of the workspace and made no Provider call."
+  },
+  "captures": {
+    "AC-02/06": [
+      {
+        "role": "system",
+        "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+      },
+      {
+        "role": "user",
+        "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"attachment\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]}],\"excluded\":[]}}"
+      },
+      {
+        "role": "user",
+        "content": "Compare with the attached matrix"
+      }
+    ],
+    "AC-03": [
+      {
+        "role": "system",
+        "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+      },
+      {
+        "role": "user",
+        "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"},{\"id\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Anchor answer\"},{\"id\":\"e78943fb-d131-463d-a0c3-d8802480489a\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Anchor answer\\\"}]}\",\"generation\":\"90ce0b08-482a-4f4c-8c98-6d76e2bb4b22\",\"replyTo\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"8b7607c3-1d22-4357-9f26-061ae483f088\",\"representation\":\"artifact\",\"scope\":\"attachment\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":75,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":75}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.296296296296296},{\"label\":\"Tauri\",\"score\":7.444444444444445},{\"label\":\"Electron\",\"score\":6.666666666666667}]}}]}]}],\"excluded\":[]}}"
+      },
+      {
+        "role": "user",
+        "content": "Later materials"
+      }
+    ],
+    "AC-09/11": [
+      {
+        "role": "system",
+        "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+      },
+      {
+        "role": "user",
+        "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"47dabcef-04c9-40d2-b56e-d6d553b95d2a\",\"snapshot\":\"47dabcef-04c9-40d2-b56e-d6d553b95d2a\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"},{\"id\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Anchor answer\"},{\"id\":\"e78943fb-d131-463d-a0c3-d8802480489a\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Anchor answer\\\"}]}\",\"generation\":\"90ce0b08-482a-4f4c-8c98-6d76e2bb4b22\",\"replyTo\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]}],\"excluded\":[]}}"
+      },
+      {
+        "role": "user",
+        "content": "Follow the anchor into a branch"
+      }
+    ]
+  },
+  "readback": {
+    "conversations": [
+      {
+        "id": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+        "parent": null,
+        "messages": [
+          {
+            "id": "d5c3ed81-7306-4dcb-93e4-87a01dc9f418",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "user"
+          },
+          {
+            "id": "13fd48bf-0a3e-49a2-ad71-fbcb81b4163c",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "assistant",
+            "generation": "0f8bc3b5-7cfd-4061-93c1-946bf1ff532c"
+          },
+          {
+            "id": "f1ebc2bd-5d0a-42e8-bbf6-5705ae428272",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "user"
+          },
+          {
+            "id": "6fd013c6-f65a-4c87-805f-6764cfca45a0",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "assistant",
+            "generation": "b95b407e-524d-47e6-a0ad-40b3fc4a35a3"
+          },
+          {
+            "id": "ee2f4bc3-1f1b-4228-a9e2-0c32206091f7",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "user"
+          },
+          {
+            "id": "e78943fb-d131-463d-a0c3-d8802480489a",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "assistant",
+            "generation": "90ce0b08-482a-4f4c-8c98-6d76e2bb4b22"
+          },
+          {
+            "id": "862be743-3eb8-48dd-aefc-928a681fa7e0",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "user"
+          },
+          {
+            "id": "672c563b-37ff-4b77-93ee-5f3f398dcda3",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "assistant",
+            "generation": "342638d1-9499-43af-9d5c-07b146490747"
+          },
+          {
+            "id": "fd08afe0-14fd-4750-afac-8fdb41b5e694",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "user"
+          },
+          {
+            "id": "c4f06087-027f-4778-ac2b-a6cb24d89d97",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "assistant",
+            "generation": "0e021357-a7be-4a63-888d-fbb2f7c212c6"
+          },
+          {
+            "id": "a6344fa0-f304-4a62-bc83-ed1485ad4867",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "user"
+          },
+          {
+            "id": "f656be52-2e4c-4ea6-86ed-ae3aa8aa24c5",
+            "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+            "role": "assistant",
+            "generation": "bc8415af-906f-4446-9137-fb5ad3055d26"
+          }
+        ]
+      },
+      {
+        "id": "47dabcef-04c9-40d2-b56e-d6d553b95d2a",
+        "parent": {
+          "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+          "message": "e78943fb-d131-463d-a0c3-d8802480489a"
+        },
+        "messages": [
+          {
+            "id": "acc1ed52-1592-4c67-bce3-3e8790c7d509",
+            "conversation": "47dabcef-04c9-40d2-b56e-d6d553b95d2a",
+            "role": "user"
+          },
+          {
+            "id": "991048a4-d4b7-49d4-b75a-2fc4a78f4475",
+            "conversation": "47dabcef-04c9-40d2-b56e-d6d553b95d2a",
+            "role": "assistant",
+            "generation": "0680b312-4f4c-400a-ad83-2a50a1bdc8b0"
+          }
+        ]
+      }
+    ],
+    "segments": [
+      {
+        "id": "c3f44536-1e87-468c-8376-ada0eddf8898",
+        "conversationId": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+        "startAfterMessageId": null,
+        "endAtMessageId": "e78943fb-d131-463d-a0c3-d8802480489a",
+        "appendTargetId": null
+      },
+      {
+        "id": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+        "conversationId": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+        "startAfterMessageId": "e78943fb-d131-463d-a0c3-d8802480489a",
+        "endAtMessageId": null,
+        "appendTargetId": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db"
+      },
+      {
+        "id": "47dabcef-04c9-40d2-b56e-d6d553b95d2a",
+        "conversationId": "47dabcef-04c9-40d2-b56e-d6d553b95d2a",
+        "startAfterMessageId": null,
+        "endAtMessageId": null,
+        "appendTargetId": "47dabcef-04c9-40d2-b56e-d6d553b95d2a"
+      }
+    ],
+    "placements": {
+      "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db": {
+        "position": {
+          "x": -910,
+          "y": 0
+        }
+      },
+      "dd9f88ae-f70e-4f0a-a26e-5163b5097f3e": {
+        "position": {
+          "x": 506,
+          "y": 24
+        }
+      },
+      "c3f44536-1e87-468c-8376-ada0eddf8898": {
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "47dabcef-04c9-40d2-b56e-d6d553b95d2a": {
+        "position": {
+          "x": -455,
+          "y": 0
+        }
+      },
+      "68551d43-2b38-4de8-96c5-0985b277075a": {
+        "position": {
+          "x": 0,
+          "y": 1220
+        }
+      },
+      "e43cbb91-f97b-4ef4-837d-608a083c6b20": {
+        "position": {
+          "x": -1365,
+          "y": 0
+        }
+      }
+    },
+    "drafts": {
+      "conversation:47dabcef-04c9-40d2-b56e-d6d553b95d2a": {
+        "target": {
+          "kind": "conversation",
+          "id": "47dabcef-04c9-40d2-b56e-d6d553b95d2a"
+        },
+        "revision": "99ff0b45-ee7a-4c0d-9a65-33d9a2d35a0e",
+        "text": "Edit branch while original waits",
+        "attachments": []
+      },
+      "fork:e43cbb91-f97b-4ef4-837d-608a083c6b20": {
+        "target": {
+          "kind": "fork",
+          "id": "e43cbb91-f97b-4ef4-837d-608a083c6b20"
+        },
+        "revision": "59982399-cee8-4a82-a564-568f3b90922d",
+        "text": "Resume this fork after restart",
+        "attachments": [
+          {
+            "id": "c532ff10-538c-4657-b819-0f5d2c222bce",
+            "source": "68551d43-2b38-4de8-96c5-0985b277075a",
+            "representation": "artifact",
+            "values": [
+              {
+                "revision": 1,
+                "protocol": "oui@1.2.0",
+                "catalog": "1.1",
+                "policy": "1.5.0",
+                "source": "root = Stack([summary, aInput, bInput, cInput, ranking])\nsummary = Text(\"Synthetic scores. Weights are normalized by their total.\")\n$a = 40\naInput = Control(\"Native experience\", 0, 100, [], $a)\n$b = 25\nbInput = Control(\"Lightweight runtime\", 0, 100, [], $b)\n$c = 35\ncInput = Control(\"Delivery efficiency\", 0, 100, [], $c)\ntotal = @Sum([$a, $b, $c])\ndenominator = total == 0 ? 1 : total\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\nvalues = [{label: \"Native Hybrid\", score: native}, {label: \"Tauri\", score: tauri}, {label: \"Electron\", score: electron}]\nranking = Table(total == 0 ? [] : @Sort(values, \"score\", \"desc\"))\n",
+                "state": {
+                  "a": 40,
+                  "b": 25,
+                  "c": 35
+                },
+                "projection": [
+                  {
+                    "type": "Text",
+                    "props": {
+                      "text": "Synthetic scores. Weights are normalized by their total."
+                    }
+                  },
+                  {
+                    "type": "Control",
+                    "binding": "a",
+                    "props": {
+                      "label": "Native experience",
+                      "min": 0,
+                      "max": 100,
+                      "choices": [],
+                      "value": 40
+                    }
+                  },
+                  {
+                    "type": "Control",
+                    "binding": "b",
+                    "props": {
+                      "label": "Lightweight runtime",
+                      "min": 0,
+                      "max": 100,
+                      "choices": [],
+                      "value": 25
+                    }
+                  },
+                  {
+                    "type": "Control",
+                    "binding": "c",
+                    "props": {
+                      "label": "Delivery efficiency",
+                      "min": 0,
+                      "max": 100,
+                      "choices": [],
+                      "value": 35
+                    }
+                  },
+                  {
+                    "type": "Table",
+                    "props": {
+                      "values": [
+                        {
+                          "label": "Native Hybrid",
+                          "score": 8.05
+                        },
+                        {
+                          "label": "Tauri",
+                          "score": 7.6
+                        },
+                        {
+                          "label": "Electron",
+                          "score": 6.9
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "fork": {
+      "id": "e43cbb91-f97b-4ef4-837d-608a083c6b20",
+      "conversationId": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+      "anchor": "c4f06087-027f-4778-ac2b-a6cb24d89d97"
+    },
+    "artifacts": [
+      {
+        "id": "dd9f88ae-f70e-4f0a-a26e-5163b5097f3e",
+        "origin": {
+          "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+          "message": "13fd48bf-0a3e-49a2-ad71-fbcb81b4163c",
+          "block": 0
+        },
+        "revision": 2,
+        "state": {
+          "a": 82,
+          "b": 25,
+          "c": 35
+        }
+      },
+      {
+        "id": "68551d43-2b38-4de8-96c5-0985b277075a",
+        "origin": {
+          "conversation": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db",
+          "message": "f656be52-2e4c-4ea6-86ed-ae3aa8aa24c5",
+          "block": 0
+        },
+        "revision": 1,
+        "state": {
+          "a": 40,
+          "b": 25,
+          "c": 35
+        }
+      }
+    ],
+    "requests": [
+      {
+        "id": "aa188f5d-1be3-4774-8855-026cc902ff80",
+        "draftRevision": "fb7a839b-1efc-4b82-910a-b0a9c7e4a182",
+        "target": {
+          "kind": "conversation",
+          "id": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db"
+        },
+        "status": "succeeded",
+        "attempts": [
+          {
+            "id": "b4a3f63f-02a5-4e9e-9623-4892918b80b4",
+            "status": "succeeded",
+            "generation": "0f8bc3b5-7cfd-4061-93c1-946bf1ff532c"
+          }
+        ]
+      },
+      {
+        "id": "46ef6fff-e33e-4a76-8442-809ec3d1dfa6",
+        "draftRevision": "0adaac9b-c220-4027-ba62-38755dff2803",
+        "target": {
+          "kind": "conversation",
+          "id": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db"
+        },
+        "status": "succeeded",
+        "attempts": [
+          {
+            "id": "4016d28c-e470-4d0f-8356-fbb7d9bb0f95",
+            "status": "succeeded",
+            "generation": "b95b407e-524d-47e6-a0ad-40b3fc4a35a3"
+          }
+        ]
+      },
+      {
+        "id": "90023553-9a18-48b0-ae93-369e11b94999",
+        "draftRevision": "e256d794-1dc7-4339-aa65-a39ce7d6f064",
+        "target": {
+          "kind": "conversation",
+          "id": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db"
+        },
+        "status": "succeeded",
+        "attempts": [
+          {
+            "id": "007bb1f1-2fc2-416a-a14d-52f976c1dd01",
+            "status": "succeeded",
+            "generation": "90ce0b08-482a-4f4c-8c98-6d76e2bb4b22"
+          }
+        ]
+      },
+      {
+        "id": "d0b39922-2d8d-4892-9476-0f3ba8bb5f8d",
+        "draftRevision": "7f2feb46-edad-448c-ac29-ab3cc404bb47",
+        "target": {
+          "kind": "conversation",
+          "id": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db"
+        },
+        "status": "succeeded",
+        "attempts": [
+          {
+            "id": "80e84f6e-4b2a-464a-86ef-04c738f11257",
+            "status": "succeeded",
+            "generation": "342638d1-9499-43af-9d5c-07b146490747"
+          }
+        ]
+      },
+      {
+        "id": "67df41b7-b7c5-4e90-95bd-6cd43e0fe786",
+        "draftRevision": "f43a14c9-b29d-44ed-83e7-b8fda3d46396",
+        "target": {
+          "kind": "conversation",
+          "id": "47dabcef-04c9-40d2-b56e-d6d553b95d2a"
+        },
+        "status": "succeeded",
+        "attempts": [
+          {
+            "id": "763de4a1-5960-480b-82ff-1d6c3ad9af65",
+            "status": "succeeded",
+            "generation": "0680b312-4f4c-400a-ad83-2a50a1bdc8b0"
+          }
+        ]
+      },
+      {
+        "id": "41e30e2e-64cc-4d1f-9773-4ceb22578201",
+        "draftRevision": "7263bc82-0ff5-432a-9d70-1ae202c9b07c",
+        "target": {
+          "kind": "conversation",
+          "id": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db"
+        },
+        "status": "succeeded",
+        "attempts": [
+          {
+            "id": "69f78446-ccda-4df9-ae00-78e3cd519c84",
+            "status": "succeeded",
+            "generation": "0e021357-a7be-4a63-888d-fbb2f7c212c6"
+          }
+        ]
+      },
+      {
+        "id": "bb65ce36-2a90-409c-bd5a-6e946ed9a12d",
+        "draftRevision": "07e19a0e-100e-4005-a0f9-28dc81b71255",
+        "target": {
+          "kind": "conversation",
+          "id": "7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db"
+        },
+        "status": "succeeded",
+        "attempts": [
+          {
+            "id": "e298482b-44d2-48d9-9785-874c55a64887",
+            "status": "succeeded",
+            "generation": "bc8415af-906f-4446-9137-fb5ad3055d26"
+          }
+        ]
+      },
+      {
+        "id": "d184f3b4-9942-495c-9846-f652654c0c1d",
+        "draftRevision": "3d4192ae-2135-4376-b883-65c53ff599f1",
+        "target": {
+          "kind": "refine",
+          "id": "dd9f88ae-f70e-4f0a-a26e-5163b5097f3e"
+        },
+        "status": "failed",
+        "attempts": [
+          {
+            "id": "61099e21-120d-49fd-b71e-02a9fe2fbad9",
+            "status": "failed",
+            "diagnostic": "Invalid or duplicate declaration",
+            "generation": "883eea9b-0c17-44ac-b86c-e4931be838d3"
+          }
+        ]
+      },
+      {
+        "id": "76065bc7-2fff-4a52-a35a-47c6a9d362c0",
+        "draftRevision": "90bfc390-ab90-48b2-9dd0-de9589d5acae",
+        "target": {
+          "kind": "refine",
+          "id": "dd9f88ae-f70e-4f0a-a26e-5163b5097f3e"
+        },
+        "status": "conflict",
+        "attempts": [
+          {
+            "id": "76a94342-9555-40f5-91e6-fe24bd233d5d",
+            "status": "conflict",
+            "diagnostic": "Artifact changed while refinement was running. Submit a new refinement from its current state.",
+            "generation": "61e49177-85a5-40b8-98d0-efb105fc6429"
+          }
+        ]
+      },
+      {
+        "id": "27c5c707-40fb-433f-b00f-d2772e0f298c",
+        "draftRevision": "657b0348-d22c-45bd-bdb7-a65204729977",
+        "target": {
+          "kind": "refine",
+          "id": "dd9f88ae-f70e-4f0a-a26e-5163b5097f3e"
+        },
+        "status": "succeeded",
+        "attempts": [
+          {
+            "id": "6040f505-f854-4932-9760-45a3a781c391",
+            "status": "succeeded",
+            "generation": "03404fc6-66c9-4081-b47e-c01cede65475"
+          }
+        ]
+      }
+    ]
+  },
+  "providerCalls": 10,
+  "restartMatched": true,
+  "workerPolicy": "connect-src",
+  "providerInputs": [
+    {
+      "instruction": "Create the weighting matrix",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Create the weighting matrix"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    },
+    {
+      "instruction": "Compare with the attached matrix",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"attachment\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Compare with the attached matrix"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    },
+    {
+      "instruction": "Anchor answer",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Anchor answer"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    },
+    {
+      "instruction": "Later materials",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"},{\"id\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Anchor answer\"},{\"id\":\"e78943fb-d131-463d-a0c3-d8802480489a\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Anchor answer\\\"}]}\",\"generation\":\"90ce0b08-482a-4f4c-8c98-6d76e2bb4b22\",\"replyTo\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"8b7607c3-1d22-4357-9f26-061ae483f088\",\"representation\":\"artifact\",\"scope\":\"attachment\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":75,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":75}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.296296296296296},{\"label\":\"Tauri\",\"score\":7.444444444444445},{\"label\":\"Electron\",\"score\":6.666666666666667}]}}]}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Later materials"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    },
+    {
+      "instruction": "Follow the anchor into a branch",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"47dabcef-04c9-40d2-b56e-d6d553b95d2a\",\"snapshot\":\"47dabcef-04c9-40d2-b56e-d6d553b95d2a\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"},{\"id\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Anchor answer\"},{\"id\":\"e78943fb-d131-463d-a0c3-d8802480489a\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Anchor answer\\\"}]}\",\"generation\":\"90ce0b08-482a-4f4c-8c98-6d76e2bb4b22\",\"replyTo\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Follow the anchor into a branch"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    },
+    {
+      "instruction": "Wait for the original conversation",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"},{\"id\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Anchor answer\"},{\"id\":\"e78943fb-d131-463d-a0c3-d8802480489a\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Anchor answer\\\"}]}\",\"generation\":\"90ce0b08-482a-4f4c-8c98-6d76e2bb4b22\",\"replyTo\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\"},{\"id\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Later materials\"},{\"id\":\"672c563b-37ff-4b77-93ee-5f3f398dcda3\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Later materials\\\"}]}\",\"generation\":\"342638d1-9499-43af-9d5c-07b146490747\",\"replyTo\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"8b7607c3-1d22-4357-9f26-061ae483f088\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":75,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":75}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.296296296296296},{\"label\":\"Tauri\",\"score\":7.444444444444445},{\"label\":\"Electron\",\"score\":6.666666666666667}]}}]}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Wait for the original conversation"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    },
+    {
+      "instruction": "Create a second matrix",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"},{\"id\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Anchor answer\"},{\"id\":\"e78943fb-d131-463d-a0c3-d8802480489a\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Anchor answer\\\"}]}\",\"generation\":\"90ce0b08-482a-4f4c-8c98-6d76e2bb4b22\",\"replyTo\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\"},{\"id\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Later materials\"},{\"id\":\"672c563b-37ff-4b77-93ee-5f3f398dcda3\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Later materials\\\"}]}\",\"generation\":\"342638d1-9499-43af-9d5c-07b146490747\",\"replyTo\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\"},{\"id\":\"fd08afe0-14fd-4750-afac-8fdb41b5e694\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Wait for the original conversation\"},{\"id\":\"c4f06087-027f-4778-ac2b-a6cb24d89d97\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply belongs to the original.\\\"}]}\",\"generation\":\"0e021357-a7be-4a63-888d-fbb2f7c212c6\",\"replyTo\":\"fd08afe0-14fd-4750-afac-8fdb41b5e694\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"8b7607c3-1d22-4357-9f26-061ae483f088\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":75,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":75}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.296296296296296},{\"label\":\"Tauri\",\"score\":7.444444444444445},{\"label\":\"Electron\",\"score\":6.666666666666667}]}}]}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Create a second matrix"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    },
+    {
+      "instruction": "Reject candidate\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":78,\"b\":25,\"c\":35}}",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"},{\"id\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Anchor answer\"},{\"id\":\"e78943fb-d131-463d-a0c3-d8802480489a\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Anchor answer\\\"}]}\",\"generation\":\"90ce0b08-482a-4f4c-8c98-6d76e2bb4b22\",\"replyTo\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\"},{\"id\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Later materials\"},{\"id\":\"672c563b-37ff-4b77-93ee-5f3f398dcda3\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Later materials\\\"}]}\",\"generation\":\"342638d1-9499-43af-9d5c-07b146490747\",\"replyTo\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\"},{\"id\":\"fd08afe0-14fd-4750-afac-8fdb41b5e694\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Wait for the original conversation\"},{\"id\":\"c4f06087-027f-4778-ac2b-a6cb24d89d97\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply belongs to the original.\\\"}]}\",\"generation\":\"0e021357-a7be-4a63-888d-fbb2f7c212c6\",\"replyTo\":\"fd08afe0-14fd-4750-afac-8fdb41b5e694\"},{\"id\":\"a6344fa0-f304-4a62-bc83-ed1485ad4867\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create a second matrix\"},{\"id\":\"f656be52-2e4c-4ea6-86ed-ae3aa8aa24c5\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"bc8415af-906f-4446-9137-fb5ad3055d26\",\"replyTo\":\"a6344fa0-f304-4a62-bc83-ed1485ad4867\",\"artifact\":\"68551d43-2b38-4de8-96c5-0985b277075a\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"8b7607c3-1d22-4357-9f26-061ae483f088\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":75,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":75}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.296296296296296},{\"label\":\"Tauri\",\"score\":7.444444444444445},{\"label\":\"Electron\",\"score\":6.666666666666667}]}}]}]},{\"source\":\"68551d43-2b38-4de8-96c5-0985b277075a\",\"snapshot\":\"b225ec68-bd56-46a0-b3a2-0d80a179b1a1\",\"representation\":\"artifact\",\"scope\":\"attachment\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":40,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":40}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.05},{\"label\":\"Tauri\",\"score\":7.6},{\"label\":\"Electron\",\"score\":6.9}]}}]}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Reject candidate\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":78,\"b\":25,\"c\":35}}"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    },
+    {
+      "instruction": "Refine after change\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":78,\"b\":25,\"c\":35}}",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"},{\"id\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Anchor answer\"},{\"id\":\"e78943fb-d131-463d-a0c3-d8802480489a\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Anchor answer\\\"}]}\",\"generation\":\"90ce0b08-482a-4f4c-8c98-6d76e2bb4b22\",\"replyTo\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\"},{\"id\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Later materials\"},{\"id\":\"672c563b-37ff-4b77-93ee-5f3f398dcda3\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Later materials\\\"}]}\",\"generation\":\"342638d1-9499-43af-9d5c-07b146490747\",\"replyTo\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\"},{\"id\":\"fd08afe0-14fd-4750-afac-8fdb41b5e694\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Wait for the original conversation\"},{\"id\":\"c4f06087-027f-4778-ac2b-a6cb24d89d97\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply belongs to the original.\\\"}]}\",\"generation\":\"0e021357-a7be-4a63-888d-fbb2f7c212c6\",\"replyTo\":\"fd08afe0-14fd-4750-afac-8fdb41b5e694\"},{\"id\":\"a6344fa0-f304-4a62-bc83-ed1485ad4867\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create a second matrix\"},{\"id\":\"f656be52-2e4c-4ea6-86ed-ae3aa8aa24c5\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"bc8415af-906f-4446-9137-fb5ad3055d26\",\"replyTo\":\"a6344fa0-f304-4a62-bc83-ed1485ad4867\",\"artifact\":\"68551d43-2b38-4de8-96c5-0985b277075a\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"8b7607c3-1d22-4357-9f26-061ae483f088\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":75,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":75}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.296296296296296},{\"label\":\"Tauri\",\"score\":7.444444444444445},{\"label\":\"Electron\",\"score\":6.666666666666667}]}}]}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Refine after change\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":78,\"b\":25,\"c\":35}}"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    },
+    {
+      "instruction": "Refine successfully\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":82,\"b\":25,\"c\":35}}",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}"
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"snapshot\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create the weighting matrix\"},{\"id\":\"13fd48bf-0a3e-49a2-ad71-fbcb81b4163c\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"0f8bc3b5-7cfd-4061-93c1-946bf1ff532c\",\"replyTo\":\"d5c3ed81-7306-4dcb-93e4-87a01dc9f418\",\"artifact\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\"},{\"id\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Compare with the attached matrix\"},{\"id\":\"6fd013c6-f65a-4c87-805f-6764cfca45a0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"The attached matrix used a=60.\\\"}]}\",\"generation\":\"b95b407e-524d-47e6-a0ad-40b3fc4a35a3\",\"replyTo\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\"},{\"id\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Anchor answer\"},{\"id\":\"e78943fb-d131-463d-a0c3-d8802480489a\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Anchor answer\\\"}]}\",\"generation\":\"90ce0b08-482a-4f4c-8c98-6d76e2bb4b22\",\"replyTo\":\"ee2f4bc3-1f1b-4228-a9e2-0c32206091f7\"},{\"id\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Later materials\"},{\"id\":\"672c563b-37ff-4b77-93ee-5f3f398dcda3\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply to Later materials\\\"}]}\",\"generation\":\"342638d1-9499-43af-9d5c-07b146490747\",\"replyTo\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\"},{\"id\":\"fd08afe0-14fd-4750-afac-8fdb41b5e694\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Wait for the original conversation\"},{\"id\":\"c4f06087-027f-4778-ac2b-a6cb24d89d97\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"text\\\",\\\"text\\\":\\\"Reply belongs to the original.\\\"}]}\",\"generation\":\"0e021357-a7be-4a63-888d-fbb2f7c212c6\",\"replyTo\":\"fd08afe0-14fd-4750-afac-8fdb41b5e694\"},{\"id\":\"a6344fa0-f304-4a62-bc83-ed1485ad4867\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"user\",\"content\":\"Create a second matrix\"},{\"id\":\"f656be52-2e4c-4ea6-86ed-ae3aa8aa24c5\",\"conversation\":\"7dc4ac1e-b84e-4cdd-beb7-7beef54ab5db\",\"role\":\"assistant\",\"content\":\"{\\\"version\\\":\\\"2b1\\\",\\\"blocks\\\":[{\\\"type\\\":\\\"ui\\\",\\\"source\\\":\\\"root = Stack([summary, aInput, bInput, cInput, ranking])\\\\nsummary = Text(\\\\\\\"Synthetic scores. Weights are normalized by their total.\\\\\\\")\\\\n$a = 40\\\\naInput = Control(\\\\\\\"Native experience\\\\\\\", 0, 100, [], $a)\\\\n$b = 25\\\\nbInput = Control(\\\\\\\"Lightweight runtime\\\\\\\", 0, 100, [], $b)\\\\n$c = 35\\\\ncInput = Control(\\\\\\\"Delivery efficiency\\\\\\\", 0, 100, [], $c)\\\\ntotal = @Sum([$a, $b, $c])\\\\ndenominator = total == 0 ? 1 : total\\\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\\\nvalues = [{label: \\\\\\\"Native Hybrid\\\\\\\", score: native}, {label: \\\\\\\"Tauri\\\\\\\", score: tauri}, {label: \\\\\\\"Electron\\\\\\\", score: electron}]\\\\nranking = Table(total == 0 ? [] : @Sort(values, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\"))\\\\n\\\",\\\"state\\\":[]}]}\",\"generation\":\"bc8415af-906f-4446-9137-fb5ad3055d26\",\"replyTo\":\"a6344fa0-f304-4a62-bc83-ed1485ad4867\",\"artifact\":\"68551d43-2b38-4de8-96c5-0985b277075a\"}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"3e60b7b4-f423-4e15-868a-4e0e2eceb301\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"f1ebc2bd-5d0a-42e8-bbf6-5705ae428272\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":60,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":60}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.208333333333334},{\"label\":\"Tauri\",\"score\":7.5},{\"label\":\"Electron\",\"score\":6.75}]}}]}]},{\"source\":\"dd9f88ae-f70e-4f0a-a26e-5163b5097f3e\",\"snapshot\":\"8b7607c3-1d22-4357-9f26-061ae483f088\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"862be743-3eb8-48dd-aefc-928a681fa7e0\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":75,\"b\":25,\"c\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"Synthetic scores. Weights are normalized by their total.\"}},{\"type\":\"Control\",\"binding\":\"a\",\"props\":{\"label\":\"Native experience\",\"min\":0,\"max\":100,\"choices\":[],\"value\":75}},{\"type\":\"Control\",\"binding\":\"b\",\"props\":{\"label\":\"Lightweight runtime\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"c\",\"props\":{\"label\":\"Delivery efficiency\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.296296296296296},{\"label\":\"Tauri\",\"score\":7.444444444444445},{\"label\":\"Electron\",\"score\":6.666666666666667}]}}]}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Refine successfully\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([summary, aInput, bInput, cInput, ranking])\\nsummary = Text(\\\"Synthetic scores. Weights are normalized by their total.\\\")\\n$a = 40\\naInput = Control(\\\"Native experience\\\", 0, 100, [], $a)\\n$b = 25\\nbInput = Control(\\\"Lightweight runtime\\\", 0, 100, [], $b)\\n$c = 35\\ncInput = Control(\\\"Delivery efficiency\\\", 0, 100, [], $c)\\ntotal = @Sum([$a, $b, $c])\\ndenominator = total == 0 ? 1 : total\\nnative = (9 * $a + 8 * $b + 7 * $c) / denominator\\ntauri = (7 * $a + 8 * $b + 8 * $c) / denominator\\nelectron = (6 * $a + 4 * $b + 10 * $c) / denominator\\nvalues = [{label: \\\"Native Hybrid\\\", score: native}, {label: \\\"Tauri\\\", score: tauri}, {label: \\\"Electron\\\", score: electron}]\\nranking = Table(total == 0 ? [] : @Sort(values, \\\"score\\\", \\\"desc\\\"))\\n\",\"state\":{\"a\":82,\"b\":25,\"c\":35}}"
+        }
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      }
+    }
+  ]
+}

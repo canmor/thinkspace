@@ -36,4 +36,4 @@ Handoff baseline: 2026-11-27. Product discovery, not an implemented system. Star
 
 ## Integrated workspace
 
-[Run the Goal 3 walking skeleton](apps/workspace/README.md) to explore an architecture decision with a real model, branch the conversation, promote an interactive artifact and reuse its selected state as context. [Architecture review proposal](docs/architecture/adr/0006-integrated-walking-skeleton.md)
+[Run the local Canvas-first workspace](apps/workspace/README.md) to edit Topics, attach Artifact captures and fork from an earlier answer. [Canvas-first decision](docs/architecture/adr/0007-canvas-topic-and-request-acceptance.md) · [Walking skeleton baseline](docs/architecture/adr/0006-integrated-walking-skeleton.md)
