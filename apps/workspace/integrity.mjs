@@ -1,4 +1,5 @@
 import { history } from "./domain.mjs";
+import { segmentMessages, targetExists, targetKey } from "./topics.mjs";
 const object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const string = (v) => typeof v === "string" && v.length > 0;
 const state = (v) => object(v) && Object.values(v).every(Number.isSafeInteger);
@@ -15,7 +16,7 @@ export function compatibility(a) {
 }
 export function validateWorkspace(w, id = w?.id) {
   check(
-    w?.schema === 1 && string(id) && w.id === id && string(w.name),
+    [1, 2].includes(w?.schema) && string(id) && w.id === id && string(w.name),
     "identity or schema",
   );
   check(
@@ -23,7 +24,7 @@ export function validateWorkspace(w, id = w?.id) {
       w.conversations.length &&
       Array.isArray(w.artifacts) &&
       Array.isArray(w.generations) &&
-      object(w.positions),
+      (w.schema === 1 ? object(w.positions) : object(w.placements)),
     "collections",
   );
   const ids = new Set();
@@ -127,51 +128,12 @@ export function validateWorkspace(w, id = w?.id) {
     history(w, c);
     for (const r of c.references) {
       unique(r);
-      check(Array.isArray(r.values), "snapshot values");
-      if (r.representation === "artifact") {
-        const a = w.artifacts.find((a) => a.id === r.source),
-          v = r.values[0];
-        check(
-          a?.promoted &&
-            r.values.length === 1 &&
-            Number.isInteger(v?.revision) &&
-            v.revision >= 1 &&
-            v.revision <= a.revision &&
-            state(v.state) &&
-            Array.isArray(v.projection) &&
-            v.protocol === a.protocol,
-          "artifact snapshot",
-        );
-        compatibility({ ...a, ...v });
-      } else {
-        const source = w.conversations.find((n) => n.id === r.source);
-        check(
-          source && ["conversation", "message"].includes(r.representation),
-          "reference source",
-        );
-        const messages = history(w, source);
-        check(
-          r.representation !== "message" || r.values.length === 1,
-          "message snapshot",
-        );
-        check(
-          r.values.every((m, i) => {
-            const original =
-              r.representation === "conversation"
-                ? messages[i]
-                : messages.find((o) => o.id === m.id);
-            return (
-              original &&
-              original.id === m.id &&
-              original.content === m.content &&
-              original.role === m.role &&
-              original.conversation === m.conversation
-            );
-          }),
-          "historical snapshot",
-        );
-      }
+      validateReference(w, r);
     }
+  }
+  if (w.schema === 2) {
+    validateCanvas(w, unique);
+    return;
   }
   for (const [key, p] of Object.entries(w.positions))
     check(
@@ -180,4 +142,127 @@ export function validateWorkspace(w, id = w?.id) {
         Number.isFinite(p.y),
       "graph position",
     );
+}
+
+function validateReference(w, r) {
+  check(Array.isArray(r.values), "snapshot values");
+  if (r.representation === "artifact") {
+    const a = w.artifacts.find((a) => a.id === r.source),
+      v = r.values[0];
+    check(
+      a?.promoted &&
+        r.values.length === 1 &&
+        Number.isInteger(v?.revision) &&
+        v.revision >= 1 &&
+        v.revision <= a.revision &&
+        state(v.state) &&
+        Array.isArray(v.projection) &&
+        v.protocol === a.protocol,
+      "artifact snapshot",
+    );
+    compatibility({ ...a, ...v });
+  } else {
+    const source = w.conversations.find((n) => n.id === r.source);
+    check(
+      source && ["conversation", "message"].includes(r.representation),
+      "reference source",
+    );
+    const messages = history(w, source);
+    check(
+      r.representation !== "message" || r.values.length === 1,
+      "message snapshot",
+    );
+    check(
+      r.values.every((m, i) => {
+        const original =
+          r.representation === "conversation"
+            ? messages[i]
+            : messages.find((o) => o.id === m.id);
+        return (
+          original &&
+          original.id === m.id &&
+          original.content === m.content &&
+          original.role === m.role &&
+          original.conversation === m.conversation
+        );
+      }),
+      "historical snapshot",
+    );
+  }
+}
+
+function validateCanvas(w, unique) {
+  check(Array.isArray(w.segments) && object(w.drafts) && Array.isArray(w.requests), "canvas collections");
+  if (w.fork !== null) {
+    unique(w.fork);
+    const c = w.conversations.find(c => c.id === w.fork.conversationId);
+    check(c && history(w, c).some(m => m.id === w.fork.anchor && m.role === "assistant"), "fork anchor");
+  }
+  for (const segment of w.segments) {
+    const c = w.conversations.find(c => c.id === segment.conversationId);
+    check(c, "segment owner");
+    if (segment.id !== c.id) unique(segment);
+    const messages = segmentMessages(w, segment);
+    for (const anchor of [segment.startAfterMessageId, segment.endAtMessageId])
+      check(anchor === null || c.messages.some(m => m.id === anchor && m.role === "assistant"), "segment anchor");
+    check(segment.endAtMessageId === null
+      ? segment.id === c.id && segment.appendTargetId === c.id
+      : segment.id !== c.id && segment.appendTargetId === null && messages.length > 0,
+    "segment role");
+  }
+  for (const c of w.conversations) {
+    const segments = w.segments.filter(s => s.conversationId === c.id);
+    check(segments.length && segments.at(-1).endAtMessageId === null &&
+      segments.every((s, i) => s.startAfterMessageId === (i ? segments[i - 1].endAtMessageId : null) &&
+        (s.endAtMessageId !== null || i === segments.length - 1)) &&
+      segments.flatMap(s => segmentMessages(w, s)).every((m, i) => m === c.messages[i]) &&
+      segments.reduce((total, s) => total + segmentMessages(w, s).length, 0) === c.messages.length,
+    "segment coverage or order");
+    if (c.parent)
+      check(w.segments.some(s => s.endAtMessageId === c.parent.message), "branch segment boundary");
+  }
+  const placed = [...w.segments, ...w.artifacts, ...(w.fork ? [w.fork] : [])];
+  check(Object.keys(w.placements).length === placed.length && placed.every(({ id }) => {
+    const p = w.placements[id]?.position;
+    return Number.isFinite(p?.x) && Number.isFinite(p.y);
+  }), "canvas placement");
+  for (const [key, draft] of Object.entries(w.drafts)) {
+    check(targetExists(w, draft?.target) && key === targetKey(draft.target) &&
+      string(draft.revision) && typeof draft.text === "string" && Array.isArray(draft.attachments),
+    "draft target or revision");
+    for (const ref of draft.attachments) {
+      unique(ref);
+      validateReference(w, ref);
+    }
+  }
+  const keys = new Set();
+  const inFlight = ["accepted", "running"];
+  check(w.requests.filter(r => inFlight.includes(r.status)).length <= 1, "workspace execution concurrency");
+  for (const r of w.requests) {
+    unique(r);
+    check(string(r.submissionKey) && !keys.has(r.submissionKey) && string(r.draftRevision) &&
+      string(r.prompt) && Array.isArray(r.attachments) && object(r.originalTarget) &&
+      targetExists(w, r.target) && r.target.kind !== "fork" &&
+      ["accepted", "running", "succeeded", "failed", "interrupted", "conflict"].includes(r.status) &&
+      Array.isArray(r.attempts) && Array.isArray(r.input?.messages) &&
+      r.input.context?.version === 2 && string(r.input.model) &&
+      r.input.configuration?.arm?.model === r.input.model &&
+      Number.isSafeInteger(r.input.configuration.arm.tokens) &&
+      Number.isSafeInteger(r.input.configuration.seed),
+    "request input or execution");
+    keys.add(r.submissionKey);
+    const c = w.conversations.find(c => c.id === r.conversation);
+    check(c && (r.target.kind === "conversation" ?
+      c.id === r.target.id && c.messages.some(m => m.id === r.userMessage && m.role === "user" && m.content === r.prompt) :
+      w.artifacts.find(a => a.id === r.target.id)?.origin.conversation === c.id && object(r.refinement)),
+    "request message or refinement");
+    for (const a of r.attempts) {
+      unique(a);
+      check(["running", "succeeded", "failed", "interrupted", "conflict"].includes(a.status) &&
+        (!a.generation || w.generations.some(g => g.id === a.generation)), "attempt");
+    }
+    check(r.status === "accepted" ? !r.attempts.length :
+      r.status === "interrupted" && !r.attempts.length || r.attempts.at(-1)?.status === r.status,
+    "request attempt status");
+  }
 }
