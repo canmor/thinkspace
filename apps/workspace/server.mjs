@@ -3,13 +3,18 @@ import { readFile, mkdir } from "node:fs/promises";
 import { resolve, dirname, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
+import { isDeepStrictEqual as equal } from "node:util";
 import { openStore } from "./store.mjs";
 import { workspace } from "./domain.mjs";
 import { generate } from "./generate.mjs";
+import { requestOperations } from "./requests.mjs";
+import { upgrade } from "./topics.mjs";
 
 export async function serve({ path, port = 4178, provider }) {
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
   const store = openStore(path);
+  const requests = requestOperations(store, provider);
+  requests.recover();
   const root = fileURLToPath(
     new URL("../genui-lab/dist-workspace/", import.meta.url),
   );
@@ -41,13 +46,29 @@ export async function serve({ path, port = 4178, provider }) {
         let result;
         if (op === "list") result = store.list();
         else if (op === "create") {
-          const value = workspace(input.name);
+          const value = upgrade(workspace(input.name));
           result = { revision: store.save(value, 0), value };
-        } else if (op === "read") result = store.read(id);
-        else if (op === "save")
+        } else if (op === "read") result = requests.read(id);
+        else if (op === "accept") result = await requests.accept(input);
+        else if (op === "run") result = requests.run(input);
+        else if (op === "result") result = await requests.result(input);
+        else if (op === "finish") result = await requests.finish(input);
+        else if (op === "save") {
+          if (revision === 0) throw Error("Use create to open a new workspace");
+          const stored = store.read(input.value.id);
+          if (stored.revision !== revision) throw Error("Workspace changed. Reopen the latest revision.");
+          const before = stored.value;
+          if (before.schema === 2 && (input.value.schema !== 2 ||
+              !equal(before.requests, input.value.requests) ||
+              !equal(before.generations, input.value.generations) ||
+              before.conversations.some(c => !equal(c.messages,
+                input.value.conversations?.find(n => n.id === c.id)?.messages))))
+            throw Error("Published messages, inputs and attempts can only change through request operations");
           result = { revision: store.save(input.value, revision) };
+        }
         else if (op === "generate") {
           const current = store.read(id);
+          if (current.value.schema !== 1) throw Error("Use a saved draft to submit");
           if (current.revision !== revision) throw Error("Workspace changed");
           const node = current.value.conversations.find(
             (c) => c.id === input.node,
