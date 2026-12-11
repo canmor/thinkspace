@@ -17,13 +17,17 @@ export async function generate(
   provider = live,
   handoff,
 ) {
+  return execute(await prepare(w, conversation, instruction, handoff), provider);
+}
+
+export async function prepare(w, conversation, instruction, handoff, attachments) {
   if (
     typeof instruction !== "string" ||
     !instruction.trim() ||
     Buffer.byteLength(instruction) > 16000
   )
     throw Error("Enter a request within 16000 bytes");
-  const context = compile(w, conversation);
+  const context = compile(w, conversation, 64000, attachments);
   const system = prompt(arm, "oui", "B03")[0];
   const content = await submissionInstruction(
     w,
@@ -39,28 +43,37 @@ export async function generate(
     { role: "user", content: JSON.stringify({ context }) },
     { role: "user", content },
   ];
-  let result;
-  try {
-    result = await provider(messages);
-  } catch (error) {
-    result = { status: "retryable-error", diagnostic: error.message };
-  }
   return {
-    id: crypto.randomUUID(),
     model: arm.model,
+    configuration: { arm: { ...arm }, seed: 1701 },
     context,
     messages,
-    ...result,
   };
 }
-async function live(messages) {
+
+export async function execute(input, provider = live) {
+  let result;
+  try {
+    result = await provider(structuredClone(input.messages), structuredClone(input.configuration));
+  } catch (error) {
+    result = { status: "retryable-error", diagnostic: error?.message || String(error) };
+  }
+  return {
+    ...result,
+    id: crypto.randomUUID(),
+    model: input.model,
+    context: input.context,
+    messages: input.messages,
+  };
+}
+async function live(messages, configuration) {
   const credential = process.env.OPENAI_API_KEY || process.env.OPENAI_TOKEN;
   if (!credential)
     throw Error("Set OPENAI_API_KEY in the local backend environment");
   const { raw, status, diagnostic, latencyMs, usage } = await request(
-    arm,
+    configuration.arm,
     messages,
-    1701,
+    configuration.seed,
     credential,
     new AbortController().signal,
   );

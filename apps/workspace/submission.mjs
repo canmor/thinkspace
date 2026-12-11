@@ -71,7 +71,7 @@ export async function submissionInstruction(
   instruction,
   handoff,
 ) {
-  if (handoff && !equal(handoff.context, context))
+  if (handoff?.context !== undefined && !equal(handoff.context, context))
     throw Error("Inspected context differs from stored context");
   for (const entry of context.included.filter(
     (e) => e.representation === "artifact",
