@@ -1,0 +1,468 @@
+{
+  "shots": {
+    "01-exploration": "2026-12-12T02:21:25.917Z",
+    "02-inline-matrix": "2026-12-12T02:21:32.985Z",
+    "03-independent-focus": "2026-12-12T02:21:33.561Z",
+    "04-fixed-capture": "2026-12-12T02:21:33.807Z",
+    "05-waiting-and-draft": "2026-12-12T02:21:34.006Z",
+    "06-fork-draft": "2026-12-12T02:21:37.007Z",
+    "07-segmented-branches": "2026-12-12T02:21:40.209Z",
+    "08-two-context-sources": "2026-12-12T02:21:43.712Z",
+    "09-refinement": "2026-12-12T02:21:54.156Z",
+    "10-restored-draft": "2026-12-12T02:21:54.533Z",
+    "11-restored-answer": "2026-12-12T02:21:59.578Z"
+  },
+  "node": "v26.7.0",
+  "startedAt": "2026-12-12T02:21:19.478Z",
+  "observations": {
+    "01 explore": {
+      "status": "succeeded"
+    },
+    "02 generate matrix": {
+      "status": "succeeded",
+      "admittedArtifact": true,
+      "renderedControls": 3,
+      "samples": [
+        {
+          "weights": [
+            40,
+            25,
+            35
+          ],
+          "expected": [
+            {
+              "name": "Native Hybrid",
+              "score": 8.05
+            },
+            {
+              "name": "Tauri",
+              "score": 7.6
+            },
+            {
+              "name": "Electron",
+              "score": 6.9
+            }
+          ],
+          "actual": [
+            [
+              {
+                "label": "Native Hybrid",
+                "score": 8.05
+              },
+              {
+                "label": "Tauri",
+                "score": 7.6
+              },
+              {
+                "label": "Electron",
+                "score": 6.9
+              }
+            ]
+          ]
+        },
+        {
+          "weights": [
+            60,
+            25,
+            35
+          ],
+          "expected": [
+            {
+              "name": "Native Hybrid",
+              "score": 8.208333333333334
+            },
+            {
+              "name": "Tauri",
+              "score": 7.5
+            },
+            {
+              "name": "Electron",
+              "score": 6.75
+            }
+          ],
+          "actual": [
+            [
+              {
+                "label": "Native Hybrid",
+                "score": 8.208333333333334
+              },
+              {
+                "label": "Tauri",
+                "score": 7.5
+              },
+              {
+                "label": "Electron",
+                "score": 6.75
+              }
+            ]
+          ]
+        }
+      ],
+      "designIssues": [],
+      "visibleTables": [
+        "Weighted rankingNative Hybrid8.05Tauri7.60Electron6.90"
+      ]
+    },
+    "03 canvas edit": {
+      "binding": "native",
+      "value": 60,
+      "promoted": true
+    },
+    "04 focus round trip": {
+      "focusState": 70,
+      "canvasState": 70,
+      "draft": "Draft decision rationale"
+    },
+    "05 capture and asynchronous publication": {
+      "status": "succeeded",
+      "submitted": {
+        "native": 70,
+        "runtime": 25,
+        "delivery": 35
+      },
+      "live": {
+        "native": 80,
+        "runtime": 25,
+        "delivery": 35
+      },
+      "material": "bc73e9a5-133b-4342-932b-acf95d9568ea",
+      "continuationDraft": "Original branch follow-up draft"
+    },
+    "06 fork intermediate assistant answer": {
+      "status": "succeeded",
+      "anchor": "7c772894-17f0-48ed-ac53-687403944522",
+      "branch": "95070269-f2a6-465e-913a-6d075d31d2eb",
+      "laterCaptureExcluded": true
+    },
+    "Foreign target pending": {
+      "ownerWaitingDetails": 0,
+      "childWaitingDetails": 0,
+      "childGenericBusy": 1
+    },
+    "07 continue original and new branch": {
+      "original": "da11e07d-23d3-48c5-8d63-834fce403c80",
+      "originalAnswer": "30b1d23d-b095-4583-bd34-00967908df9d",
+      "branchDraft": "Cross-source follow-up draft"
+    },
+    "08 compose context": {
+      "request": "b60e6000-3016-4e3b-be7c-48f5e8378674",
+      "status": "succeeded",
+      "scopes": [
+        {
+          "source": "95070269-f2a6-465e-913a-6d075d31d2eb",
+          "scope": "history",
+          "representation": "history",
+          "ids": [
+            "da52ff16-b890-4418-a246-fcc9dd393621",
+            "97e0b3ee-9546-44f4-8db5-0395e0fe66e0",
+            "b15c1af2-41de-4900-8c1b-57ff334f36bb",
+            "7c772894-17f0-48ed-ac53-687403944522",
+            "6b6d6e4f-04a0-4590-864b-9744e6a38432",
+            "6b502cd7-4dc6-41ed-bc95-ce6588184b1f"
+          ]
+        },
+        {
+          "source": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae",
+          "scope": "attachment",
+          "representation": "message",
+          "ids": [
+            "30b1d23d-b095-4583-bd34-00967908df9d"
+          ]
+        },
+        {
+          "source": "039fa71f-a003-41ec-8ef5-7711cc782d18",
+          "scope": "attachment",
+          "representation": "artifact",
+          "ids": [],
+          "state": {
+            "native": 80,
+            "runtime": 25,
+            "delivery": 35
+          }
+        }
+      ],
+      "pickerOptions": [
+        "Choose a snapshot",
+        "Exploration",
+        "Exploration · Architecture Decision Exploration for a ficti",
+        "Exploration · {\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n   ",
+        "Exploration · Build an interactive B03 decision matrix. Nat",
+        "Exploration · {\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n   ",
+        "Exploration · Read the artifact snapshot attached to this r",
+        "Exploration · {\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n   ",
+        "Exploration · Continue the original decision under a hard r",
+        "Exploration · {\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n   "
+      ]
+    },
+    "08b refine": {
+      "status": "succeeded",
+      "revision": 2,
+      "sample": {
+        "weights": [
+          80,
+          25,
+          35
+        ],
+        "expected": [
+          {
+            "name": "Native Hybrid",
+            "score": 8.321428571428571
+          },
+          {
+            "name": "Tauri",
+            "score": 7.428571428571429
+          },
+          {
+            "name": "Electron",
+            "score": 6.642857142857143
+          }
+        ],
+        "actual": [
+          [
+            {
+              "label": "Native Hybrid",
+              "score": 8.321428571428571
+            },
+            {
+              "label": "Tauri",
+              "score": 7.428571428571429
+            },
+            {
+              "label": "Electron",
+              "score": 6.642857142857143
+            }
+          ]
+        ]
+      }
+    },
+    "09 restore and continue": {
+      "documentsEqualBeforeContinuing": true,
+      "selectionAfterReload": [
+        "Exploration"
+      ],
+      "status": "succeeded"
+    }
+  },
+  "browserErrors": [],
+  "timings": [
+    {
+      "op": "accept",
+      "requestId": "070dff2f-473f-4fbe-87a6-053d95657203",
+      "http": 200,
+      "elapsedMs": 2,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "070dff2f-473f-4fbe-87a6-053d95657203",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 5
+    },
+    {
+      "op": "result",
+      "requestId": "070dff2f-473f-4fbe-87a6-053d95657203",
+      "http": 200,
+      "elapsedMs": 4844
+    },
+    {
+      "op": "finish",
+      "requestId": "070dff2f-473f-4fbe-87a6-053d95657203",
+      "http": 200,
+      "elapsedMs": 2,
+      "status": "succeeded"
+    },
+    {
+      "op": "accept",
+      "requestId": "6d7c480e-8139-4a3d-adb8-6dd2ed763d6a",
+      "http": 200,
+      "elapsedMs": 2,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "6d7c480e-8139-4a3d-adb8-6dd2ed763d6a",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 2
+    },
+    {
+      "op": "result",
+      "requestId": "6d7c480e-8139-4a3d-adb8-6dd2ed763d6a",
+      "http": 200,
+      "elapsedMs": 6807
+    },
+    {
+      "op": "finish",
+      "requestId": "6d7c480e-8139-4a3d-adb8-6dd2ed763d6a",
+      "http": 200,
+      "elapsedMs": 2,
+      "status": "succeeded"
+    },
+    {
+      "op": "accept",
+      "requestId": "4e668f40-bd94-4496-b903-8de12af65bc1",
+      "http": 200,
+      "elapsedMs": 80,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "4e668f40-bd94-4496-b903-8de12af65bc1",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 2
+    },
+    {
+      "op": "result",
+      "requestId": "4e668f40-bd94-4496-b903-8de12af65bc1",
+      "http": 200,
+      "elapsedMs": 2623
+    },
+    {
+      "op": "finish",
+      "requestId": "4e668f40-bd94-4496-b903-8de12af65bc1",
+      "http": 200,
+      "elapsedMs": 6,
+      "status": "succeeded"
+    },
+    {
+      "op": "accept",
+      "requestId": "07469f35-0f9b-4a94-b836-c496709e2275",
+      "http": 200,
+      "elapsedMs": 3,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "07469f35-0f9b-4a94-b836-c496709e2275",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 3
+    },
+    {
+      "op": "result",
+      "requestId": "07469f35-0f9b-4a94-b836-c496709e2275",
+      "http": 200,
+      "elapsedMs": 2906
+    },
+    {
+      "op": "finish",
+      "requestId": "07469f35-0f9b-4a94-b836-c496709e2275",
+      "http": 200,
+      "elapsedMs": 6,
+      "status": "succeeded"
+    },
+    {
+      "op": "accept",
+      "requestId": "da11e07d-23d3-48c5-8d63-834fce403c80",
+      "http": 200,
+      "elapsedMs": 62,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "da11e07d-23d3-48c5-8d63-834fce403c80",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 3
+    },
+    {
+      "op": "result",
+      "requestId": "da11e07d-23d3-48c5-8d63-834fce403c80",
+      "http": 200,
+      "elapsedMs": 2806
+    },
+    {
+      "op": "finish",
+      "requestId": "da11e07d-23d3-48c5-8d63-834fce403c80",
+      "http": 200,
+      "elapsedMs": 4,
+      "status": "succeeded"
+    },
+    {
+      "op": "accept",
+      "requestId": "b60e6000-3016-4e3b-be7c-48f5e8378674",
+      "http": 200,
+      "elapsedMs": 68,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "b60e6000-3016-4e3b-be7c-48f5e8378674",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 3
+    },
+    {
+      "op": "result",
+      "requestId": "b60e6000-3016-4e3b-be7c-48f5e8378674",
+      "http": 200,
+      "elapsedMs": 3329
+    },
+    {
+      "op": "finish",
+      "requestId": "b60e6000-3016-4e3b-be7c-48f5e8378674",
+      "http": 200,
+      "elapsedMs": 7,
+      "status": "succeeded"
+    },
+    {
+      "op": "accept",
+      "requestId": "9ce22d6b-8a43-4230-9a32-33a3d3bb1e56",
+      "http": 200,
+      "elapsedMs": 110,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "9ce22d6b-8a43-4230-9a32-33a3d3bb1e56",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 3
+    },
+    {
+      "op": "result",
+      "requestId": "9ce22d6b-8a43-4230-9a32-33a3d3bb1e56",
+      "http": 200,
+      "elapsedMs": 5569
+    },
+    {
+      "op": "finish",
+      "requestId": "9ce22d6b-8a43-4230-9a32-33a3d3bb1e56",
+      "http": 200,
+      "elapsedMs": 5,
+      "status": "succeeded"
+    },
+    {
+      "op": "accept",
+      "requestId": "e6df88aa-66f8-4af5-8761-d10ba35ee8cd",
+      "http": 200,
+      "elapsedMs": 62,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "e6df88aa-66f8-4af5-8761-d10ba35ee8cd",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 6
+    },
+    {
+      "op": "result",
+      "requestId": "e6df88aa-66f8-4af5-8761-d10ba35ee8cd",
+      "http": 200,
+      "elapsedMs": 3981
+    },
+    {
+      "op": "finish",
+      "requestId": "e6df88aa-66f8-4af5-8761-d10ba35ee8cd",
+      "http": 200,
+      "elapsedMs": 5,
+      "status": "succeeded"
+    }
+  ],
+  "chromium": "159.0.8154.6",
+  "video": "page@a8cd8f5e737a2f23c68782b5b9dac714.webm",
+  "finishedAt": "2026-12-12T02:21:59.976Z"
+}

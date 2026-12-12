@@ -1,0 +1,698 @@
+{
+  "revision": 44,
+  "requests": [
+    {
+      "id": "070dff2f-473f-4fbe-87a6-053d95657203",
+      "target": {
+        "kind": "conversation",
+        "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae"
+      },
+      "originalTarget": {
+        "kind": "conversation",
+        "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae"
+      },
+      "historyBoundary": null,
+      "userMessage": "da52ff16-b890-4418-a246-fcc9dd393621",
+      "attachments": [],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      },
+      "input": {
+        "systemPromptSha256": "23c27a6ee2811cc109eb51e929cc5b9c96217235da67e512dea596db3493d970",
+        "providerUserMessages": [
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"snapshot\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Architecture Decision Exploration for a fictional offline-first research notes desktop app. Compare Native Hybrid, Tauri, and Electron for native experience, lightweight runtime, and delivery efficiency. Explain one key trade-off per alternative and how we could validate it. Text only, at most 160 words. No external research."
+          }
+        ]
+      },
+      "publication": "succeeded",
+      "attempts": [
+        {
+          "id": "281950bd-0695-45fc-ac9d-145c60986eb3",
+          "status": "succeeded",
+          "generation": "ff9e82bc-ce4e-49b0-bb46-ed85daf7d0dd",
+          "provider": {
+            "status": "complete-content",
+            "latencyMs": 4847,
+            "usage": {
+              "prompt_tokens": 905,
+              "completion_tokens": 244,
+              "total_tokens": 1149,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"Native Hybrid (native shell, shared core): Best fit for platform conventions and potentially a lean runtime. Trade-off: platform-specific UI work slows delivery. Build the same editor and offline search flow on two target OSes; compare implementation time and test keyboard and menu behavior.\"\n    },\n    {\n      \"type\": \"text\",\n      \"text\": \"Tauri: A shared web UI speeds delivery, and the system WebView keeps the bundle small. Trade-off: WebView differences can erode desktop polish and add QA work. Run the same prototype across target OSes; check text editing, shortcuts, and rendering, and measure cold-start time and idle memory.\"\n    },\n    {\n      \"type\": \"text\",\n      \"text\": \"Electron: Bundled Chromium makes a shared web UI predictable to ship; native feel still requires deliberate integration. Trade-off: runtime consistency costs disk space and memory. Package the same prototype and measure installer size, cold-start time, and idle memory against Tauri.\"\n    }\n  ]\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "6d7c480e-8139-4a3d-adb8-6dd2ed763d6a",
+      "target": {
+        "kind": "conversation",
+        "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae"
+      },
+      "originalTarget": {
+        "kind": "conversation",
+        "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae"
+      },
+      "historyBoundary": "97e0b3ee-9546-44f4-8db5-0395e0fe66e0",
+      "userMessage": "b15c1af2-41de-4900-8c1b-57ff334f36bb",
+      "attachments": [],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      },
+      "input": {
+        "systemPromptSha256": "23c27a6ee2811cc109eb51e929cc5b9c96217235da67e512dea596db3493d970",
+        "providerUserMessages": [
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"snapshot\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"da52ff16-b890-4418-a246-fcc9dd393621\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Architecture Decision Exploration for a fictional offline-first research notes desktop app. Compare Native Hybrid, Tauri, and Electron for native experience, lightweight runtime, and delivery efficiency. Explain one key trade-off per alternative and how we could validate it. Text only, at most 160 words. No external research.\"},{\"id\":\"97e0b3ee-9546-44f4-8db5-0395e0fe66e0\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Native Hybrid (native shell, shared core): Best fit for platform conventions and potentially a lean runtime. Trade-off: platform-specific UI work slows delivery. Build the same editor and offline search flow on two target OSes; compare implementation time and test keyboard and menu behavior.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Tauri: A shared web UI speeds delivery, and the system WebView keeps the bundle small. Trade-off: WebView differences can erode desktop polish and add QA work. Run the same prototype across target OSes; check text editing, shortcuts, and rendering, and measure cold-start time and idle memory.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Electron: Bundled Chromium makes a shared web UI predictable to ship; native feel still requires deliberate integration. Trade-off: runtime consistency costs disk space and memory. Package the same prototype and measure installer size, cold-start time, and idle memory against Tauri.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"ff9e82bc-ce4e-49b0-bb46-ed85daf7d0dd\",\"replyTo\":\"da52ff16-b890-4418-a246-fcc9dd393621\"}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+          }
+        ]
+      },
+      "publication": "succeeded",
+      "attempts": [
+        {
+          "id": "8a4573a1-9c90-4945-9c23-68a33c470505",
+          "status": "succeeded",
+          "generation": "160afdd0-8fd5-4e5e-b798-e584444cd2f3",
+          "provider": {
+            "status": "complete-content",
+            "latencyMs": 6807,
+            "usage": {
+              "prompt_tokens": 1446,
+              "completion_tokens": 515,
+              "total_tokens": 1961,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 1443,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 175,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\")\\nnativeWeight = Control(\\\"Native experience weight\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybrid},{label:\\\"Tauri\\\",score:tauri},{label:\\\"Electron\\\",score:electron}]\\nranked = total == 0 ? [] : @Sort(rows, \\\"score\\\", \\\"desc\\\")\\nranking = Table(ranked)\",\n      \"state\": []\n    }\n  ]\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "4e668f40-bd94-4496-b903-8de12af65bc1",
+      "target": {
+        "kind": "conversation",
+        "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae"
+      },
+      "originalTarget": {
+        "kind": "conversation",
+        "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae"
+      },
+      "historyBoundary": "7c772894-17f0-48ed-ac53-687403944522",
+      "userMessage": "219746b5-b958-4a99-9adc-ae3dc9a7da65",
+      "attachments": [
+        "bc73e9a5-133b-4342-932b-acf95d9568ea"
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      },
+      "input": {
+        "systemPromptSha256": "23c27a6ee2811cc109eb51e929cc5b9c96217235da67e512dea596db3493d970",
+        "providerUserMessages": [
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"snapshot\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"da52ff16-b890-4418-a246-fcc9dd393621\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Architecture Decision Exploration for a fictional offline-first research notes desktop app. Compare Native Hybrid, Tauri, and Electron for native experience, lightweight runtime, and delivery efficiency. Explain one key trade-off per alternative and how we could validate it. Text only, at most 160 words. No external research.\"},{\"id\":\"97e0b3ee-9546-44f4-8db5-0395e0fe66e0\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Native Hybrid (native shell, shared core): Best fit for platform conventions and potentially a lean runtime. Trade-off: platform-specific UI work slows delivery. Build the same editor and offline search flow on two target OSes; compare implementation time and test keyboard and menu behavior.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Tauri: A shared web UI speeds delivery, and the system WebView keeps the bundle small. Trade-off: WebView differences can erode desktop polish and add QA work. Run the same prototype across target OSes; check text editing, shortcuts, and rendering, and measure cold-start time and idle memory.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Electron: Bundled Chromium makes a shared web UI predictable to ship; native feel still requires deliberate integration. Trade-off: runtime consistency costs disk space and memory. Package the same prototype and measure installer size, cold-start time, and idle memory against Tauri.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"ff9e82bc-ce4e-49b0-bb46-ed85daf7d0dd\",\"replyTo\":\"da52ff16-b890-4418-a246-fcc9dd393621\"},{\"id\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"7c772894-17f0-48ed-ac53-687403944522\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybrid},{label:\\\\\\\"Tauri\\\\\\\",score:tauri},{label:\\\\\\\"Electron\\\\\\\",score:electron}]\\\\nranked = total == 0 ? [] : @Sort(rows, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\")\\\\nranking = Table(ranked)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"160afdd0-8fd5-4e5e-b798-e584444cd2f3\",\"replyTo\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"artifact\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\"}]},{\"source\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\",\"snapshot\":\"bc73e9a5-133b-4342-932b-acf95d9568ea\",\"representation\":\"artifact\",\"scope\":\"attachment\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\")\\nnativeWeight = Control(\\\"Native experience weight\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybrid},{label:\\\"Tauri\\\",score:tauri},{label:\\\"Electron\\\",score:electron}]\\nranked = total == 0 ? [] : @Sort(rows, \\\"score\\\", \\\"desc\\\")\\nranking = Table(ranked)\",\"state\":{\"native\":70,\"runtime\":25,\"delivery\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\"}},{\"type\":\"Control\",\"binding\":\"native\",\"props\":{\"label\":\"Native experience weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":70}},{\"type\":\"Control\",\"binding\":\"runtime\",\"props\":{\"label\":\"Lightweight runtime weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"delivery\",\"props\":{\"label\":\"Delivery efficiency weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.26923076923077},{\"label\":\"Tauri\",\"score\":7.461538461538462},{\"label\":\"Electron\",\"score\":6.6923076923076925}]}}]}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Read the artifact snapshot attached to this request. Report its three weights and top-ranked alternative and score. Mark this text-only answer CAPTURE-READBACK. Cite the captured revision and distinguish the saved snapshot from any later live edits."
+          }
+        ]
+      },
+      "publication": "succeeded",
+      "attempts": [
+        {
+          "id": "5871ebe1-77c1-4a15-b68d-008c7e196036",
+          "status": "succeeded",
+          "generation": "fabb2063-bdc6-476f-a816-f8178295db37",
+          "provider": {
+            "status": "complete-content",
+            "latencyMs": 2624,
+            "usage": {
+              "prompt_tokens": 2637,
+              "completion_tokens": 103,
+              "total_tokens": 2740,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 2634,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"CAPTURE-READBACK — Saved artifact snapshot, revision 1: Native experience weight 70; lightweight runtime weight 25; delivery efficiency weight 35. Native Hybrid ranked first with a synthetic score of 8.27/10. This reflects the saved snapshot, not any later live edits.\"\n    }\n  ]\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "07469f35-0f9b-4a94-b836-c496709e2275",
+      "target": {
+        "kind": "conversation",
+        "id": "95070269-f2a6-465e-913a-6d075d31d2eb"
+      },
+      "originalTarget": {
+        "kind": "fork",
+        "id": "7eb294f1-4757-4af7-a5d9-afd0f4ed4526"
+      },
+      "historyBoundary": "7c772894-17f0-48ed-ac53-687403944522",
+      "userMessage": "6b6d6e4f-04a0-4590-864b-9744e6a38432",
+      "attachments": [],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      },
+      "input": {
+        "systemPromptSha256": "23c27a6ee2811cc109eb51e929cc5b9c96217235da67e512dea596db3493d970",
+        "providerUserMessages": [
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"snapshot\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"da52ff16-b890-4418-a246-fcc9dd393621\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Architecture Decision Exploration for a fictional offline-first research notes desktop app. Compare Native Hybrid, Tauri, and Electron for native experience, lightweight runtime, and delivery efficiency. Explain one key trade-off per alternative and how we could validate it. Text only, at most 160 words. No external research.\"},{\"id\":\"97e0b3ee-9546-44f4-8db5-0395e0fe66e0\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Native Hybrid (native shell, shared core): Best fit for platform conventions and potentially a lean runtime. Trade-off: platform-specific UI work slows delivery. Build the same editor and offline search flow on two target OSes; compare implementation time and test keyboard and menu behavior.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Tauri: A shared web UI speeds delivery, and the system WebView keeps the bundle small. Trade-off: WebView differences can erode desktop polish and add QA work. Run the same prototype across target OSes; check text editing, shortcuts, and rendering, and measure cold-start time and idle memory.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Electron: Bundled Chromium makes a shared web UI predictable to ship; native feel still requires deliberate integration. Trade-off: runtime consistency costs disk space and memory. Package the same prototype and measure installer size, cold-start time, and idle memory against Tauri.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"ff9e82bc-ce4e-49b0-bb46-ed85daf7d0dd\",\"replyTo\":\"da52ff16-b890-4418-a246-fcc9dd393621\"},{\"id\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"7c772894-17f0-48ed-ac53-687403944522\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybrid},{label:\\\\\\\"Tauri\\\\\\\",score:tauri},{label:\\\\\\\"Electron\\\\\\\",score:electron}]\\\\nranked = total == 0 ? [] : @Sort(rows, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\")\\\\nranking = Table(ranked)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"160afdd0-8fd5-4e5e-b798-e584444cd2f3\",\"replyTo\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"artifact\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\"}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Explore the counterfactual that minimal initial delivery time dominates this decision. Using the inherited alternatives and synthetic scores, say which option would lead with weights [0,0,100] and give one validation experiment. Text only and begin with COUNTERFACTUAL."
+          }
+        ]
+      },
+      "publication": "succeeded",
+      "attempts": [
+        {
+          "id": "9c934d4c-f113-4351-b356-387b363b79de",
+          "status": "succeeded",
+          "generation": "dfc3c170-443a-46b8-92a4-722bcb7a88fd",
+          "provider": {
+            "status": "complete-content",
+            "latencyMs": 2907,
+            "usage": {
+              "prompt_tokens": 2053,
+              "completion_tokens": 155,
+              "total_tokens": 2208,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 2050,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"COUNTERFACTUAL: With weights [0, 0, 100], only delivery efficiency counts. Electron leads with a synthetic score of 10.00/10, ahead of Tauri (8.00) and Native Hybrid (7.00).\"\n    },\n    {\n      \"type\": \"text\",\n      \"text\": \"Validation experiment: Give equally experienced teams the same offline editor and search requirements. Measure elapsed time from project setup to a working installer that passes the same acceptance tests on both target OSes. Check whether Electron ships first.\"\n    }\n  ]\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "da11e07d-23d3-48c5-8d63-834fce403c80",
+      "target": {
+        "kind": "conversation",
+        "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae"
+      },
+      "originalTarget": {
+        "kind": "conversation",
+        "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae"
+      },
+      "historyBoundary": "58a0bf4e-ac17-4edd-8618-82aba74ada57",
+      "userMessage": "2d2b8633-f494-40bf-bab3-aab02c997f91",
+      "attachments": [],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      },
+      "input": {
+        "systemPromptSha256": "23c27a6ee2811cc109eb51e929cc5b9c96217235da67e512dea596db3493d970",
+        "providerUserMessages": [
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"snapshot\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"da52ff16-b890-4418-a246-fcc9dd393621\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Architecture Decision Exploration for a fictional offline-first research notes desktop app. Compare Native Hybrid, Tauri, and Electron for native experience, lightweight runtime, and delivery efficiency. Explain one key trade-off per alternative and how we could validate it. Text only, at most 160 words. No external research.\"},{\"id\":\"97e0b3ee-9546-44f4-8db5-0395e0fe66e0\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Native Hybrid (native shell, shared core): Best fit for platform conventions and potentially a lean runtime. Trade-off: platform-specific UI work slows delivery. Build the same editor and offline search flow on two target OSes; compare implementation time and test keyboard and menu behavior.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Tauri: A shared web UI speeds delivery, and the system WebView keeps the bundle small. Trade-off: WebView differences can erode desktop polish and add QA work. Run the same prototype across target OSes; check text editing, shortcuts, and rendering, and measure cold-start time and idle memory.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Electron: Bundled Chromium makes a shared web UI predictable to ship; native feel still requires deliberate integration. Trade-off: runtime consistency costs disk space and memory. Package the same prototype and measure installer size, cold-start time, and idle memory against Tauri.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"ff9e82bc-ce4e-49b0-bb46-ed85daf7d0dd\",\"replyTo\":\"da52ff16-b890-4418-a246-fcc9dd393621\"},{\"id\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"7c772894-17f0-48ed-ac53-687403944522\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybrid},{label:\\\\\\\"Tauri\\\\\\\",score:tauri},{label:\\\\\\\"Electron\\\\\\\",score:electron}]\\\\nranked = total == 0 ? [] : @Sort(rows, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\")\\\\nranking = Table(ranked)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"160afdd0-8fd5-4e5e-b798-e584444cd2f3\",\"replyTo\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"artifact\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\"},{\"id\":\"219746b5-b958-4a99-9adc-ae3dc9a7da65\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Read the artifact snapshot attached to this request. Report its three weights and top-ranked alternative and score. Mark this text-only answer CAPTURE-READBACK. Cite the captured revision and distinguish the saved snapshot from any later live edits.\"},{\"id\":\"58a0bf4e-ac17-4edd-8618-82aba74ada57\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"CAPTURE-READBACK — Saved artifact snapshot, revision 1: Native experience weight 70; lightweight runtime weight 25; delivery efficiency weight 35. Native Hybrid ranked first with a synthetic score of 8.27/10. This reflects the saved snapshot, not any later live edits.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"fabb2063-bdc6-476f-a816-f8178295db37\",\"replyTo\":\"219746b5-b958-4a99-9adc-ae3dc9a7da65\"}]},{\"source\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\",\"snapshot\":\"bc73e9a5-133b-4342-932b-acf95d9568ea\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"219746b5-b958-4a99-9adc-ae3dc9a7da65\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\")\\nnativeWeight = Control(\\\"Native experience weight\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybrid},{label:\\\"Tauri\\\",score:tauri},{label:\\\"Electron\\\",score:electron}]\\nranked = total == 0 ? [] : @Sort(rows, \\\"score\\\", \\\"desc\\\")\\nranking = Table(ranked)\",\"state\":{\"native\":70,\"runtime\":25,\"delivery\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\"}},{\"type\":\"Control\",\"binding\":\"native\",\"props\":{\"label\":\"Native experience weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":70}},{\"type\":\"Control\",\"binding\":\"runtime\",\"props\":{\"label\":\"Lightweight runtime weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"delivery\",\"props\":{\"label\":\"Delivery efficiency weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.26923076923077},{\"label\":\"Tauri\",\"score\":7.461538461538462},{\"label\":\"Electron\",\"score\":6.6923076923076925}]}}]}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Continue the original decision under a hard requirement for native experience. Use weights [100,0,0] on the benchmark matrix. Start with NATIVE-CHECKPOINT and state the leader, its score, and a concrete acceptance test. Text only."
+          }
+        ]
+      },
+      "publication": "succeeded",
+      "attempts": [
+        {
+          "id": "127a1861-9a68-4737-9c98-5c7be67ccf35",
+          "status": "succeeded",
+          "generation": "7a12334e-b354-460a-aab5-932a7e3f0a02",
+          "provider": {
+            "status": "complete-content",
+            "latencyMs": 2807,
+            "usage": {
+              "prompt_tokens": 2987,
+              "completion_tokens": 137,
+              "total_tokens": 3124,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 2984,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"NATIVE-CHECKPOINT — At weights [100, 0, 0], Native Hybrid leads with a synthetic score of 9.00/10. Acceptance test: On each target OS, with networking disabled, create and edit a note using the platform-standard keyboard shortcuts and menus, then quit and reopen the app and find the saved note using offline search. Pass only if the full workflow succeeds on every target OS without shortcut or menu behavior that breaks platform conventions.\"\n    }\n  ]\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "b60e6000-3016-4e3b-be7c-48f5e8378674",
+      "target": {
+        "kind": "conversation",
+        "id": "95070269-f2a6-465e-913a-6d075d31d2eb"
+      },
+      "originalTarget": {
+        "kind": "conversation",
+        "id": "95070269-f2a6-465e-913a-6d075d31d2eb"
+      },
+      "historyBoundary": "6b502cd7-4dc6-41ed-bc95-ce6588184b1f",
+      "userMessage": "70f7fd76-2bb4-4c8b-b2da-d7c98d69c579",
+      "attachments": [
+        "8bad7cb2-7ebf-481a-98ab-6dbc4a453d7e",
+        "ddfd075f-2f54-471d-9ce5-581b48e62e6b"
+      ],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      },
+      "input": {
+        "systemPromptSha256": "23c27a6ee2811cc109eb51e929cc5b9c96217235da67e512dea596db3493d970",
+        "providerUserMessages": [
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"snapshot\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"da52ff16-b890-4418-a246-fcc9dd393621\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Architecture Decision Exploration for a fictional offline-first research notes desktop app. Compare Native Hybrid, Tauri, and Electron for native experience, lightweight runtime, and delivery efficiency. Explain one key trade-off per alternative and how we could validate it. Text only, at most 160 words. No external research.\"},{\"id\":\"97e0b3ee-9546-44f4-8db5-0395e0fe66e0\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Native Hybrid (native shell, shared core): Best fit for platform conventions and potentially a lean runtime. Trade-off: platform-specific UI work slows delivery. Build the same editor and offline search flow on two target OSes; compare implementation time and test keyboard and menu behavior.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Tauri: A shared web UI speeds delivery, and the system WebView keeps the bundle small. Trade-off: WebView differences can erode desktop polish and add QA work. Run the same prototype across target OSes; check text editing, shortcuts, and rendering, and measure cold-start time and idle memory.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Electron: Bundled Chromium makes a shared web UI predictable to ship; native feel still requires deliberate integration. Trade-off: runtime consistency costs disk space and memory. Package the same prototype and measure installer size, cold-start time, and idle memory against Tauri.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"ff9e82bc-ce4e-49b0-bb46-ed85daf7d0dd\",\"replyTo\":\"da52ff16-b890-4418-a246-fcc9dd393621\"},{\"id\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"7c772894-17f0-48ed-ac53-687403944522\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybrid},{label:\\\\\\\"Tauri\\\\\\\",score:tauri},{label:\\\\\\\"Electron\\\\\\\",score:electron}]\\\\nranked = total == 0 ? [] : @Sort(rows, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\")\\\\nranking = Table(ranked)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"160afdd0-8fd5-4e5e-b798-e584444cd2f3\",\"replyTo\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"artifact\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\"},{\"id\":\"6b6d6e4f-04a0-4590-864b-9744e6a38432\",\"conversation\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"role\":\"user\",\"content\":\"Explore the counterfactual that minimal initial delivery time dominates this decision. Using the inherited alternatives and synthetic scores, say which option would lead with weights [0,0,100] and give one validation experiment. Text only and begin with COUNTERFACTUAL.\"},{\"id\":\"6b502cd7-4dc6-41ed-bc95-ce6588184b1f\",\"conversation\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"COUNTERFACTUAL: With weights [0, 0, 100], only delivery efficiency counts. Electron leads with a synthetic score of 10.00/10, ahead of Tauri (8.00) and Native Hybrid (7.00).\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Validation experiment: Give equally experienced teams the same offline editor and search requirements. Measure elapsed time from project setup to a working installer that passes the same acceptance tests on both target OSes. Check whether Electron ships first.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"dfc3c170-443a-46b8-92a4-722bcb7a88fd\",\"replyTo\":\"6b6d6e4f-04a0-4590-864b-9744e6a38432\"}]},{\"source\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"snapshot\":\"8bad7cb2-7ebf-481a-98ab-6dbc4a453d7e\",\"representation\":\"message\",\"scope\":\"attachment\",\"values\":[{\"id\":\"30b1d23d-b095-4583-bd34-00967908df9d\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"NATIVE-CHECKPOINT — At weights [100, 0, 0], Native Hybrid leads with a synthetic score of 9.00/10. Acceptance test: On each target OS, with networking disabled, create and edit a note using the platform-standard keyboard shortcuts and menus, then quit and reopen the app and find the saved note using offline search. Pass only if the full workflow succeeds on every target OS without shortcut or menu behavior that breaks platform conventions.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"7a12334e-b354-460a-aab5-932a7e3f0a02\",\"replyTo\":\"2d2b8633-f494-40bf-bab3-aab02c997f91\"}]},{\"source\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\",\"snapshot\":\"ddfd075f-2f54-471d-9ce5-581b48e62e6b\",\"representation\":\"artifact\",\"scope\":\"attachment\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\")\\nnativeWeight = Control(\\\"Native experience weight\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybrid},{label:\\\"Tauri\\\",score:tauri},{label:\\\"Electron\\\",score:electron}]\\nranked = total == 0 ? [] : @Sort(rows, \\\"score\\\", \\\"desc\\\")\\nranking = Table(ranked)\",\"state\":{\"native\":80,\"runtime\":25,\"delivery\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\"}},{\"type\":\"Control\",\"binding\":\"native\",\"props\":{\"label\":\"Native experience weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":80}},{\"type\":\"Control\",\"binding\":\"runtime\",\"props\":{\"label\":\"Lightweight runtime weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"delivery\",\"props\":{\"label\":\"Delivery efficiency weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.321428571428571},{\"label\":\"Tauri\",\"score\":7.428571428571429},{\"label\":\"Electron\",\"score\":6.642857142857143}]}}]}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Compare the current attached Artifact capture with the attached NATIVE-CHECKPOINT message from the original branch and with this branch’s delivery-only result. Give each leader and score, and identify which came from the artifact, which from the other branch, and which from this branch. Text only. Do not merge the three assumptions."
+          }
+        ]
+      },
+      "publication": "succeeded",
+      "attempts": [
+        {
+          "id": "00edd328-57ab-4358-b7fe-660bad9a8ce5",
+          "status": "succeeded",
+          "generation": "3187c0bb-aee4-452a-b3b4-22431112f283",
+          "provider": {
+            "status": "complete-content",
+            "latencyMs": 3330,
+            "usage": {
+              "prompt_tokens": 3356,
+              "completion_tokens": 176,
+              "total_tokens": 3532,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 3353,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"Attached Artifact capture — At the captured weights [80, 25, 35], Native Hybrid leads with a synthetic score of 8.32/10.\"\n    },\n    {\n      \"type\": \"text\",\n      \"text\": \"Original branch’s NATIVE-CHECKPOINT — At native-only weights [100, 0, 0], Native Hybrid leads with a synthetic score of 9.00/10.\"\n    },\n    {\n      \"type\": \"text\",\n      \"text\": \"This branch’s delivery-only result — At weights [0, 0, 100], Electron leads with a synthetic score of 10.00/10.\"\n    }\n  ]\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "9ce22d6b-8a43-4230-9a32-33a3d3bb1e56",
+      "target": {
+        "kind": "refine",
+        "id": "039fa71f-a003-41ec-8ef5-7711cc782d18"
+      },
+      "originalTarget": {
+        "kind": "refine",
+        "id": "039fa71f-a003-41ec-8ef5-7711cc782d18"
+      },
+      "historyBoundary": "30b1d23d-b095-4583-bd34-00967908df9d",
+      "userMessage": null,
+      "attachments": [],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      },
+      "input": {
+        "systemPromptSha256": "23c27a6ee2811cc109eb51e929cc5b9c96217235da67e512dea596db3493d970",
+        "providerUserMessages": [
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"snapshot\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"da52ff16-b890-4418-a246-fcc9dd393621\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Architecture Decision Exploration for a fictional offline-first research notes desktop app. Compare Native Hybrid, Tauri, and Electron for native experience, lightweight runtime, and delivery efficiency. Explain one key trade-off per alternative and how we could validate it. Text only, at most 160 words. No external research.\"},{\"id\":\"97e0b3ee-9546-44f4-8db5-0395e0fe66e0\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Native Hybrid (native shell, shared core): Best fit for platform conventions and potentially a lean runtime. Trade-off: platform-specific UI work slows delivery. Build the same editor and offline search flow on two target OSes; compare implementation time and test keyboard and menu behavior.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Tauri: A shared web UI speeds delivery, and the system WebView keeps the bundle small. Trade-off: WebView differences can erode desktop polish and add QA work. Run the same prototype across target OSes; check text editing, shortcuts, and rendering, and measure cold-start time and idle memory.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Electron: Bundled Chromium makes a shared web UI predictable to ship; native feel still requires deliberate integration. Trade-off: runtime consistency costs disk space and memory. Package the same prototype and measure installer size, cold-start time, and idle memory against Tauri.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"ff9e82bc-ce4e-49b0-bb46-ed85daf7d0dd\",\"replyTo\":\"da52ff16-b890-4418-a246-fcc9dd393621\"},{\"id\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"7c772894-17f0-48ed-ac53-687403944522\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybrid},{label:\\\\\\\"Tauri\\\\\\\",score:tauri},{label:\\\\\\\"Electron\\\\\\\",score:electron}]\\\\nranked = total == 0 ? [] : @Sort(rows, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\")\\\\nranking = Table(ranked)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"160afdd0-8fd5-4e5e-b798-e584444cd2f3\",\"replyTo\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"artifact\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\"},{\"id\":\"219746b5-b958-4a99-9adc-ae3dc9a7da65\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Read the artifact snapshot attached to this request. Report its three weights and top-ranked alternative and score. Mark this text-only answer CAPTURE-READBACK. Cite the captured revision and distinguish the saved snapshot from any later live edits.\"},{\"id\":\"58a0bf4e-ac17-4edd-8618-82aba74ada57\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"CAPTURE-READBACK — Saved artifact snapshot, revision 1: Native experience weight 70; lightweight runtime weight 25; delivery efficiency weight 35. Native Hybrid ranked first with a synthetic score of 8.27/10. This reflects the saved snapshot, not any later live edits.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"fabb2063-bdc6-476f-a816-f8178295db37\",\"replyTo\":\"219746b5-b958-4a99-9adc-ae3dc9a7da65\"},{\"id\":\"2d2b8633-f494-40bf-bab3-aab02c997f91\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Continue the original decision under a hard requirement for native experience. Use weights [100,0,0] on the benchmark matrix. Start with NATIVE-CHECKPOINT and state the leader, its score, and a concrete acceptance test. Text only.\"},{\"id\":\"30b1d23d-b095-4583-bd34-00967908df9d\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"NATIVE-CHECKPOINT — At weights [100, 0, 0], Native Hybrid leads with a synthetic score of 9.00/10. Acceptance test: On each target OS, with networking disabled, create and edit a note using the platform-standard keyboard shortcuts and menus, then quit and reopen the app and find the saved note using offline search. Pass only if the full workflow succeeds on every target OS without shortcut or menu behavior that breaks platform conventions.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"7a12334e-b354-460a-aab5-932a7e3f0a02\",\"replyTo\":\"2d2b8633-f494-40bf-bab3-aab02c997f91\"}]},{\"source\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\",\"snapshot\":\"bc73e9a5-133b-4342-932b-acf95d9568ea\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"219746b5-b958-4a99-9adc-ae3dc9a7da65\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\")\\nnativeWeight = Control(\\\"Native experience weight\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybrid},{label:\\\"Tauri\\\",score:tauri},{label:\\\"Electron\\\",score:electron}]\\nranked = total == 0 ? [] : @Sort(rows, \\\"score\\\", \\\"desc\\\")\\nranking = Table(ranked)\",\"state\":{\"native\":70,\"runtime\":25,\"delivery\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\"}},{\"type\":\"Control\",\"binding\":\"native\",\"props\":{\"label\":\"Native experience weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":70}},{\"type\":\"Control\",\"binding\":\"runtime\",\"props\":{\"label\":\"Lightweight runtime weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"delivery\",\"props\":{\"label\":\"Delivery efficiency weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.26923076923077},{\"label\":\"Tauri\",\"score\":7.461538461538462},{\"label\":\"Electron\",\"score\":6.6923076923076925}]}}]}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Keep the same slider binding names, exact labels, ranges, defaults, synthetic score rows, formula, sorting, and empty result for zero weights. Only change the matrix title or add a short note saying 'Synthetic assumptions for discussion'. Return a single updated UI block.\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\")\\nnativeWeight = Control(\\\"Native experience weight\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybrid},{label:\\\"Tauri\\\",score:tauri},{label:\\\"Electron\\\",score:electron}]\\nranked = total == 0 ? [] : @Sort(rows, \\\"score\\\", \\\"desc\\\")\\nranking = Table(ranked)\",\"state\":{\"native\":80,\"runtime\":25,\"delivery\":35}}"
+          }
+        ]
+      },
+      "publication": "succeeded",
+      "attempts": [
+        {
+          "id": "924b1383-1c82-4ae8-ba02-31a1804a352e",
+          "status": "succeeded",
+          "generation": "e4e9fa42-79b4-4929-bcfb-a6bdf96f1834",
+          "provider": {
+            "status": "complete-content",
+            "latencyMs": 5571,
+            "usage": {
+              "prompt_tokens": 3670,
+              "completion_tokens": 379,
+              "total_tokens": 4049,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 3667,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 decision matrix — Synthetic assumptions for discussion. Scores out of 10. Set all weights to zero to clear the ranking.\\\")\\nnativeWeight = Control(\\\"Native experience weight\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybrid},{label:\\\"Tauri\\\",score:tauri},{label:\\\"Electron\\\",score:electron}]\\nranked = total == 0 ? [] : @Sort(rows, \\\"score\\\", \\\"desc\\\")\\nranking = Table(ranked)\",\n      \"state\": [\n        {\"name\": \"native\", \"value\": 80},\n        {\"name\": \"runtime\", \"value\": 25},\n        {\"name\": \"delivery\", \"value\": 35}\n      ]\n    }\n  ]\n}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "e6df88aa-66f8-4af5-8761-d10ba35ee8cd",
+      "target": {
+        "kind": "conversation",
+        "id": "95070269-f2a6-465e-913a-6d075d31d2eb"
+      },
+      "originalTarget": {
+        "kind": "conversation",
+        "id": "95070269-f2a6-465e-913a-6d075d31d2eb"
+      },
+      "historyBoundary": "11dfe3ef-0615-46b6-8c0c-09e63a78eab4",
+      "userMessage": "b54742f2-39a5-469e-828e-da7bda01bdd0",
+      "attachments": [],
+      "configuration": {
+        "arm": {
+          "model": "gpt-6.2-sol",
+          "wire": "structured",
+          "tokens": 2048,
+          "examples": true,
+          "ground": true
+        },
+        "seed": 1701
+      },
+      "input": {
+        "systemPromptSha256": "23c27a6ee2811cc109eb51e929cc5b9c96217235da67e512dea596db3493d970",
+        "providerUserMessages": [
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"snapshot\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"da52ff16-b890-4418-a246-fcc9dd393621\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Architecture Decision Exploration for a fictional offline-first research notes desktop app. Compare Native Hybrid, Tauri, and Electron for native experience, lightweight runtime, and delivery efficiency. Explain one key trade-off per alternative and how we could validate it. Text only, at most 160 words. No external research.\"},{\"id\":\"97e0b3ee-9546-44f4-8db5-0395e0fe66e0\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Native Hybrid (native shell, shared core): Best fit for platform conventions and potentially a lean runtime. Trade-off: platform-specific UI work slows delivery. Build the same editor and offline search flow on two target OSes; compare implementation time and test keyboard and menu behavior.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Tauri: A shared web UI speeds delivery, and the system WebView keeps the bundle small. Trade-off: WebView differences can erode desktop polish and add QA work. Run the same prototype across target OSes; check text editing, shortcuts, and rendering, and measure cold-start time and idle memory.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Electron: Bundled Chromium makes a shared web UI predictable to ship; native feel still requires deliberate integration. Trade-off: runtime consistency costs disk space and memory. Package the same prototype and measure installer size, cold-start time, and idle memory against Tauri.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"ff9e82bc-ce4e-49b0-bb46-ed85daf7d0dd\",\"replyTo\":\"da52ff16-b890-4418-a246-fcc9dd393621\"},{\"id\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"7c772894-17f0-48ed-ac53-687403944522\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybrid},{label:\\\\\\\"Tauri\\\\\\\",score:tauri},{label:\\\\\\\"Electron\\\\\\\",score:electron}]\\\\nranked = total == 0 ? [] : @Sort(rows, \\\\\\\"score\\\\\\\", \\\\\\\"desc\\\\\\\")\\\\nranking = Table(ranked)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"160afdd0-8fd5-4e5e-b798-e584444cd2f3\",\"replyTo\":\"b15c1af2-41de-4900-8c1b-57ff334f36bb\",\"artifact\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\"},{\"id\":\"6b6d6e4f-04a0-4590-864b-9744e6a38432\",\"conversation\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"role\":\"user\",\"content\":\"Explore the counterfactual that minimal initial delivery time dominates this decision. Using the inherited alternatives and synthetic scores, say which option would lead with weights [0,0,100] and give one validation experiment. Text only and begin with COUNTERFACTUAL.\"},{\"id\":\"6b502cd7-4dc6-41ed-bc95-ce6588184b1f\",\"conversation\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"COUNTERFACTUAL: With weights [0, 0, 100], only delivery efficiency counts. Electron leads with a synthetic score of 10.00/10, ahead of Tauri (8.00) and Native Hybrid (7.00).\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Validation experiment: Give equally experienced teams the same offline editor and search requirements. Measure elapsed time from project setup to a working installer that passes the same acceptance tests on both target OSes. Check whether Electron ships first.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"dfc3c170-443a-46b8-92a4-722bcb7a88fd\",\"replyTo\":\"6b6d6e4f-04a0-4590-864b-9744e6a38432\"},{\"id\":\"70f7fd76-2bb4-4c8b-b2da-d7c98d69c579\",\"conversation\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"role\":\"user\",\"content\":\"Compare the current attached Artifact capture with the attached NATIVE-CHECKPOINT message from the original branch and with this branch’s delivery-only result. Give each leader and score, and identify which came from the artifact, which from the other branch, and which from this branch. Text only. Do not merge the three assumptions.\"},{\"id\":\"11dfe3ef-0615-46b6-8c0c-09e63a78eab4\",\"conversation\":\"95070269-f2a6-465e-913a-6d075d31d2eb\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Attached Artifact capture — At the captured weights [80, 25, 35], Native Hybrid leads with a synthetic score of 8.32/10.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"Original branch’s NATIVE-CHECKPOINT — At native-only weights [100, 0, 0], Native Hybrid leads with a synthetic score of 9.00/10.\\\"\\n    },\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"This branch’s delivery-only result — At weights [0, 0, 100], Electron leads with a synthetic score of 10.00/10.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"3187c0bb-aee4-452a-b3b4-22431112f283\",\"replyTo\":\"70f7fd76-2bb4-4c8b-b2da-d7c98d69c579\"}]},{\"source\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"snapshot\":\"8bad7cb2-7ebf-481a-98ab-6dbc4a453d7e\",\"representation\":\"message\",\"scope\":\"historical\",\"message\":\"70f7fd76-2bb4-4c8b-b2da-d7c98d69c579\",\"values\":[{\"id\":\"30b1d23d-b095-4583-bd34-00967908df9d\",\"conversation\":\"7696e3f5-53ab-4f85-943a-3d7f0d5b02ae\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"text\\\",\\n      \\\"text\\\": \\\"NATIVE-CHECKPOINT — At weights [100, 0, 0], Native Hybrid leads with a synthetic score of 9.00/10. Acceptance test: On each target OS, with networking disabled, create and edit a note using the platform-standard keyboard shortcuts and menus, then quit and reopen the app and find the saved note using offline search. Pass only if the full workflow succeeds on every target OS without shortcut or menu behavior that breaks platform conventions.\\\"\\n    }\\n  ]\\n}\",\"generation\":\"7a12334e-b354-460a-aab5-932a7e3f0a02\",\"replyTo\":\"2d2b8633-f494-40bf-bab3-aab02c997f91\"}]},{\"source\":\"039fa71f-a003-41ec-8ef5-7711cc782d18\",\"snapshot\":\"ddfd075f-2f54-471d-9ce5-581b48e62e6b\",\"representation\":\"artifact\",\"scope\":\"historical\",\"message\":\"70f7fd76-2bb4-4c8b-b2da-d7c98d69c579\",\"values\":[{\"revision\":1,\"protocol\":\"oui@1.2.0\",\"catalog\":\"1.1\",\"policy\":\"1.5.0\",\"source\":\"root = Stack([title, nativeWeight, runtimeWeight, deliveryWeight, ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\\\")\\nnativeWeight = Control(\\\"Native experience weight\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybrid},{label:\\\"Tauri\\\",score:tauri},{label:\\\"Electron\\\",score:electron}]\\nranked = total == 0 ? [] : @Sort(rows, \\\"score\\\", \\\"desc\\\")\\nranking = Table(ranked)\",\"state\":{\"native\":80,\"runtime\":25,\"delivery\":35},\"projection\":[{\"type\":\"Text\",\"props\":{\"text\":\"B03 decision matrix — synthetic scores out of 10. Set all weights to zero to clear the ranking.\"}},{\"type\":\"Control\",\"binding\":\"native\",\"props\":{\"label\":\"Native experience weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":80}},{\"type\":\"Control\",\"binding\":\"runtime\",\"props\":{\"label\":\"Lightweight runtime weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":25}},{\"type\":\"Control\",\"binding\":\"delivery\",\"props\":{\"label\":\"Delivery efficiency weight\",\"min\":0,\"max\":100,\"choices\":[],\"value\":35}},{\"type\":\"Table\",\"props\":{\"values\":[{\"label\":\"Native Hybrid\",\"score\":8.321428571428571},{\"label\":\"Tauri\",\"score\":7.428571428571429},{\"label\":\"Electron\",\"score\":6.642857142857143}]}}]}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "After reopening this workspace, give a text-only handoff that names the delivery-only recommendation and the comparison with the original branch. Start with RESTORED-CHECKPOINT and give a concrete next experiment."
+          }
+        ]
+      },
+      "publication": "succeeded",
+      "attempts": [
+        {
+          "id": "13503bab-68b3-4ef5-b0db-1094290b8eb4",
+          "status": "succeeded",
+          "generation": "e489d610-5490-4128-a079-67b621b6ac80",
+          "provider": {
+            "status": "complete-content",
+            "latencyMs": 3985,
+            "usage": {
+              "prompt_tokens": 3818,
+              "completion_tokens": 238,
+              "total_tokens": 4056,
+              "prompt_tokens_details": {
+                "cached_tokens": 0,
+                "cache_write_tokens": 3815,
+                "audio_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 0,
+                "audio_tokens": 0,
+                "accepted_prediction_tokens": 0,
+                "rejected_prediction_tokens": 0
+              }
+            },
+            "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"RESTORED-CHECKPOINT — Recommend Electron if initial delivery speed is the only priority: it leads at [0, 0, 100] with a synthetic score of 10.00/10. The original branch’s NATIVE-CHECKPOINT instead prioritized native experience: Native Hybrid leads at [100, 0, 0] with a synthetic score of 9.00/10. These are separate scenarios, not head-to-head scores.\"\n    },\n    {\n      \"type\": \"text\",\n      \"text\": \"Next experiment: Have equally experienced teams build the same offline note editor and search flow in Electron, Tauri, and Native Hybrid. Time each from project setup to working installers on both target OSes. Count a build as done only when, with networking disabled, a tester can create and edit a note using platform-standard shortcuts and menus, quit and reopen the app, and find the saved note through search. Check whether Electron finishes first.\"\n    }\n  ]\n}"
+          }
+        }
+      ]
+    }
+  ],
+  "conversations": [
+    {
+      "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae",
+      "title": "Exploration",
+      "parent": null,
+      "messages": [
+        {
+          "id": "da52ff16-b890-4418-a246-fcc9dd393621",
+          "role": "user"
+        },
+        {
+          "id": "97e0b3ee-9546-44f4-8db5-0395e0fe66e0",
+          "role": "assistant",
+          "replyTo": "da52ff16-b890-4418-a246-fcc9dd393621",
+          "generation": "ff9e82bc-ce4e-49b0-bb46-ed85daf7d0dd"
+        },
+        {
+          "id": "b15c1af2-41de-4900-8c1b-57ff334f36bb",
+          "role": "user"
+        },
+        {
+          "id": "7c772894-17f0-48ed-ac53-687403944522",
+          "role": "assistant",
+          "replyTo": "b15c1af2-41de-4900-8c1b-57ff334f36bb",
+          "generation": "160afdd0-8fd5-4e5e-b798-e584444cd2f3"
+        },
+        {
+          "id": "219746b5-b958-4a99-9adc-ae3dc9a7da65",
+          "role": "user"
+        },
+        {
+          "id": "58a0bf4e-ac17-4edd-8618-82aba74ada57",
+          "role": "assistant",
+          "replyTo": "219746b5-b958-4a99-9adc-ae3dc9a7da65",
+          "generation": "fabb2063-bdc6-476f-a816-f8178295db37"
+        },
+        {
+          "id": "2d2b8633-f494-40bf-bab3-aab02c997f91",
+          "role": "user"
+        },
+        {
+          "id": "30b1d23d-b095-4583-bd34-00967908df9d",
+          "role": "assistant",
+          "replyTo": "2d2b8633-f494-40bf-bab3-aab02c997f91",
+          "generation": "7a12334e-b354-460a-aab5-932a7e3f0a02"
+        }
+      ],
+      "references": []
+    },
+    {
+      "id": "95070269-f2a6-465e-913a-6d075d31d2eb",
+      "title": "Branch of Exploration",
+      "parent": {
+        "conversation": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae",
+        "message": "7c772894-17f0-48ed-ac53-687403944522"
+      },
+      "messages": [
+        {
+          "id": "6b6d6e4f-04a0-4590-864b-9744e6a38432",
+          "role": "user"
+        },
+        {
+          "id": "6b502cd7-4dc6-41ed-bc95-ce6588184b1f",
+          "role": "assistant",
+          "replyTo": "6b6d6e4f-04a0-4590-864b-9744e6a38432",
+          "generation": "dfc3c170-443a-46b8-92a4-722bcb7a88fd"
+        },
+        {
+          "id": "70f7fd76-2bb4-4c8b-b2da-d7c98d69c579",
+          "role": "user"
+        },
+        {
+          "id": "11dfe3ef-0615-46b6-8c0c-09e63a78eab4",
+          "role": "assistant",
+          "replyTo": "70f7fd76-2bb4-4c8b-b2da-d7c98d69c579",
+          "generation": "3187c0bb-aee4-452a-b3b4-22431112f283"
+        },
+        {
+          "id": "b54742f2-39a5-469e-828e-da7bda01bdd0",
+          "role": "user"
+        },
+        {
+          "id": "277e699c-0e4e-426a-b7a3-c8d1ec62e807",
+          "role": "assistant",
+          "replyTo": "b54742f2-39a5-469e-828e-da7bda01bdd0",
+          "generation": "e489d610-5490-4128-a079-67b621b6ac80"
+        }
+      ],
+      "references": []
+    }
+  ],
+  "segments": [
+    {
+      "id": "45d95309-050f-4ced-a983-7490e96d3b9e",
+      "conversationId": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae",
+      "startAfterMessageId": null,
+      "endAtMessageId": "7c772894-17f0-48ed-ac53-687403944522",
+      "appendTargetId": null
+    },
+    {
+      "id": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae",
+      "conversationId": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae",
+      "startAfterMessageId": "7c772894-17f0-48ed-ac53-687403944522",
+      "endAtMessageId": null,
+      "appendTargetId": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae"
+    },
+    {
+      "id": "95070269-f2a6-465e-913a-6d075d31d2eb",
+      "conversationId": "95070269-f2a6-465e-913a-6d075d31d2eb",
+      "startAfterMessageId": null,
+      "endAtMessageId": null,
+      "appendTargetId": "95070269-f2a6-465e-913a-6d075d31d2eb"
+    }
+  ],
+  "placements": {
+    "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae": {
+      "position": {
+        "x": 910,
+        "y": 0
+      }
+    },
+    "039fa71f-a003-41ec-8ef5-7711cc782d18": {
+      "position": {
+        "x": 455,
+        "y": 0
+      }
+    },
+    "45d95309-050f-4ced-a983-7490e96d3b9e": {
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    "95070269-f2a6-465e-913a-6d075d31d2eb": {
+      "position": {
+        "x": -455,
+        "y": 0
+      }
+    }
+  },
+  "drafts": {},
+  "artifacts": [
+    {
+      "id": "039fa71f-a003-41ec-8ef5-7711cc782d18",
+      "origin": {
+        "conversation": "7696e3f5-53ab-4f85-943a-3d7f0d5b02ae",
+        "message": "7c772894-17f0-48ed-ac53-687403944522",
+        "block": 0
+      },
+      "revision": 2,
+      "state": {
+        "native": 80,
+        "runtime": 25,
+        "delivery": 35
+      },
+      "priorRevisions": [
+        1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "provider": "No credential or provider injection. Model-affecting browser operations forbidden.",
+  "initialWorkspaceRevision": 44,
+  "screenshots": [
+    "12-reopened-branch-checkpoint.png",
+    "13-reopened-original-checkpoint.png",
+    "14-reopened-all-zero.png",
+    "15-reopened-delivery-only.png"
+  ],
+  "checks": [
+    {
+      "artifactRevision": 2,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "actual": [],
+      "expected": [],
+      "visibleRows": []
+    },
+    {
+      "artifactRevision": 2,
+      "weights": [
+        0,
+        0,
+        100
+      ],
+      "actual": [
+        {
+          "name": "Electron",
+          "score": 10
+        },
+        {
+          "name": "Tauri",
+          "score": 8
+        },
+        {
+          "name": "Native Hybrid",
+          "score": 7
+        }
+      ],
+      "expected": [
+        {
+          "name": "Electron",
+          "score": 10
+        },
+        {
+          "name": "Tauri",
+          "score": 8
+        },
+        {
+          "name": "Native Hybrid",
+          "score": 7
+        }
+      ],
+      "visibleRows": [
+        "Electron10.00",
+        "Tauri8.00",
+        "Native Hybrid7.00"
+      ]
+    },
+    {
+      "artifactRevision": 2,
+      "weights": [
+        80,
+        25,
+        35
+      ],
+      "actual": [
+        {
+          "name": "Native Hybrid",
+          "score": 8.321428571428571
+        },
+        {
+          "name": "Tauri",
+          "score": 7.428571428571429
+        },
+        {
+          "name": "Electron",
+          "score": 6.642857142857143
+        }
+      ],
+      "expected": [
+        {
+          "name": "Native Hybrid",
+          "score": 8.321428571428571
+        },
+        {
+          "name": "Tauri",
+          "score": 7.428571428571429
+        },
+        {
+          "name": "Electron",
+          "score": 6.642857142857143
+        }
+      ],
+      "visibleRows": [
+        "Native Hybrid8.32",
+        "Tauri7.43",
+        "Electron6.64"
+      ]
+    }
+  ],
+  "pickerOptions": 10,
+  "indistinguishableOptions": [
+    {
+      "label": "Exploration · {\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n   ",
+      "occurrences": 4
+    }
+  ],
+  "finalWorkspaceRevision": 51,
+  "documentRestored": true,
+  "blockedBrowserOperations": [],
+  "browserErrors": []
+}
