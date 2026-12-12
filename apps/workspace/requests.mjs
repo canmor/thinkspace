@@ -1,4 +1,5 @@
 import { isDeepStrictEqual as equal } from "node:util";
+import { matchesBaseline } from "./artifact.mjs";
 import { append, history } from "./domain.mjs";
 import { execute, prepare } from "./generate.mjs";
 import { forkTopic, place, targetExists, targetKey, upgrade } from "./topics.mjs";
@@ -93,6 +94,17 @@ export function requestOperations(store, provider) {
     }
     if (w.requests.some(r => r.id !== request.id && pending(r.status)))
       throw Error("A request is already in progress in this workspace");
+    if (request.refinement && !matchesBaseline(w.artifacts.find(a => a.id === request.target.id), request.refinement)) {
+      const conflict = "Artifact revision or values changed. No provider call made. Create a revised request.";
+      // Reject stale retries without rewriting the existing failure. An accepted
+      // first start must also release its pending slot if a slider moved.
+      if (request.status === "accepted") {
+        request.status = "conflict";
+        request.attempts.push({ id: crypto.randomUUID(), status: "conflict", diagnostic: conflict });
+        record = save(record);
+      }
+      return { record, conflict };
+    }
     attempt = { id: crypto.randomUUID(), status: "running" };
     request.attempts.push(attempt);
     request.status = "running";
@@ -132,7 +144,7 @@ export function requestOperations(store, provider) {
     if (!diagnostic && (!generation.raw || (art && !frame)))
       diagnostic = generation.diagnostic || "Missing admitted candidate";
     let status = diagnostic ? "failed" : "succeeded";
-    if (art && (art.revision !== request.refinement.revision || !equal(art.state, request.refinement.state))) {
+    if (request.refinement && !matchesBaseline(art, request.refinement)) {
       status = "conflict";
       diagnostic = "Artifact changed while refinement was running. Submit a new refinement from its current state.";
     } else if (!diagnostic) {
@@ -159,7 +171,10 @@ export function requestOperations(store, provider) {
         }
       }
     }
-    if (diagnostic) attempt.diagnostic = diagnostic;
+    if (diagnostic) {
+      attempt.diagnostic = diagnostic;
+      if (candidate?.category) attempt.category = candidate.category;
+    }
     w.generations.push(diagnostic ? { ...generation, failure: diagnostic } : generation);
     Object.assign(attempt, { status, generation: generation.id });
     request.status = status;

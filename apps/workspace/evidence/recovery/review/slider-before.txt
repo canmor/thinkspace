@@ -1,0 +1,12 @@
+Error: expect(locator).toHaveCount(expected) failed
+
+Locator:  getByRole('region', { name: 'Focus', exact: true }).getByRole('button', { name: 'Retry original request', exact: true })
+Expected: 0
+Received: 1
+Timeout:  5000ms
+
+Call log:
+  - Expect "toHaveCount" getByRole('region', { name: 'Focus', exact: true }).getByRole('button', { name: 'Retry original request', exact: true }) with timeout 5000ms
+  - waiting for getByRole('region', { name: 'Focus', exact: true }).getByRole('button', { name: 'Retry original request', exact: true })
+    14 × locator resolved to 1 element
+       - unexpected value "1"

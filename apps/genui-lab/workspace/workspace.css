@@ -114,3 +114,15 @@ td, th { padding: 4px; }
   .focus { border-left: 0; border-top: 1px solid var(--line); }
   .target-label { margin-left: 0; }
 }
+.failure {
+  border-left: 3px solid #bd6d30;
+  background: #fff5e5;
+  padding: 8px 10px;
+  border-radius: 4px;
+}
+.failure > summary { color: #803b16; font-weight: 650; }
+.failure p { margin: 6px 0 9px; }
+.failure small { display: block; margin-top: 6px; }
+.failure button { font-size: 13px; padding: 5px 8px; }
+.failure details { margin: 5px 0 0; font-size: 13px; }
+.composer:has(.failure[open]) textarea { min-height: 136px; }

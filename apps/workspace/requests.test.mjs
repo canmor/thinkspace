@@ -229,3 +229,80 @@ test("AC-19/21: migration preserves old captures and originals, validates new ca
   assert.deepEqual(store.read(baseline.id).value.generations.slice(0, baseline.generations.length), baseline.generations);
   assert.equal(calls.length, 2);
 });
+
+test("pre-upgrade retry keeps baseline system input and a new request uses compact guidance", async t => {
+  const calls = [];
+  const {store,ops} = await fixture(t, (messages,configuration) => {
+    calls.push({messages,configuration});
+    return {status:"truncated",diagnostic:"Incomplete output: length"};
+  });
+  const w = upgrade(workspace("Saved input"));
+  const target = {kind:"conversation",id:w.conversations[0].id};
+  store.save(w,0);
+  const {request} = await ops.accept(saveDraft(store,w.id,target,"Keep two decimals."));
+  // Construct a pre-upgrade SQLite fixture before the first execution.
+  const record = store.read(w.id);
+  const baseline = JSON.parse(await readFile(new URL(
+    "./evidence/recovery/raw/B03-1701-baseline.json",import.meta.url)));
+  record.value.requests[0].input.messages[0] = baseline.messages[0];
+  store.save(record.value,record.revision);
+  let previousAttemptId = null;
+  for (const retry of [false,true]) {
+    const {attemptId} = ops.run({id:w.id,requestId:request.id,retry,previousAttemptId});
+    assert.notEqual(attemptId,previousAttemptId);
+    await ops.finish({...command(w.id,request.id,attemptId),candidate:{category:"provider"}});
+    previousAttemptId = attemptId;
+  }
+  assert.deepEqual(calls[0],calls[1]);
+  assert.deepEqual(calls[1].messages[0],baseline.messages[0]);
+  const failed = store.read(w.id).value.requests[0];
+  assert.equal(failed.attempts.length,2);
+  assert.equal(failed.status,"failed");
+  const revised = await ops.accept(saveDraft(store,w.id,target,request.prompt+" Use simple expressions."));
+  assert.notEqual(revised.request.id,failed.id);
+  assert.notEqual(revised.request.userMessage,failed.userMessage);
+  assert.deepEqual(revised.record.value.requests[0],failed);
+  assert.notDeepEqual(revised.request.input.messages[0],baseline.messages[0]);
+  assert.equal(revised.record.value.artifacts.length,0);
+  assert.equal(revised.record.value.generations.length,2);
+  assert.equal(calls.length,2);
+});
+
+test("R7-02: stale initial and interrupted refinements spend no provider call or pending slot", async t => {
+  let calls = 0;
+  const {store,ops} = await fixture(t, () => { calls++; return {diagnostic:"unexpected call"}; });
+  const w = upgrade(JSON.parse(await readFile(
+    new URL("./evidence/acceptance-final/journey.json", import.meta.url))).workspace);
+  store.save(w,0);
+  const target = {kind:"refine",id:w.artifacts[0].id};
+  const accept = async () => (await ops.accept(saveDraft(store,w.id,target,"Keep controls"))).request;
+  const accepted = await accept();
+  const changeState = () => {
+    const record = store.read(w.id);
+    record.value.artifacts[0].state.a++;
+    store.save(record.value,record.revision);
+  };
+  changeState();
+  const start = ops.run({id:w.id,requestId:accepted.id});
+  assert.match(start.conflict,/No provider call/);
+  assert.equal(start.attemptId,undefined);
+  const stopped = start.record.value.requests.at(-1);
+  assert.equal(stopped.status,"conflict");
+  assert.deepEqual(stopped.input,accepted.input);
+  assert.equal(stopped.attempts[0].generation,undefined);
+  assert.equal(calls,0);
+
+  // Restore a valid frame for another acceptance, then simulate restart before run.
+  const restored = store.read(w.id);
+  restored.value.artifacts[0].state = w.artifacts[0].state;
+  store.save(restored.value,restored.revision);
+  const interrupted = await accept();
+  ops.recover();
+  changeState();
+  const before = store.read(w.id);
+  assert.equal(before.value.requests.at(-1).status,"interrupted");
+  const blocked = ops.run({id:w.id,requestId:interrupted.id,retry:true});
+  assert.match(blocked.conflict,/No provider call/);
+  assert.deepEqual(store.read(w.id),before);
+  assert.equal(calls,0);
+});
