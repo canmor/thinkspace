@@ -58,7 +58,15 @@ test("AC-09/10/12/13/14/15/16: fork is atomic, retries reuse input and cuts pres
   assert.equal(calls.length, 0);
   db.exec("DROP TRIGGER deny_update");
 
-  const { request, record } = await ops.accept(intended);
+  const concurrent = await Promise.allSettled([ops.accept(intended), ops.accept(intended)]);
+  const accepted = concurrent.filter(result => result.status === "fulfilled");
+  const rejected = concurrent.filter(result => result.status === "rejected");
+  assert.equal(accepted.length, 1);
+  assert.equal(rejected.length, 1);
+  assert.match(rejected[0].reason.message, /changed/i);
+  const { request, record } = accepted[0].value;
+  assert.equal(record.value.requests.length, 1);
+  assert.equal(record.value.conversations.length, 2);
   assert.equal(record.value.segments.length, 3);
   const corruptions = [
     w => { w.segments[0].endAtMessageId = "unowned"; },
@@ -162,10 +170,24 @@ test("AC-18: acceptance and result write failures recover only durable state", a
 });
 
 test("AC-19/21: migration preserves old captures and originals, validates new captures and budget", async t => {
-  const { store, ops } = await fixture(t);
+  const calls = [];
+  const { store, path, ops } = await fixture(t, messages => {
+    calls.push(messages);
+    return { raw: assistant("Migrated reply " + calls.length) };
+  });
   const baseline = JSON.parse(await readFile(new URL("./evidence/acceptance-final/journey.json", import.meta.url))).workspace;
   store.save(baseline, 0);
-  const migrated = ops.read(baseline.id).value;
+  const db = new DatabaseSync(path);
+  t.after(() => db.close());
+  const oldRow = store.read(baseline.id);
+  db.exec("CREATE TRIGGER deny_migration BEFORE UPDATE ON workspace BEGIN SELECT RAISE(ABORT, 'injected migration failure'); END");
+  assert.throws(() => ops.read(baseline.id), /injected migration failure/);
+  assert.deepEqual(store.read(baseline.id), oldRow);
+  db.exec("DROP TRIGGER deny_migration");
+  const migratedRecord = ops.read(baseline.id);
+  const migrated = migratedRecord.value;
+  assert.equal(migratedRecord.revision, oldRow.revision + 1);
+  assert.deepEqual(ops.read(baseline.id), migratedRecord);
   for (const key of ["conversations", "generations", "artifacts"])
     assert.deepEqual(baseline[key], migrated[key]);
   for (const [id, position] of Object.entries(baseline.positions))
@@ -177,22 +199,33 @@ test("AC-19/21: migration preserves old captures and originals, validates new ca
   corrupted.values[0].projection = [];
   await assert.rejects(ops.accept(saveDraft(store, baseline.id, target, "test", [corrupted])), /validated frame/);
   assert.equal(store.read(baseline.id).value.requests.length, 0);
+  assert.equal(calls.length, 0);
+  async function complete(request) {
+    const { attemptId } = ops.run({ id: baseline.id, requestId: request.id });
+    const attempt = command(baseline.id, request.id, attemptId);
+    await ops.result(attempt);
+    const done = await ops.finish({ ...attempt, candidate: { frame: null } });
+    assert.equal(done.value.requests.at(-1).status, "succeeded");
+    return done.value.conversations.find(node => node.id === c.id).messages.at(-1);
+  }
   const attachment = snapshot(approved.source, "artifact", approved.values);
   const first = (await ops.accept(saveDraft(store, baseline.id, target, "first migrated request", [attachment]))).request;
   assert.equal(first.input.context.version, 2);
   assert.ok(first.input.context.included.some(e => e.snapshot === approved.id && e.scope === "persistent"));
   assert.ok(first.input.context.included.some(e => e.snapshot === attachment.id && e.scope === "attachment"));
-  const record = store.read(baseline.id);
-  record.value.requests[0].status = "interrupted";
-  store.save(record.value, record.revision);
+  const firstReply = await complete(first);
   const second = (await ops.accept(saveDraft(store, baseline.id, target, "second migrated request"))).request;
   assert.ok(second.input.context.included.some(e => e.snapshot === approved.id && e.scope === "persistent"));
   assert.ok(second.input.context.included.some(e => e.snapshot === attachment.id && e.scope === "historical"));
   assert.ok(!second.input.context.included.some(e => e.scope === "attachment"));
+  assert.deepEqual(second.input.context.included.find(e => e.scope === "history").values.at(-1), firstReply);
+  const secondReply = await complete(second);
+  assert.equal(secondReply.content, assistant("Migrated reply 2"));
+  assert.deepEqual(calls, [first.input.messages, second.input.messages]);
   const over = store.read(baseline.id);
-  over.value.requests.at(-1).status = "interrupted";
   append(over.value.conversations.find(n => n.id === c.id), "user", "x".repeat(64000));
   store.save(over.value, over.revision);
   await assert.rejects(ops.accept(saveDraft(store, baseline.id, target, "over budget")), /byte budget/);
-  assert.deepEqual(store.read(baseline.id).value.generations, baseline.generations);
+  assert.deepEqual(store.read(baseline.id).value.generations.slice(0, baseline.generations.length), baseline.generations);
+  assert.equal(calls.length, 2);
 });

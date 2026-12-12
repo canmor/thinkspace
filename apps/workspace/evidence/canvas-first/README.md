@@ -1,6 +1,6 @@
 # Canvas-first acceptance
 
-Verified on 2026-12-11 using Node 26.7.0, the pinned Playwright Chromium, the built workspace and isolated temporary SQLite databases. The browser journey recorded 10 controlled asynchronous Provider calls and compared the durable workspace across server restart.
+Verified on 2026-12-11 and rerun for the PR #5 review fixes on 2026-12-12 using Node 26.7.0, the pinned Playwright Chromium, the built workspace and isolated temporary SQLite databases. Each browser journey recorded 10 controlled asynchronous Provider calls and compared the durable workspace across server restart. The linked JSON and screenshots record the 2026-12-11 baseline. The results below include the later fault-injection run.
 
 [Exact Provider inputs, observations and identity readback](journey.json) · [Canvas capture](01-canvas-capture.png) · [Split and branch](02-canvas-fork.png) · [Refine](03-artifact-refinement.png) · [Narrow Canvas](04-narrow-canvas.png)
 
@@ -8,33 +8,34 @@ Verified on 2026-12-11 using Node 26.7.0, the pinned Playwright Chromium, the bu
 
 | ID | Evidence | Observed result |
 | --- | --- | --- |
-| AC-01 | Chromium | Selecting the Artifact and capturing it kept Exploration as the input target and retained its text. |
+| AC-01 | Chromium with paused Worker and draft write | Selecting the Artifact kept Exploration as the input target. Send stayed disabled during capture and its draft write. A concurrent text edit kept the new attachment in the same draft. |
 | AC-02 | Chromium and sent envelope | The saved capture stayed at a=60 as the live slider moved to 70. The Canvas displayed a source-change warning. |
-| AC-03 | Chromium and sent envelopes | Explicit update captured 75. The earlier input still contained 60 and the live value advanced to 78. |
-| AC-04 | Chromium | Canvas and Focus displayed the same draft and attachment. Selecting the Artifact kept Focus bound to Exploration, and closing Focus preserved the input. |
+| AC-03 | Chromium with paused Worker and sent envelopes | Send stayed disabled during the update. The next request captured 75, the earlier input still contained 60, and the live value advanced to 78. The accepted attachment stayed out of subsequent drafts. |
+| AC-04 | Chromium | Focus opened with the Canvas text and capture at 60. Focus changed the text and added a second capture at 70. Canvas showed the changed text and both captures when Focus closed. |
 | AC-05 | Chromium and SQLite | The original Topic got the held reply while the user was editing the branch draft. The branch send control was disabled during the active request. |
 | AC-06 | Chromium and SQLite | The next draft persisted while the preceding request was in flight and survived publication. |
 | AC-07 | Chromium and SQLite | Choosing another anchor offered Keep or Replace. Keep retained the draft and anchor, Replace selected the new anchor, and Cancel preserved the original messages, placements, saved Topic draft and requests. |
 | AC-08 | Chromium and SQLite | Canceling a second ForkDraft left the existing branch targeted and retained its saved draft. |
-| AC-09 | Chromium, sent envelope and SQLite | Shared history, original continuation and new branch appeared. The branch input ended at the anchor and excluded the later turn. The first prompt appeared only in the instruction slot. |
+| AC-09 | Chromium, sent envelope and SQLite | Shared history, original continuation and new branch appeared. Two concurrent attempts to accept the same fork committed one request and one branch. The branch input ended at the anchor, and the first prompt appeared only in the instruction slot. |
 | AC-10 | SQLite with controlled Provider | A repeated anchor reused its cut. A distinct anchor subdivided the range. A branch of the existing branch used that branch's answer and preserved the root messages. |
 | AC-11 | Chromium and sent envelope | A fork from a turn with no new attachment inherited a=60 from an earlier turn. It excluded later material captured at 75 and current live state. |
 | AC-12 | Chromium, SQLite and migration fixture | Artifact origin IDs matched before and after splitting. Canonical messages, archived generations and captured references in the migrated fixture compared equal. |
 | AC-13 | SQLite trigger | Injected failure in the accepting UPDATE left the exact prior row, including the draft. The Provider saw zero calls before successful acceptance. |
 | AC-14 | SQLite with rejected Provider promise | The accepted branch and its user message survived failure. Retry added one attempt and reused the exact messages and Provider configuration. |
-| AC-15 | SQLite replay of accepted command | Reissuing the accepted submission after dropping the first acknowledgment returned the same request ID. Reusing the key with different text was rejected. |
+| AC-15 | Chromium HTTP fault injection and SQLite replay | Chromium dropped the first accept response after the server committed it. The browser replayed the same submission key and input and received the same request ID, with one Provider invocation. Service-level replay with different text was rejected. |
 | AC-16 | SQLite stale and duplicate publication | A late finish from the old attempt had no effect while the retry was running. Duplicating the winning finish added no message or attempt. |
 | AC-17 | Chromium with delayed writes | Actual slider drag, node drag and a held Provider reply persisted together. The final slider value was 100. A mutation observer recorded zero updates to the unrelated workspace toolbar during the slider gesture. |
 | AC-18 | SQLite fault injection and Chromium restart | Acceptance cleared the matching draft atomically. An independently saved later draft survived. A result write failure was recoverable in the same process. Restart marked a separate unsaved result interrupted without invoking the Provider. Fully saved browser state matched across restart. The reopened ForkDraft displayed its saved text and second Artifact capture with no additional Provider call. |
-| AC-19 | Migration in temporary SQLite | Legacy documents retained conversation IDs, positions, previous generations and persistent references across two accepted requests. A new attachment appeared only in its first request and contributed historical evidence in the second. |
+| AC-19 | Migration and two controlled Provider cycles in temporary SQLite | A failed migration write preserved the original row and revision. The next read migrated once. Two complete service-level cycles retained the legacy captures and archived generations. The second input included the first reply and historical capture while persistent references kept their original scope. |
 | AC-20 | Chromium | Writing, editing parameters, attaching, sending and creating a fork completed with Focus closed. The narrow viewport rendered the active composer after moving to its Topic. |
-| AC-21 | SQLite and GenUI regression | A corrupted Artifact capture failed frame verification. Required context beyond the byte budget blocked acceptance. The restricted Worker blocked network fetches. |
+| AC-21 | Chromium Worker and SQLite write fault injection, plus GenUI regression | Worker and draft write failures left Send disabled. The previous draft and capture stayed intact, with zero additional Provider calls. Corrupt captures and over-budget context still failed admission. The restricted Worker blocked network fetches. |
 | AC-22 | Chromium and SQLite | Selecting and attaching a second Artifact preserved the explicit Refine target. An invalid candidate left revision 1 intact. A concurrent slider edit produced conflict and preserved 82. A valid revision subsequently published as revision 2 with 82. |
 
 The Topic validator also rejected an unowned cut anchor, overlapping or out-of-order ranges and missing placement. The workspace suite passed 10 tests. The GenUI suite passed 35 tests with `GENUI_PROVIDER_PREFLIGHT=openai`, including the production network-denial case.
 
 ## Failure observations
 
+- In the original PR #5 build, Chromium accepted a request with no attachment while Attach was paused. In a separate run, it accepted the previous weight of 100 while Update to current was waiting to capture 75. After the fix both attempts stayed blocked through the pending operation.
 - The initial browser pass found that capture completed in the Worker without updating the draft attachment field. The current journey asserts the saved capture and rendered attachment before proceeding.
 - After a drag, a React Flow card became hidden when its measured dimensions were discarded during selection changes. The Canvas now retains its measured dimensions. The journey reselects the card and resumes editing.
 - In an intermediate run a second ForkDraft landed under an expanded branch and its header was intercepted. Default placements now look for a free neighboring slot. The journey selects and cancels the second ForkDraft with the other branch still targeted.

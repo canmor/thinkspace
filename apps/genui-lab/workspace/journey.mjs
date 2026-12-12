@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { chromium, expect } from "@playwright/test";
 import { serve } from "../../workspace/server.mjs";
 
@@ -40,6 +41,26 @@ try {
   const origin = "http://127.0.0.1:" + port;
   browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      postMessage(message, ...options) {
+        const gate = window.captureGate;
+        if (gate && !gate.waiting && message.kind === "open" && message.state?.a === gate.weight) {
+          gate.waiting = true;
+          gate.release = fail => {
+            delete window.captureGate;
+            if (fail) this.dispatchEvent(new MessageEvent("message", {
+              data: { error: "Injected capture Worker failure" },
+            }));
+            else super.postMessage(message, ...options);
+          };
+          return;
+        }
+        super.postMessage(message, ...options);
+      }
+    };
+  });
   page.setDefaultTimeout(8000);
   const errors = [];
   page.on("pageerror", error => console.error("Browser error", error.message));
@@ -57,6 +78,7 @@ try {
     await heading(scope).click();
   };
   const message = scope => scope.getByRole("textbox", { name: "Message", exact: true });
+  const attachments = scope => scope.getByRole("list", { name: "Attachments for this request" });
   const focus = page.getByRole("region", { name: "Focus", exact: true });
   const take = name => page.screenshot({ path: join(out, name + ".png") });
   const saved = () => page.evaluate(async () => {
@@ -70,6 +92,59 @@ try {
   const status = async state => expect.poll(async () => (await saved()).requests.at(-1)?.status).toBe(state);
   const waitFor = async instruction => expect.poll(() => calls.some(call => call.instruction.startsWith(instruction))).toBe(true);
   const draft = async (id, kind = "conversation") => (await saved()).drafts[kind + ":" + id];
+  const captureGate = async (scope, weight, start, { fail = false, editDuringSave } = {}) => {
+    const before = await saved(), providerCalls = calls.length;
+    await page.evaluate(weight => { window.captureGate = { weight }; }, weight);
+    await start.click();
+    await page.waitForFunction(() => window.captureGate?.waiting);
+    const send = button("Send message", scope);
+    // Native click honors disabled, unlike dispatching the handler directly.
+    const enabled = await send.isEnabled();
+    await send.evaluate(element => element.click());
+    if (enabled) {
+      await expect.poll(async () => (await saved()).requests.length).toBe(before.requests.length + 1);
+      const stale = (await saved()).requests.at(-1);
+      assert.fail("Accepted before the capture Worker completed: " +
+        JSON.stringify(stale.attachments.map(ref => ref.values[0].state.a)));
+    }
+    await expect(scope.getByText("Capturing attachment…", { exact: true })).toBeVisible();
+    assert.deepEqual((await saved()).drafts, before.drafts);
+    assert.deepEqual((await saved()).requests, before.requests);
+    assert.equal(calls.length, providerCalls);
+    if (editDuringSave) {
+      const releaseSave = Promise.withResolvers();
+      let savingCapture = false;
+      const delayCaptureSave = async route => {
+        if (!savingCapture && route.request().postDataJSON().op === "save") {
+          savingCapture = true;
+          await releaseSave.promise;
+        }
+        await route.continue();
+      };
+      await page.route("**/api", delayCaptureSave);
+      try {
+        await page.evaluate(() => window.captureGate.release(false));
+        await expect.poll(() => savingCapture).toBe(true);
+        await message(scope).fill(editDuringSave);
+        await expect(send).toBeDisabled();
+      } finally {
+        releaseSave.resolve();
+        await page.unrouteAll({ behavior: "wait" });
+      }
+    } else {
+      await page.evaluate(fail => window.captureGate.release(fail), fail);
+    }
+    if (fail) {
+      await expect(scope.getByRole("alert")).toContainText("Injected capture Worker failure");
+      await expect(send).toBeDisabled();
+      await send.evaluate(element => element.click());
+      assert.deepEqual((await saved()).drafts, before.drafts);
+      assert.deepEqual((await saved()).requests, before.requests);
+      assert.equal(calls.length, providerCalls);
+    } else {
+      await expect(send).toBeEnabled();
+    }
+  };
   const send = async (scope, prompt, outcome = "succeeded") => {
     const expectedCount = (await saved()).requests.length + 1;
     await message(scope).focus();
@@ -100,31 +175,63 @@ try {
   const initial = await saved();
   const cId = initial.conversations[0].id, bId = initial.artifacts[0].id;
   await message(c).focus();
-  await message(c).fill("Compare with the attached matrix");
+  await message(c).fill("Compare the matrix from Canvas");
   await heading(b).click();
   await expect(page.getByRole("button", { name: "Writing to Exploration" })).toBeVisible();
   await slider.fill("60");
   await expect.poll(async () => (await saved()).artifacts[0].state.a).toBe(60);
-  await button("Attach to current request", b).click();
+  await captureGate(c, 60, button("Attach to current request", b), {
+    editDuringSave: "Compare the matrix while saving the attachment",
+  });
   await expect.poll(async () => (await draft(cId))?.attachments[0]?.values[0].state.a).toBe(60);
   await expect(c.getByRole("list", { name: "Attachments for this request" })).toContainText('"a":60');
-  assert.equal((await draft(cId)).text, "Compare with the attached matrix");
+  await expect.poll(async () => (await draft(cId)).text).toBe("Compare the matrix while saving the attachment");
   await slider.fill("70");
   await expect(c.getByText("Source changed since capture")).toBeVisible();
   assert.equal((await draft(cId)).attachments[0].values[0].state.a, 60);
   await take("01-canvas-capture");
-  observed["AC-01"] = "Selection and capture kept Exploration as the input target.";
+  observed["AC-01"] = "Send waited for the attachment Worker and draft write. A concurrent text edit kept the new attachment on Exploration.";
   observed["AC-02"] = "Live a=70, stored capture a=60 and source-change warning visible.";
 
   await button("Open Focus", c).click();
-  await expect(message(focus)).toHaveValue("Compare with the attached matrix");
+  await expect(message(focus)).toHaveValue("Compare the matrix while saving the attachment");
+  await expect(attachments(focus)).toContainText('"a":60');
   await message(focus).fill("Compare with the attached matrix");
   await heading(b).click();
   await expect(focus.getByRole("heading", { name: "Exploration" })).toBeVisible();
+  await button("Attach to current request", b).click();
+  await expect(attachments(focus).locator("li")).toHaveCount(2);
+  await expect(attachments(focus)).toContainText('"a":70');
   await button("Close Focus", focus).click();
   await expect(focus).toHaveCount(0);
   await expect(message(c)).toHaveValue("Compare with the attached matrix");
-  observed["AC-04"] = "Focus kept its binding and reused the Canvas input and attachment.";
+  await expect(button("Writing to Exploration")).toBeVisible();
+  await expect(attachments(c).locator("li")).toHaveCount(2);
+  await expect(attachments(c)).toContainText('"a":70');
+  await button("Remove attachment", attachments(c).locator("li").filter({ hasText: '"a":70' })).click();
+  await expect.poll(async () => (await draft(cId)).attachments.map(ref => ref.values[0].state.a)).toEqual([60]);
+  observed["AC-04"] = "Canvas text and a=60 appeared in Focus. Focus changed the text and added a=70, and Canvas reopened with both changes.";
+
+  await expect(c.getByText("Source changed since capture")).toBeVisible();
+  await captureGate(c, 70, button("Update to current", c), { fail: true });
+  assert.equal((await draft(cId)).attachments[0].values[0].state.a, 60);
+  await button("Discard invalid capture", c).click();
+  const beforeFailedWrite = await saved(), callsBeforeFailedWrite = calls.length;
+  const captureDb = new DatabaseSync(database);
+  try {
+    captureDb.exec("CREATE TRIGGER deny_capture BEFORE UPDATE ON workspace BEGIN SELECT RAISE(ABORT, 'Injected capture write failure'); END");
+    await button("Update to current", c).click();
+    await expect(c.getByRole("alert")).toContainText("Injected capture write failure");
+    await expect(button("Send message", c)).toBeDisabled();
+    await expect(attachments(c)).toContainText('"a":60');
+    assert.deepEqual(await saved(), beforeFailedWrite);
+    assert.equal(calls.length, callsBeforeFailedWrite);
+  } finally {
+    captureDb.exec("DROP TRIGGER IF EXISTS deny_capture");
+    captureDb.close();
+  }
+  await button("Discard invalid capture", c).click();
+  observed["AC-21"] = "Injected a Worker failure and a draft write failure during update. Send stayed disabled, with the old draft intact and zero additional Provider calls.";
 
   await button("Send message", c).click();
   await waitFor("Compare with the attached matrix");
@@ -135,6 +242,10 @@ try {
   captures["AC-02/06"] = delayed.messages;
   const attach = JSON.parse(delayed.messages[1].content).context.included.find(e => e.scope === "attachment");
   assert.equal(attach.values[0].state.a, 60);
+  const accepted = (await saved()).requests.at(-1);
+  assert.equal(accepted.attachments.length, 1);
+  assert.equal(accepted.attachments[0].values[0].state.a, 60);
+  assert.deepEqual((await draft(cId)).attachments, []);
   await heading(b).click();
   const matrixBeforeMove = (await saved()).placements[bId].position;
   const moving = await heading(b).boundingBox();
@@ -178,14 +289,32 @@ try {
   observed["AC-06"] = "The saved later draft survived result publication.";
   observed["AC-17"] = "The new drag coordinates, slider state and assistant message all survived.";
 
+  const lostReceipt = [];
+  const dropAcceptResponse = async route => {
+    const input = route.request().postDataJSON();
+    if (input.op !== "accept" || input.draft.text !== "Anchor answer") return route.continue();
+    const response = await route.fetch();
+    assert.equal(response.status(), 200);
+    lostReceipt.push({ input, request: (await response.json()).request });
+    if (lostReceipt.length === 1) await route.abort("failed");
+    else await route.fulfill({ response });
+  };
+  await page.route("**/api", dropAcceptResponse);
   await send(c, "Anchor answer");
+  await page.unroute("**/api", dropAcceptResponse);
+  assert.equal(lostReceipt.length, 2);
+  assert.deepEqual(lostReceipt[1], lostReceipt[0]);
+  assert.equal((await saved()).requests.at(-1).id, lostReceipt[0].request.id);
+  assert.equal(calls.filter(call => call.instruction === "Anchor answer").length, 1);
+  observed["AC-15"] = "The accepting HTTP response was dropped after SQLite commit. The browser replayed the identical key and received the same request, with one Provider call.";
   const anchor = (await saved()).conversations[0].messages.at(-1).id;
   await message(c).fill("Later materials");
   await heading(b).click();
   await button("Attach to current request", b).click();
+  await expect(attachments(c)).toContainText('"a":100');
   await slider.fill("75");
   await expect(c.getByText("Source changed since capture")).toBeVisible();
-  await button("Update to current", c).click();
+  await captureGate(c, 75, button("Update to current", c));
   await expect(c.getByRole("list", { name: "Attachments for this request" })).toContainText('"a":75');
   await button("Send message", c).click();
   await waitFor("Later materials");
@@ -197,8 +326,10 @@ try {
   captures["AC-03"] = later.messages;
   const inputs = JSON.parse(later.messages[1].content).context.included;
   assert.equal(inputs.find(e => e.scope === "attachment").values[0].state.a, 75);
+  assert.equal((await saved()).requests.at(-1).attachments[0].values[0].state.a, 75);
+  assert.equal(await draft(cId), undefined);
   assert.ok(inputs.some(e => e.scope === "historical" && e.values[0]?.state?.a === 60));
-  observed["AC-03"] = "Updated request captured 75, earlier request stayed at 60, live moved to 78.";
+  observed["AC-03"] = "Send was disabled while the update Worker was paused. The accepted request captured 75, the earlier request stayed at 60, and no attachment leaked into a later draft.";
 
   await message(c).fill("Keep this original draft");
   await expect.poll(async () => (await draft(cId))?.text).toBe("Keep this original draft");

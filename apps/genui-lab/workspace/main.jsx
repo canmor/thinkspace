@@ -17,7 +17,7 @@ import {
 } from "../../workspace/domain.mjs";
 
 import {
-  addTopic, place, segmentAt, segmentMessages, targetKey,
+  addTopic, place, segmentAt, segmentMessages, targetExists, targetKey,
 } from "../../workspace/topics.mjs";
 
 async function api(op, data = {}) {
@@ -291,11 +291,11 @@ function sameState(a, b) {
     Object.keys(a).every(key => a[key] === b[key]);
 }
 
-function CapturedSource({ artifact, capture, watch, current, update }) {
+function CapturedSource({ artifact, capture, watch, current, update, disabled }) {
   const live = useSyncExternalStore(watch, current) || artifact;
   if (!live || (live.revision === capture.revision && sameState(live.state, capture.state))) return null;
   return <><small className="changed">Source changed since capture</small>
-    <button onClick={update}>Update to current</button></>;
+    <button onClick={update} disabled={disabled}>Update to current</button></>;
 }
 
 function App() {
@@ -307,22 +307,23 @@ function App() {
   const [reveal, setReveal] = useState({ id: null, sequence: 0 });
   const [name, setName] = useState("Architecture Exploration");
   const [optimistic, setOptimistic] = useState({});
-  const [accepting, setAccepting] = useState(false);
+  const [accepting, setAccepting] = useState(null);
   const [error, setError] = useState("");
   const [forkPrompt, setForkPrompt] = useState(null);
-  const [captureError, setCaptureError] = useState({});
+  const [captures, setCaptures] = useState({});
+  const captureOperations = useRef({});
   const committed = useRef(null);
   const edits = useRef({});
   const writes = useRef(Promise.resolve());
   const executions = useRef(new Set());
-  const sending = useRef(false);
+  const sending = useRef(null);
   const subscribers = useRef(new Set());
   const watchArtifact = React.useCallback(callback => {
     subscribers.current.add(callback);
     return () => subscribers.current.delete(callback);
   }, []);
   const w = record && committed.current?.value;
-  const busy = accepting || w?.requests.some(inProgress);
+  const busy = accepting !== null || Boolean(w?.requests.some(inProgress));
 
   function show(id) {
     select(id);
@@ -359,7 +360,8 @@ function App() {
     setFocus(null);
     edits.current = {};
     setOptimistic({});
-    setCaptureError({});
+    captureOperations.current = {};
+    setCaptures(captureOperations.current);
     setForkPrompt(null);
     setError("");
     localStorage.setItem("workspace", next.value.id);
@@ -382,15 +384,20 @@ function App() {
     const draft = { ...currentDraft(target, committed.current.value), target, ...change, revision: crypto.randomUUID() };
     edits.current = { ...edits.current, [key]: draft };
     setOptimistic(edits.current);
-    const saved = saveDraft(draft);
+    const saved = saveDraft(draft, captureOperations.current[key]?.pending && Object.hasOwn(change, "text"));
     saved.catch(() => {});
     return saved;
   }
-  function saveDraft(draft) {
+  function saveDraft(draft, keepSavedAttachments = false) {
     const key = targetKey(draft.target);
     return edit(next => {
       const target = persistedTarget(draft.target);
-      next.drafts[targetKey(target)] = { ...draft, target };
+      const destination = targetKey(target);
+      next.drafts[destination] = {
+        ...draft,
+        target,
+        attachments: keepSavedAttachments ? next.drafts[destination]?.attachments ?? [] : draft.attachments,
+      };
     }).then(() => {
       const redirected = targetKey(persistedTarget(draft.target));
       const next = { ...edits.current };
@@ -439,14 +446,15 @@ function App() {
   }, [w?.id]);
 
   function send(target) {
-    if (sending.current || busy) return;
-    sending.current = true;
-    setAccepting(true);
+    const key = targetKey(target);
+    if (sending.current || busy || captureOperations.current[key]) return;
+    sending.current = key;
+    setAccepting(key);
     setError("");
-    const draft = currentDraft(target, committed.current.value);
     const id = committed.current.value.id;
     Promise.resolve(interactions.current.get(target.id)).then(() => enqueue(async () => {
       if (committed.current.value.id !== id) throw Error("The active workspace changed");
+      const draft = currentDraft(target, committed.current.value);
       const result = await api("accept", { id, submissionKey: draft.revision, draft }).catch(async original => {
         const latest = await api("read", { id });
         if (!latest.value.requests.some(r => r.submissionKey === draft.revision)) throw original;
@@ -473,8 +481,8 @@ function App() {
       }
       void perform(id, result.request);
     })).catch(() => {}).finally(() => {
-      sending.current = false;
-      setAccepting(false);
+      sending.current = null;
+      setAccepting(null);
     });
   }
 
@@ -560,20 +568,44 @@ function App() {
 
   async function capture(target, source, replace) {
     const key = targetKey(target);
+    if (captureOperations.current[key]?.pending || sending.current === key) return;
+    const operation = { pending: true };
+    setCapture(key, operation);
+    const isCurrent = () => captureOperations.current[key] === operation;
     try {
       await interactions.current.get(source.id);
+      if (!isCurrent()) return;
       const art = committed.current.value.artifacts.find(a => a.id === source.id);
       const reference = snapshot(art.id, "artifact", [await artifactValue(art)]);
-      const attachments = currentDraft(target, committed.current.value).attachments;
-      await updateDraft(target, {
-        attachments: replace
-          ? attachments.map(ref => ref.id === replace ? reference : ref)
-          : [...attachments, reference],
+      if (!isCurrent() || !targetExists(committed.current.value, target)) return;
+      const attachments = await edit(next => {
+        if (!isCurrent() || !targetExists(next, target)) throw Error("The attachment target changed.");
+        const draft = next.drafts[key] || emptyDraft(target);
+        const updated = replace
+          ? draft.attachments.map(ref => ref.id === replace ? reference : ref)
+          : [...draft.attachments, reference];
+        next.drafts[key] = { ...draft, attachments: updated, revision: crypto.randomUUID() };
+        return updated;
       });
-      setCaptureError(errors => ({ ...errors, [key]: null }));
+      // A text edit queued during the capture keeps the committed attachment set.
+      if (isCurrent() && edits.current[key]) {
+        edits.current = { ...edits.current, [key]: { ...edits.current[key], attachments } };
+        setOptimistic(edits.current);
+      }
     } catch (error) {
-      setCaptureError(errors => ({ ...errors, [key]: error.message }));
+      if (isCurrent() && targetExists(committed.current.value, target))
+        setCapture(key, { error: error.message });
+    } finally {
+      if (isCurrent()) setCapture(key);
     }
+  }
+
+  function setCapture(key, operation) {
+    const next = { ...captureOperations.current };
+    if (operation) next[key] = operation;
+    else delete next[key];
+    captureOperations.current = next;
+    setCaptures(next);
   }
 
   function requestStatus(target) {
@@ -605,7 +637,9 @@ function App() {
   function composer(target, title) {
     const key = targetKey(target);
     const draft = optimistic[key] || w.drafts[key] || emptyDraft(target);
-    const failedCapture = captureError[key];
+    const capturing = captures[key]?.pending;
+    const failedCapture = captures[key]?.error;
+    const attachmentsBusy = capturing || accepting === key;
     return (
       <div className="composer">
         {requestStatus(target)}
@@ -628,25 +662,26 @@ function App() {
                 <small>{art ? "Revision " + value.revision + " · " + JSON.stringify(value.state) : ref.representation}</small>
                 {art && <CapturedSource artifact={art} capture={value} watch={watchArtifact}
                   current={() => committed.current.value.artifacts.find(a => a.id === art.id) || null}
-                  update={() => capture(target, art, ref.id)} />}
-                <button onClick={() => updateDraft(target, { attachments: draft.attachments.filter(r => r.id !== ref.id) })}>Remove attachment</button>
+                  update={() => capture(target, art, ref.id)} disabled={attachmentsBusy} />}
+                <button disabled={attachmentsBusy} onClick={() => updateDraft(target, { attachments: draft.attachments.filter(r => r.id !== ref.id) })}>Remove attachment</button>
               </li>
             );
           })}
         </ul>
         {failedCapture && (
           <div role="alert">
-            {failedCapture} <button onClick={() => setCaptureError(errors => ({ ...errors, [key]: null }))}>Discard invalid capture</button>
+            {failedCapture} <button onClick={() => setCapture(key)}>Discard invalid capture</button>
           </div>
         )}
         <div className="composer-actions">
-          <button className="primary" disabled={busy || !draft.text.trim() || Boolean(failedCapture)}
+          <button className="primary" disabled={Boolean(busy || captures[key] || !draft.text.trim())}
             onClick={() => { setActive(target); send(target); }}>
             {target.kind === "refine" ? "Regenerate artifact" : "Send message"}
           </button>
+          {capturing && <small role="status">Capturing attachment…</small>}
           {busy && <small>One request at a time. You can keep editing.</small>}
           {optimistic[key] && (
-            <button onClick={() => saveDraft(optimistic[key]).catch(() => {})}>Save draft again</button>
+            <button disabled={attachmentsBusy} onClick={() => saveDraft(optimistic[key]).catch(() => {})}>Save draft again</button>
           )}
         </div>
       </div>
@@ -721,7 +756,7 @@ function App() {
           </ul>
         )}
         <label>Attach a conversation or message
-          <select defaultValue="" onChange={e => {
+          <select defaultValue="" disabled={captures[targetKey(target)]?.pending || accepting === targetKey(target)} onChange={e => {
             const entry = candidates.find(s => s.id === e.target.value);
             if (entry) updateDraft(target, {
               attachments: [...currentDraft(target).attachments, snapshot(entry.source, entry.kind, entry.values)],
@@ -749,7 +784,7 @@ function App() {
       <>
         {interactive(artifact)}
         <div className="artifact-actions">
-          <button disabled={!active} onClick={() => capture(active, artifact)}>
+          <button disabled={!active || captures[targetKey(active)]?.pending || accepting === targetKey(active)} onClick={() => capture(active, artifact)}>
             Attach to current request
           </button>
           <button onClick={() => setActive(target)}>Refine artifact</button>
