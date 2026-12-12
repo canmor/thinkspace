@@ -1,6 +1,6 @@
 # Canvas-first acceptance
 
-Verified on 2026-12-11 and rerun for the PR #5 review fixes on 2026-12-12 using Node 26.7.0, the pinned Playwright Chromium 159.0.8154.6, the built workspace and isolated temporary SQLite databases. The latest browser journey recorded 11 controlled asynchronous Provider calls and compared the durable workspace across server restart. The linked JSON and screenshots record the 2026-12-11 baseline. The results below include the later fault-injection runs.
+Verified on 2026-12-11 and rerun for the PR #5 review fixes on 2026-12-12 using Node 26.7.0, the pinned Playwright Chromium 159.0.8154.6, the built workspace and isolated temporary SQLite databases. The latest browser journey recorded 12 controlled asynchronous Provider calls and compared the durable workspace across server restart. The linked JSON and screenshots record the 2026-12-11 baseline. The results below include the later fault-injection runs.
 
 [Exact Provider inputs, observations and identity readback](journey.json) · [Canvas capture](01-canvas-capture.png) · [Split and branch](02-canvas-fork.png) · [Refine](03-artifact-refinement.png) · [Narrow Canvas](04-narrow-canvas.png)
 
@@ -33,10 +33,13 @@ Verified on 2026-12-11 and rerun for the PR #5 review fixes on 2026-12-12 using 
 
 The Topic validator also rejected an unowned cut anchor, overlapping or out-of-order ranges and missing placement. The workspace suite passed 10 tests. The GenUI suite passed 35 tests with `GENUI_PROVIDER_PREFLIGHT=openai`, including the production network-denial case.
 
+The AC-06 navigation regression paused a Slider Worker during Refine, sent A, and typed B. Workspace selection and creation stayed disabled until acceptance. While the Provider ran, the browser switched to a second workspace, verified its document was unchanged, and reopened the source with B intact. A separate rejected draft save kept its text editable until retry, after which switching and reopening retained the text.
+
 ## Failure observations
 
 - In the original PR #5 build, Chromium accepted a request with no attachment while Attach was paused. In a separate run, it accepted the previous weight of 100 while Update to current was waiting to capture 75. After the fix both attempts stayed blocked through the pending operation.
 - At PR head `0971528`, a held draft save let the accept request read text entered after Send. Holding the accept response in a separate run copied the sent capture into the next draft. The updated journey checks both timing boundaries and reads back the accepted input and subsequent attachments for a Conversation and a Fork.
+- At PR head `abe700b`, switching workspaces while a Refine submission awaited its Slider Worker left the follow-up outside the save queue. Returning to the source workspace restored the earlier text in place of the follow-up.
 - The initial browser pass found that capture completed in the Worker without updating the draft attachment field. The current journey asserts the saved capture and rendered attachment before proceeding.
 - After a drag, a React Flow card became hidden when its measured dimensions were discarded during selection changes. The Canvas now retains its measured dimensions. The journey reselects the card and resumes editing.
 - In an intermediate run a second ForkDraft landed under an expanded branch and its header was intercepted. Default placements now look for a free neighboring slot. The journey selects and cancels the second ForkDraft with the other branch still targeted.

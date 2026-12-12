@@ -366,6 +366,21 @@ function App() {
     setError("");
     localStorage.setItem("workspace", next.value.id);
   }
+  function changeWorkspace(load) {
+    function checkDrafts() {
+      if (sending.current) throw Error("Workspace switching pauses while submitting.");
+      const current = committed.current?.value;
+      if (current && Object.values(edits.current).some(draft => targetExists(current, draft.target)))
+        throw Error("A draft has not been saved. Choose Save draft again before switching workspaces.");
+    }
+
+    return enqueue(async () => {
+      checkDrafts();
+      const next = await load();
+      checkDrafts();
+      open(next);
+    }).catch(() => {});
+  }
   useEffect(() => {
     enqueue(async () => {
       const rows = await api("list");
@@ -897,18 +912,20 @@ function App() {
     <>
       <header>
         <strong>Thinkspace</strong>
-        <select aria-label="Workspace" value={w?.id || ""} onChange={e => {
+        <select aria-label="Workspace" disabled={accepting !== null} value={w?.id || ""} onChange={e => {
           const id = e.target.value;
-          enqueue(async () => open(await api("read", { id }))).catch(() => {});
+          changeWorkspace(() => api("read", { id }));
         }}>
           <option value="" disabled>Workspaces</option>
           {list.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
         </select>
         <input aria-label="Workspace name" value={name} onChange={e => setName(e.target.value)} />
-        <button onClick={() => enqueue(async () => {
-          open(await api("create", { name }));
+        <button disabled={accepting !== null} onClick={() => changeWorkspace(async () => {
+          const next = await api("create", { name });
           setList(await api("list"));
-        }).catch(() => {})}>Create workspace</button>
+          return next;
+        })}>Create workspace</button>
+        {accepting !== null && <span role="status">Workspace switching pauses while submitting.</span>}
       </header>
       {error && <div role="alert" className="workspace-error">{error}<button onClick={() => setError("")}>Dismiss</button></div>}
       {w && (

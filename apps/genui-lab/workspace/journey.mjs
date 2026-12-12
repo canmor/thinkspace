@@ -28,6 +28,7 @@ async function provider(messages, configuration) {
   if (instruction === "Create the weighting matrix" || instruction === "Create a second matrix") return ui(source);
   if (instruction.startsWith("Reject candidate")) return ui("invalid");
   if (instruction.startsWith("Refine after change")) return gate.promise;
+  if (instruction.startsWith("Refine before switching")) return gate.promise;
   if (instruction.startsWith("Refine successfully")) return ui(source.replace("Synthetic scores.", "Illustrative assumptions."));
   if (instruction === matrixQuestion || instruction === "Wait for the original conversation")
     return gate.promise;
@@ -46,6 +47,15 @@ try {
     const NativeWorker = window.Worker;
     window.Worker = class extends NativeWorker {
       postMessage(message, ...options) {
+        const slider = window.sliderGate;
+        if (slider && !slider.release && message.kind === "change" &&
+            message.key === "a" && message.value === slider.weight) {
+          slider.release = () => {
+            delete window.sliderGate;
+            super.postMessage(message, ...options);
+          };
+          return;
+        }
         const gate = window.captureGate;
         if (gate && !gate.waiting && message.kind === "open" && message.state?.a === gate.weight) {
           gate.waiting = true;
@@ -522,6 +532,90 @@ try {
   assert.equal((await saved()).artifacts[0].revision, 2);
   observed["AC-22"] = "Invalid revision failed, a concurrent change caused conflict, and a later valid revision preserved 82.";
   await take("03-artifact-refinement");
+  await button("Close Focus", focus).click();
+
+  const firstWorkspaceId = (await saved()).id;
+  const workspacePicker = page.getByRole("combobox", { name: "Workspace", exact: true });
+  const createWorkspace = button("Create workspace");
+  await page.getByRole("textbox", { name: "Workspace name", exact: true }).fill("Workspace switch destination");
+  await createWorkspace.click();
+  await expect(page.getByRole("heading", { name: "Workspace switch destination", exact: true })).toBeVisible();
+  const destination = await saved();
+  await workspacePicker.selectOption(firstWorkspaceId);
+  const reopenRefine = async () => {
+    await choose(firstMatrix);
+    await button("Open Focus", firstMatrix).click();
+    await button("Refine artifact", focus).click();
+  };
+  await reopenRefine();
+  const submissionText = "Refine before switching workspaces";
+  const followupText = "Keep this refinement follow-up in its original workspace";
+  await refine.fill(submissionText);
+  await expect.poll(async () => (await draft(bId, "refine"))?.text).toBe(submissionText);
+  await page.evaluate(() => { window.sliderGate = { weight: 83 }; });
+  await focus.getByRole("slider").first().fill("83");
+  await page.waitForFunction(() => Boolean(window.sliderGate?.release));
+  const beforeSwitch = await saved();
+  const previousProviderCalls = calls.length;
+  await regenerate.click();
+  await refine.fill(followupText);
+  await expect(refine).toHaveValue(followupText);
+  if (await workspacePicker.isEnabled()) {
+    // On the old build, leaving unmounts the Slider worker and drops the new text.
+    await workspacePicker.selectOption(destination.id);
+    await expect(workspacePicker).toHaveValue(destination.id);
+    await workspacePicker.selectOption(firstWorkspaceId);
+    await reopenRefine();
+    assert.equal(await refine.inputValue(), followupText, "Switching lost the refinement follow-up");
+  }
+  await expect(workspacePicker).toBeDisabled();
+  await expect(createWorkspace).toBeDisabled();
+  await expect(page.getByText("Workspace switching pauses while submitting.", { exact: true })).toBeVisible();
+  assert.equal(calls.length, previousProviderCalls);
+  assert.equal((await saved()).requests.length, beforeSwitch.requests.length);
+  await page.evaluate(() => window.sliderGate.release());
+  await waitFor(submissionText);
+  await expect(workspacePicker).toBeEnabled();
+  await workspacePicker.selectOption(destination.id);
+  await expect(workspacePicker).toHaveValue(destination.id);
+  assert.deepEqual(await saved(), destination);
+  const attempt = calls.find(call => call.instruction.startsWith(submissionText));
+  attempt.gate.resolve(ui(source));
+  await workspacePicker.selectOption(firstWorkspaceId);
+  await status("succeeded");
+  assert.equal((await saved()).requests.at(-1).prompt, submissionText);
+  assert.equal(calls.length, previousProviderCalls + 1);
+  await reopenRefine();
+  await expect(refine).toHaveValue(followupText);
+  assert.deepEqual((await draft(bId, "refine")).attachments, []);
+  observed["AC-06/workspace"] = "Workspace selection and creation waited for refinement acceptance. The destination stayed unchanged, and reopening the source restored the follow-up text after exactly one Provider call.";
+
+  const unsavedText = "Retry this draft before leaving the workspace";
+  const refuseDraft = async route => {
+    const input = route.request().postDataJSON();
+    if (input.op === "save" && input.value.drafts["refine:" + bId]?.text === unsavedText)
+      await route.fulfill({ status: 400, json: { error: "Injected draft save failure" } });
+    else await route.continue();
+  };
+  await page.route("**/api", refuseDraft);
+  await refine.fill(unsavedText);
+  const workspaceAlert = page.locator(".workspace-error");
+  await expect(workspaceAlert).toContainText("Injected draft save failure");
+  await page.unrouteAll({ behavior: "wait" });
+  await workspacePicker.selectOption(destination.id);
+  await expect(workspaceAlert).toContainText("A draft has not been saved");
+  await expect(workspacePicker).toHaveValue(firstWorkspaceId);
+  await expect(refine).toHaveValue(unsavedText);
+  assert.equal((await draft(bId, "refine")).text, followupText);
+  await button("Save draft again", focus).click();
+  await expect.poll(async () => (await draft(bId, "refine"))?.text).toBe(unsavedText);
+  await workspacePicker.selectOption(destination.id);
+  await expect(workspacePicker).toHaveValue(destination.id);
+  assert.deepEqual(await saved(), destination);
+  await workspacePicker.selectOption(firstWorkspaceId);
+  await reopenRefine();
+  await expect(refine).toHaveValue(unsavedText);
+  observed["AC-06/workspaceSaveFailure"] = "A rejected draft write kept the source workspace and its editable text visible. Retrying the save allowed navigation and the text reopened unchanged.";
   await button("Close Focus", focus).click();
 
   await choose(continued);
