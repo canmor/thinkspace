@@ -44,7 +44,30 @@ export function branch(w, node, anchor) {
 export function snapshot(source, representation, values) {
   return { id: id(), source, representation, values: structuredClone(values) };
 }
-export function compile(w, node, budget = 64000) {
+export function compile(w, node, budget = 64000, attachments = []) {
+  const messages = history(w, node);
+  const version = w.schema === 2 ? 2 : 1;
+  const historical = [];
+  if (version === 2) {
+    const captures = new Set();
+    for (const message of messages) {
+      const accepted = w.requests.find(r => r.userMessage === message.id);
+      const context = accepted?.input.context ?? w.generations.find(g => g.id === message.generation)?.context;
+      if (!context) {
+        if (message.generation || accepted) throw Error("Missing historical evidence for " + message.id);
+        continue;
+      }
+      if (!Array.isArray(context.included)) throw Error("Missing historical evidence for " + message.id);
+      for (const entry of context.included) {
+        if (entry.representation === "history" || entry.scope === "historical") continue;
+        if (!entry.snapshot || !Array.isArray(entry.values))
+          throw Error("Missing historical capture for " + message.id);
+        if (captures.has(entry.snapshot)) continue;
+        captures.add(entry.snapshot);
+        historical.push({ ...entry, id: entry.snapshot, scope: "historical", message: message.id });
+      }
+    }
+  }
   const seen = new Set(),
     included = [],
     excluded = [];
@@ -53,9 +76,12 @@ export function compile(w, node, budget = 64000) {
       id: node.id,
       source: node.id,
       representation: "history",
-      values: history(w, node),
+      values: messages,
+      scope: "history",
     },
-    ...node.references,
+    ...historical,
+    ...node.references.map(ref => ({ ...ref, scope: "persistent" })),
+    ...attachments.map(ref => ({ ...ref, scope: "attachment" })),
   ]) {
     if (!Array.isArray(ref.values))
       throw Error("Missing required source " + ref.source);
@@ -76,10 +102,12 @@ export function compile(w, node, budget = 64000) {
       source: ref.source,
       snapshot: ref.id,
       representation: ref.representation,
+      ...(version === 2 ? { scope: ref.scope } : {}),
+      ...(ref.message ? { message: ref.message } : {}),
       values,
     });
   }
-  const envelope = { version: 1, included, excluded };
+  const envelope = { version, included, excluded };
   if (new TextEncoder().encode(JSON.stringify(envelope)).length > budget)
     throw Error("Required context exceeds UTF-8 byte budget");
   return envelope;

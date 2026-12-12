@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
-import { ReactFlow, Background, Controls } from "@xyflow/react";
+import { ReactFlow, Background, Controls, Handle, Position, useReactFlow, ReactFlowProvider } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import "./workspace.css";
 import { compatibility } from "../../workspace/integrity.mjs";
@@ -11,12 +11,14 @@ import { Surface, ArtifactBoundary } from "../src/surface";
 import { decodeEnvelope } from "../src/envelope";
 import {
   conversation,
-  append,
-  branch,
   history,
   compile,
   snapshot,
 } from "../../workspace/domain.mjs";
+
+import {
+  addTopic, place, segmentAt, segmentMessages, targetExists, targetKey,
+} from "../../workspace/topics.mjs";
 
 async function api(op, data = {}) {
   const response = await fetch("/api", {
@@ -116,6 +118,7 @@ function Interactive({ artifact, onChange, onChangeFrame, onError, disabled }) {
       });
     return () => {
       active = false;
+      if (session.current === client) session.current = null;
       client.close();
     };
   }, [artifact.id, artifact.revision, epoch]);
@@ -129,6 +132,7 @@ function Interactive({ artifact, onChange, onChangeFrame, onError, disabled }) {
         while (pending.current.size) {
           const [binding, latest] = pending.current.entries().next().value;
           pending.current.delete(binding);
+          if (!session.current) break;
           const next = await session.current.request({
             kind: "change", key: binding, value: latest,
           });
@@ -152,675 +156,831 @@ function Interactive({ artifact, onChange, onChangeFrame, onError, disabled }) {
     </fieldset>
   );
 }
-function graph(w, selected) {
-  const nodes = [...w.conversations, ...w.artifacts.filter((a) => a.promoted)];
-  const edges = [];
-  for (const node of w.conversations) {
-    if (node.parent)
-      edges.push({
-        source: node.parent.conversation,
-        target: node.id,
-        label: "branch",
-      });
-    for (const ref of node.references)
-      edges.push({ source: ref.source, target: node.id, label: "context" });
-  }
-  for (const a of w.artifacts.filter((a) => a.promoted))
-    edges.push({
-      source: a.origin.conversation,
-      target: a.id,
-      label: "derived",
-    });
-  return {
-    nodes: nodes.map((n, i) => ({
-      id: n.id,
-      data: { label: n.title },
-      className:
-        (n.origin ? "artifact-node" : "conversation-node") +
-        (n.id === selected ? " focused-node" : ""),
-      position: w.positions[n.id] || {
-        x: (i % 2) * 225,
-        y: Math.floor(i / 2) * 106,
-      },
-    })),
-    edges: edges.map((e, i) => ({
-      ...e,
-      id: String(i),
-      markerEnd: { type: "arrowclosed" },
-      style: { strokeDasharray: e.label === "context" ? "5 3" : undefined },
-    })),
-  };
+const inProgress = r => ["accepted", "running"].includes(r.status);
+const sameTarget = (a, b) => a?.kind === b?.kind && a?.id === b?.id;
+
+function CanvasNode({ data, selected }) {
+  return (
+    <div className={"topic-card" + (selected ? " is-selected" : "")}>
+      <Handle type="target" position={Position.Left} />
+      <div className="node-heading">
+        <strong>{data.title}</strong>
+        <small>{data.kind}</small>
+        <button className="nodrag" onClick={data.focus}>Open Focus</button>
+      </div>
+      {data.content && <div className="node-content nodrag nowheel nopan" onClick={event => event.stopPropagation()}>{data.content}</div>}
+      <Handle type="source" position={Position.Right} />
+    </div>
+  );
 }
-function Canvas({ w, select, selected, move }) {
-  const model = graph(w, selected);
-  const [nodes, setNodes] = useState(model.nodes);
-  useEffect(() => setNodes(graph(w, selected).nodes), [w, selected]);
+const nodeTypes = { topic: CanvasNode };
+
+function Reveal({ id, group, positions }) {
+  const flow = useReactFlow();
+  useEffect(() => {
+    if (!id) return;
+    const p = positions[id]?.position;
+    if (!p) return;
+    const frame = requestAnimationFrame(() => {
+      if (group && innerWidth >= 700) {
+        flow.fitView({ nodes: group.map(id => ({ id })), maxZoom: 1, padding: 0.14, duration: 180 });
+      } else {
+        flow.setCenter(p.x + 195, p.y + 160, { zoom: 1, duration: 180 });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [id, flow]);
+  return null;
+}
+
+function Canvas({ w, selected, reveal, select, move, focus, render }) {
+  const [drag, setDrag] = useState(null);
+  const [measurements, setMeasurements] = useState({});
+  const nodes = [
+    ...w.segments.map(s => ({
+      id: s.id,
+      title: w.conversations.find(c => c.id === s.conversationId).title,
+      kind: s.endAtMessageId ? "Shared history" : s.startAfterMessageId ? "Continuation" : "Conversation",
+    })),
+    ...w.artifacts.filter(a => a.promoted).map(a => ({ ...a, kind: "Artifact" })),
+    ...(w.fork ? [{ id: w.fork.id, title: "Branch of " + w.conversations.find(c => c.id === w.fork.conversationId).title, kind: "Fork draft" }] : []),
+  ];
+  const links = [];
+  for (const s of w.segments) {
+    if (s.startAfterMessageId)
+      links.push([segmentAt(w, s.startAfterMessageId).id, s.id, "continues"]);
+  }
+  for (const c of w.conversations) {
+    if (c.parent) links.push([segmentAt(w, c.parent.message).id, c.id, "branch"]);
+    for (const ref of c.references) {
+      const source = ref.representation === "message" ? segmentAt(w, ref.values[0].id)?.id : ref.source;
+      if (source) links.push([source, c.id, "context"]);
+    }
+  }
+  for (const a of w.artifacts.filter(a => a.promoted))
+    links.push([segmentAt(w, a.origin.message).id, a.id, "derived"]);
+  if (w.fork) links.push([segmentAt(w, w.fork.anchor).id, w.fork.id, "draft"]);
   return (
     <ReactFlow
-      nodes={nodes}
-      edges={model.edges}
-      fitView
-      fitViewOptions={{ maxZoom: 1.15, padding: 0.2 }}
+      nodeTypes={nodeTypes}
+      nodes={nodes.map(n => ({
+        id: n.id, type: "topic", selected: n.id === selected,
+        className: n.kind === "Artifact" ? "artifact-node" : "",
+        data: { ...n, content: render(n.id), focus: () => focus(n.id) },
+        dragHandle: ".node-heading",
+        measured: measurements[n.id],
+        position: n.id === drag?.id ? drag.position : w.placements[n.id].position,
+      }))}
+      edges={links.map(([source, target, label], i) => ({
+        id: JSON.stringify([source, target, label, i]), source, target, label,
+        markerEnd: { type: "arrowclosed" },
+        style: { strokeDasharray: label === "context" || label === "draft" ? "5 3" : undefined },
+      }))}
+      defaultViewport={{ x: 20, y: 20, zoom: 1 }}
+      minZoom={0.3}
       onNodeClick={(_, n) => select(n.id)}
-      onNodeDrag={(_, n) =>
-        setNodes((ns) =>
-          ns.map((x) => (x.id === n.id ? { ...x, position: n.position } : x)),
-        )
-      }
-      onNodeDragStop={(_, n) => move(n.id, n.position)}
+      onNodesChange={changes => {
+        const measured = changes.filter(change => change.type === "dimensions" && change.dimensions);
+        if (measured.length)
+          setMeasurements(previous => {
+            const next = { ...previous };
+            for (const { id, dimensions } of measured) next[id] = dimensions;
+            return next;
+          });
+      }}
+      onNodeDrag={(_, n) => setDrag({ id: n.id, position: n.position })}
+      onNodeDragStop={(_, n) => {
+        move(n.id, n.position).finally(() => setDrag(null));
+      }}
     >
+      <Reveal id={reveal.id} group={reveal.group} key={reveal.sequence} positions={w.placements} />
       <Controls />
       <Background />
     </ReactFlow>
   );
 }
-function App() {
-  const [, setRecord] = useState(null),
-    [list, setList] = useState([]),
-    [selected, select] = useState("");
-  const [name, setName] = useState("Architecture Exploration"),
-    [draft, setDraft] = useState(""),
-    [ref, setRef] = useState("");
-  const [invalidCapture, setInvalidCapture] = useState(null);
-  const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const lock = React.useRef(false);
-  const committed = React.useRef(null);
-  const interaction = React.useRef(null);
-  const w = committed.current?.value,
-    c = w?.conversations.find((x) => x.id === selected),
-    a = w?.artifacts.find((x) => x.id === selected);
-  async function run(fn) {
-    if (lock.current) return;
-    lock.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      if (interaction.current) await interaction.current;
-      await fn();
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      lock.current = false;
-      setBusy(false);
+
+function emptyDraft(target) {
+  return { target, revision: null, text: "", attachments: [] };
+}
+function composerLabel(target) {
+  return target.kind === "refine" ? "Refinement request" : "Message";
+}
+
+async function admitResult(request, generation) {
+  try {
+    if (!generation.raw) throw Error(generation.diagnostic || "No complete model response");
+    const { blocks, view, state } = decodeEnvelope(generation.raw);
+    let frame = view ? await evaluate(view.source, state) : null;
+    if (request.refinement) {
+      if (!view) throw Error("Revision has no UI");
+      const previous = await evaluate(request.refinement.source, request.refinement.state);
+      frame = await evaluate(view.source, migrateControls(previous, frame));
     }
+    if (frame) checkRenderer(frame);
+    return {
+      block: blocks.findIndex(b => b.type === "ui"),
+      frame: frame ? { source: view.source, state: frame.state, projection: frame.items } : null,
+    };
+  } catch (error) {
+    return { diagnostic: error.message };
   }
-  function runInteraction(fn) {
-    if (lock.current || interaction.current) return;
-    interaction.current = fn().catch(error => {
-      setRecord(committed.current);
-      setError(error.message);
-    }).finally(() => { interaction.current = null; });
+}
+function sameState(a, b) {
+  return Object.keys(a).length === Object.keys(b).length &&
+    Object.keys(a).every(key => a[key] === b[key]);
+}
+
+function CapturedSource({ artifact, capture, watch, current, update, disabled }) {
+  const live = useSyncExternalStore(watch, current) || artifact;
+  if (!live || (live.revision === capture.revision && sameState(live.state, capture.state))) return null;
+  return <><small className="changed">Source changed since capture</small>
+    <button onClick={update} disabled={disabled}>Update to current</button></>;
+}
+
+function App() {
+  const [record, setRecord] = useState(null);
+  const [list, setList] = useState([]);
+  const [selected, select] = useState("");
+  const [active, setActive] = useState(null);
+  const [focus, setFocus] = useState(null);
+  const [reveal, setReveal] = useState({ id: null, sequence: 0 });
+  const [name, setName] = useState("Architecture Exploration");
+  const [optimistic, setOptimistic] = useState({});
+  const [accepting, setAccepting] = useState(null);
+  const [error, setError] = useState("");
+  const [forkPrompt, setForkPrompt] = useState(null);
+  const [captures, setCaptures] = useState({});
+  const captureOperations = useRef({});
+  const committed = useRef(null);
+  const edits = useRef({});
+  const writes = useRef(Promise.resolve());
+  const executions = useRef(new Set());
+  const sending = useRef(null);
+  const subscribers = useRef(new Set());
+  const watchArtifact = React.useCallback(callback => {
+    subscribers.current.add(callback);
+    return () => subscribers.current.delete(callback);
+  }, []);
+  const w = record && committed.current?.value;
+  const busy = accepting !== null || Boolean(w?.requests.some(inProgress));
+
+  function show(id) {
+    select(id);
+    setReveal(prev => ({ id, sequence: prev.sequence + 1 }));
   }
-  async function open(r) {
-    committed.current = r;
-    setRecord(r);
-    select(r.value.conversations[0].id);
-    setDraft("");
-    setRef("");
-    localStorage.setItem("workspace", r.value.id);
+  function apply(next, notify = true) {
+    if (next.value.id !== committed.current?.value.id ||
+        next.revision < committed.current.revision) return;
+    committed.current = next;
+    if (notify) setRecord(next);
+    for (const callback of subscribers.current) callback();
+  }
+  function enqueue(fn) {
+    const result = writes.current.then(fn);
+    writes.current = result.catch(error => setError(error.message));
+    return result;
+  }
+  function edit(fn, notify = true) {
+    return enqueue(async () => {
+      const base = committed.current;
+      const next = structuredClone(base.value);
+      const result = fn(next);
+      const { revision } = await api("save", { value: next, revision: base.revision });
+      apply({ value: next, revision }, notify);
+      return result;
+    });
+  }
+  function open(next) {
+    committed.current = next;
+    setRecord(next);
+    const id = next.value.conversations[0].id;
+    setActive({ kind: "conversation", id });
+    show(id);
+    setFocus(null);
+    edits.current = {};
+    setOptimistic({});
+    captureOperations.current = {};
+    setCaptures(captureOperations.current);
+    setForkPrompt(null);
+    setError("");
+    localStorage.setItem("workspace", next.value.id);
+  }
+  function changeWorkspace(load) {
+    function checkDrafts() {
+      if (sending.current) throw Error("Workspace switching pauses while submitting.");
+      const current = committed.current?.value;
+      if (current && Object.values(edits.current).some(draft => targetExists(current, draft.target)))
+        throw Error("A draft has not been saved. Choose Save draft again before switching workspaces.");
+    }
+
+    return enqueue(async () => {
+      checkDrafts();
+      const next = await load();
+      checkDrafts();
+      open(next);
+    }).catch(() => {});
   }
   useEffect(() => {
-    run(async () => {
+    enqueue(async () => {
       const rows = await api("list");
       setList(rows);
       const last = localStorage.getItem("workspace");
-      if (rows.some((x) => x.id === last))
-        await open(await api("read", { id: last }));
+      if (rows.some(row => row.id === last)) open(await api("read", { id: last }));
     });
   }, []);
-  async function persist(next, notify = true) {
-    const { revision } = await api("save", {
-      value: next,
-      revision: committed.current.revision,
-    });
-    committed.current = {value: next, revision};
-    if (notify) setRecord(committed.current);
+
+  function currentDraft(target, value = w) {
+    const key = targetKey(target);
+    return edits.current[key] || value?.drafts[key] || emptyDraft(target);
   }
-  function mutate(fn) {
-    return run(async () => {
-      const next = structuredClone(committed.current.value);
-      const id = await fn(next);
-      await persist(next);
-      if (typeof id === "string") select(id);
-    });
+  function updateDraft(target, change) {
+    const key = targetKey(target);
+    const submission = sending.current?.key === key ? sending.current : null;
+    const isTextEdit = Object.hasOwn(change, "text");
+    if (submission && !isTextEdit) return;
+    const base = submission ? emptyDraft(target) : currentDraft(target, committed.current.value);
+    const draft = { ...base, target, ...change, revision: crypto.randomUUID() };
+    edits.current = { ...edits.current, [key]: draft };
+    setOptimistic(edits.current);
+    const saved = submission
+      ? submission.enqueued.then(() => saveDraft(draft, true, submission.workspaceId))
+      : saveDraft(draft, captureOperations.current[key]?.pending && isTextEdit);
+    saved.catch(() => {});
+    return saved;
   }
-  async function saveFrame(art, frame) {
-    const next = structuredClone(committed.current.value),
-      target = next.artifacts.find((x) => x.id === art.id);
-    target.state = frame.state;
-    target.projection = frame.items;
-    await persist(next, false);
-  }
-  async function send() {
-    const record = committed.current, w = record.value;
-    const a = w.artifacts.find(item => item.id === selected);
-    const next = structuredClone(w),
-      node = next.conversations.find(
-        (x) => x.id === (c?.id || a.origin.conversation),
-      );
-    for (const reference of node.references.filter(
-      (r) => r.representation === "artifact",
-    )) {
-      const art = w.artifacts.find((x) => x.id === reference.source),
-        value = reference.values[0];
-      const version = [...art.versions, art].find(
-        (v) => v.revision === value.revision,
-      );
-      const validated = await artifactValue(art, version, value.state);
-      if (
-        (value.source !== undefined && value.source !== validated.source) ||
-        JSON.stringify(value.projection) !==
-          JSON.stringify(validated.projection)
-      )
-        throw Error(
-          "Invalid artifact snapshot. Remove and capture the source again.",
-        );
-    }
-    const gen = await api("generate", {
-      id: w.id,
-      revision: record.revision,
-      node: node.id,
-      instruction: draft,
-      context: compile(w, node),
-      refinement: a
-        ? { id: a.id, revision: a.revision, source: a.source, state: a.state }
-        : undefined,
-    });
-    Object.assign(gen, {
-      instruction: draft,
-      conversation: node.id,
-      ...(a ? { artifact: a.id, baseRevision: a.revision } : {}),
-    });
-    next.generations.push(gen);
-    try {
-      if (!gen.raw) throw Error(gen.diagnostic || "No complete model response");
-      const { blocks, view, state } = decodeEnvelope(gen.raw);
-      let frame = view ? await evaluate(view.source, state) : null;
-      if (a) {
-        if (!view) throw Error("Revision has no UI");
-        const candidate = next.artifacts.find((x) => x.id === a.id);
-        const merged = migrateControls(
-          await evaluate(a.source, a.state),
-          frame,
-        );
-        frame = await evaluate(view.source, merged);
-        checkRenderer(frame);
-        candidate.versions.push({
-          revision: a.revision,
-          source: a.source,
-          state: a.state,
-          projection: a.projection,
-          generation: a.generation,
-        });
-        Object.assign(candidate, {
-          source: view.source,
-          state: frame.state,
-          projection: frame.items,
-          revision: a.revision + 1,
-          generation: gen.id,
-        });
-      } else {
-        if (frame) checkRenderer(frame);
-        append(node, "user", draft);
-        const message = append(node, "assistant", gen.raw);
-        message.generation = gen.id;
-        if (view) {
-          const id = crypto.randomUUID();
-          next.artifacts.push({
-            id,
-            title: "Interactive artifact",
-            source: view.source,
-            state: frame.state,
-            projection: frame.items,
-            revision: 1,
-            generation: gen.id,
-            versions: [],
-            protocol: "oui@1.2.0",
-            catalog: "1.1",
-            origin: {
-              conversation: c.id,
-              message: message.id,
-              block: blocks.findIndex((x) => x.type === "ui"),
-            },
-            promoted: false,
-          });
-          message.artifact = id;
-        }
+  function saveDraft(draft, keepSavedAttachments = false, workspaceId = committed.current.value.id) {
+    const key = targetKey(draft.target);
+    return edit(next => {
+      if (next.id !== workspaceId) throw Error("The draft's workspace changed.");
+      const target = persistedTarget(draft.target);
+      const destination = targetKey(target);
+      next.drafts[destination] = {
+        ...draft,
+        target,
+        attachments: keepSavedAttachments ? next.drafts[destination]?.attachments ?? [] : draft.attachments,
+      };
+    }).then(() => {
+      const redirected = targetKey(persistedTarget(draft.target));
+      const next = { ...edits.current };
+      for (const id of new Set([key, redirected])) {
+        if (next[id]?.revision === draft.revision) delete next[id];
       }
-    } catch (e) {
-      gen.failure = e.message;
-      gen.retryStatus = "Available";
-      await persist(next);
-      throw e;
-    }
-    await persist(next);
-    setDraft("");
-    requestAnimationFrame(() =>
-      document
-        .querySelector("section article:last-of-type")
-        ?.scrollIntoView({ block: "start" }),
-    );
+      edits.current = next;
+      setOptimistic(next);
+    });
   }
-  const sources = [];
-  if (w && c) {
-    for (const node of w.conversations.filter((n) => n.id !== c.id)) {
-      const messages = history(w, node);
-      sources.push({
-        id: node.id,
-        label: node.title,
-        source: node.id,
-        kind: "conversation",
-        values: messages,
-      });
-      for (const m of messages)
-        sources.push({
-          id: node.id + m.id,
-          label: node.title + " · " + m.content.slice(0, 50),
-          source: node.id,
-          kind: "message",
-          values: [m],
+
+  async function perform(id, request, retry = false) {
+    const key = id + ":" + request.id;
+    if (executions.current.has(key)) return;
+    executions.current.add(key);
+    try {
+      const { attemptId } = await enqueue(async () => {
+        const result = await api("run", {
+          id, requestId: request.id, retry,
+          previousAttemptId: request.attempts.at(-1)?.id ?? null,
         });
-    }
-    for (const art of w.artifacts.filter((x) => x.promoted))
-      sources.push({
-        id: art.id,
-        label: art.title + " · revision " + art.revision,
-        source: art.id,
-        kind: "artifact",
-        artifact: art,
+        apply(result.record);
+        return result;
       });
+      if (!attemptId) return;
+      const generation = await api("result", { id, requestId: request.id, attemptId });
+      if (!generation) return;
+      const candidate = await admitResult(request, generation);
+      try {
+        await enqueue(async () => apply(await api("finish", {
+          id, requestId: request.id, attemptId, candidate,
+        })));
+      } catch (error) {
+        setError("Result has not been saved. Choose Save result again. " + error.message);
+      }
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      executions.current.delete(key);
+    }
   }
-  function interactive(art, frozen = false) {
+  // A reopened tab can finish an attempt still retained by this server. The server
+  // marks unfinished attempts interrupted on process restart before serving reads.
+  useEffect(() => {
+    for (const r of w?.requests.filter(inProgress) || []) void perform(w.id, r);
+  }, [w?.id]);
+
+  function send(target) {
+    const key = targetKey(target);
+    if (sending.current || busy || captureOperations.current[key]) return;
+    const id = committed.current.value.id;
+    const draft = currentDraft(target, committed.current.value);
+    const enqueued = Promise.withResolvers();
+    sending.current = { key, workspaceId: id, enqueued: enqueued.promise };
+    setAccepting(key);
+    setError("");
+    const accept = () => enqueue(async () => {
+      if (committed.current.value.id !== id) throw Error("The active workspace changed");
+      const input = { id, submissionKey: draft.revision, draft };
+      let result;
+      try {
+        result = await api("accept", input).catch(async original => {
+          const latest = await api("read", { id });
+          if (!latest.value.requests.some(r => r.submissionKey === draft.revision)) throw original;
+          return api("accept", input);
+        });
+      } catch (error) {
+        const later = edits.current[key];
+        if (later && later.revision !== draft.revision) {
+          const attachments = committed.current.value.drafts[key]?.attachments ?? [];
+          edits.current = { ...edits.current, [key]: { ...later, attachments } };
+          setOptimistic(edits.current);
+        }
+        throw error;
+      }
+      const anchor = committed.current.value.fork?.anchor;
+      apply(result.record);
+      if (target.kind === "fork") {
+        const child = result.request.target.id;
+        forkRedirect.current.set(target.id, result.request.target);
+        const later = edits.current[key];
+        if (later && later.revision !== draft.revision) {
+          const next = { ...edits.current };
+          delete next[key];
+          next[targetKey(result.request.target)] = { ...later, target: result.request.target };
+          edits.current = next;
+          setOptimistic(next);
+        }
+        setActive(previous => sameTarget(previous, target) ? result.request.target : previous);
+        select(previous => previous === target.id ? child : previous);
+        setFocus(previous => previous === target.id ? child : previous);
+        const segment = segmentAt(result.record.value, anchor);
+        setReveal(previous => previous.id === target.id ? {
+          id: child, sequence: previous.sequence + 1,
+          group: [child, segment?.id, segment?.conversationId].filter(Boolean),
+        } : previous);
+      }
+      void perform(id, result.request);
+    });
+    // Slider changes can enqueue writes of their own. Wait for them before
+    // reserving acceptance, then let subsequent draft saves queue behind it.
+    const queueAcceptance = () => {
+      const accepted = accept();
+      enqueued.resolve();
+      return accepted;
+    };
+    const interaction = interactions.current.get(target.id);
+    const accepted = interaction ? interaction.then(queueAcceptance, queueAcceptance) : queueAcceptance();
+    accepted.catch(() => {}).finally(() => {
+      sending.current = null;
+      setAccepting(null);
+    });
+  }
+
+  const forkRedirect = useRef(new Map());
+  // Remap queued typing that happened before acceptance acknowledged the new target.
+  function persistedTarget(target) {
+    return target.kind === "fork" ? forkRedirect.current.get(target.id) || target : target;
+  }
+
+  function startFork(c, message) {
+    const existing = committed.current.value.fork;
+    if (existing && (existing.anchor !== message || existing.conversationId !== c.id)) {
+      setForkPrompt({ conversationId: c.id, anchor: message });
+      return;
+    }
+    createFork({ conversationId: c.id, anchor: message }, existing);
+  }
+  function createFork(anchor, existing, replace = false) {
+    setForkPrompt(null);
+    if (existing && !replace) {
+      show(existing.id);
+      setActive({ kind: "fork", id: existing.id });
+      return;
+    }
+    edit(next => {
+      if (next.fork) {
+        if (!replace || next.fork.id !== existing?.id) throw Error("Another fork draft is open");
+        discardFork(next, next.fork.id);
+      }
+      const id = crypto.randomUUID();
+      next.fork = { id, ...anchor };
+      place(next, id, segmentAt(next, anchor.anchor).id);
+      return id;
+    }).then(id => {
+      show(id);
+      setActive({ kind: "fork", id });
+      if (replace) setFocus(prev => prev === existing.id ? id : prev);
+    }).catch(() => {});
+  }
+  function discardFork(next, id) {
+    next.fork = null;
+    delete next.placements[id];
+    delete next.drafts[targetKey({ kind: "fork", id })];
+  }
+  function cancel(fork) {
+    edit(next => {
+      if (next.fork?.id !== fork.id) throw Error("Fork draft has already changed");
+      discardFork(next, fork.id);
+    }).then(() => {
+      const source = segmentAt(committed.current.value, fork.anchor).id;
+      select(prev => prev === fork.id ? source : prev);
+      setFocus(prev => prev === fork.id ? source : prev);
+      setActive(prev => sameTarget(prev, { kind: "fork", id: fork.id })
+        ? { kind: "conversation", id: fork.conversationId } : prev);
+      setReveal(prev => prev.id === fork.id ? { id: source, sequence: prev.sequence + 1 } : prev);
+    }).catch(() => {});
+  }
+
+  const interactions = useRef(new Map());
+  function editFrame(artifact, fn) {
+    const key = artifact.id;
+    if (interactions.current.has(key)) return;
+    const task = fn().catch(error => setError(error.message)).finally(() => interactions.current.delete(key));
+    interactions.current.set(key, task);
+  }
+  function interactive(artifact, frozen = false) {
     return (
       <Interactive
-        artifact={art}
-        onChange={runInteraction}
-        onChangeFrame={(frame) => saveFrame(art, frame)}
+        key={artifact.id + ":" + artifact.revision}
+        artifact={artifact}
+        onChange={fn => editFrame(artifact, fn)}
+        onChangeFrame={frame => edit(next => {
+          const target = next.artifacts.find(a => a.id === artifact.id);
+          if (target.revision !== artifact.revision) throw Error("Artifact revision changed");
+          target.state = frame.state;
+          target.projection = frame.items;
+        }, false)}
         onError={setError}
-        disabled={busy || frozen}
+        disabled={frozen}
       />
     );
   }
+
+  async function capture(target, source, replace) {
+    const key = targetKey(target);
+    if (captureOperations.current[key]?.pending || sending.current?.key === key) return;
+    const operation = { pending: true };
+    setCapture(key, operation);
+    const isCurrent = () => captureOperations.current[key] === operation;
+    try {
+      await interactions.current.get(source.id);
+      if (!isCurrent()) return;
+      const art = committed.current.value.artifacts.find(a => a.id === source.id);
+      const reference = snapshot(art.id, "artifact", [await artifactValue(art)]);
+      if (!isCurrent() || !targetExists(committed.current.value, target)) return;
+      const attachments = await edit(next => {
+        if (!isCurrent() || !targetExists(next, target)) throw Error("The attachment target changed.");
+        const draft = next.drafts[key] || emptyDraft(target);
+        const updated = replace
+          ? draft.attachments.map(ref => ref.id === replace ? reference : ref)
+          : [...draft.attachments, reference];
+        next.drafts[key] = { ...draft, attachments: updated, revision: crypto.randomUUID() };
+        return updated;
+      });
+      // A text edit queued during the capture keeps the committed attachment set.
+      if (isCurrent() && edits.current[key]) {
+        edits.current = { ...edits.current, [key]: { ...edits.current[key], attachments } };
+        setOptimistic(edits.current);
+      }
+    } catch (error) {
+      if (isCurrent() && targetExists(committed.current.value, target))
+        setCapture(key, { error: error.message });
+    } finally {
+      if (isCurrent()) setCapture(key);
+    }
+  }
+
+  function setCapture(key, operation) {
+    const next = { ...captureOperations.current };
+    if (operation) next[key] = operation;
+    else delete next[key];
+    captureOperations.current = next;
+    setCaptures(next);
+  }
+
+  function requestStatus(target) {
+    const requests = w.requests.filter(r => sameTarget(r.target, target));
+    return requests.slice().reverse().filter(r => r.status !== "succeeded").map(r => {
+      const attempt = r.attempts.at(-1);
+      return (
+        <details className="request-status" key={r.id} open={inProgress(r) || undefined}>
+          <summary>{inProgress(r) ? "Waiting for reply" : r.status === "conflict" ? "Refinement conflict" : r.status === "interrupted" ? "Request interrupted" : "Request failed"}</summary>
+          <p>{r.prompt}</p>
+          {attempt?.diagnostic && <p>{attempt.diagnostic}</p>}
+          {inProgress(r) && error && (
+            <button onClick={() => perform(w.id, r)}>
+              {r.status === "running" ? "Save result again" : "Start accepted request"}
+            </button>
+          )}
+          {["failed", "interrupted"].includes(r.status) && (
+            <button disabled={busy} onClick={() => perform(w.id, r, true)}>Retry original request</button>
+          )}
+          <details>
+            <summary>Submitted context</summary>
+            <pre>{JSON.stringify(r.input.context, null, 2)}</pre>
+          </details>
+        </details>
+      );
+    });
+  }
+
+  function composer(target, title) {
+    const key = targetKey(target);
+    const draft = optimistic[key] || w.drafts[key] || emptyDraft(target);
+    const capturing = captures[key]?.pending;
+    const failedCapture = captures[key]?.error;
+    const attachmentsBusy = capturing || accepting === key;
+    return (
+      <div className="composer">
+        {requestStatus(target)}
+        <label>
+          {composerLabel(target)}
+          <textarea
+            value={draft.text}
+            placeholder={target.kind === "fork" ? "Continue from this answer…" : "Write to " + title + "…"}
+            onFocus={() => setActive(prev => sameTarget(prev, target) ? prev : target)}
+            onChange={e => updateDraft(target, { text: e.target.value })}
+          />
+        </label>
+        <ul className="attachments" aria-label="Attachments for this request">
+          {draft.attachments.map(ref => {
+            const art = w.artifacts.find(a => a.id === ref.source);
+            const value = ref.values[0];
+            return (
+              <li key={ref.id}>
+                <strong>{art?.title || w.conversations.find(c => c.id === ref.source)?.title}</strong>
+                <small>{art ? "Revision " + value.revision + " · " + JSON.stringify(value.state) : ref.representation}</small>
+                {art && <CapturedSource artifact={art} capture={value} watch={watchArtifact}
+                  current={() => committed.current.value.artifacts.find(a => a.id === art.id) || null}
+                  update={() => capture(target, art, ref.id)} disabled={attachmentsBusy} />}
+                <button disabled={attachmentsBusy} onClick={() => updateDraft(target, { attachments: draft.attachments.filter(r => r.id !== ref.id) })}>Remove attachment</button>
+              </li>
+            );
+          })}
+        </ul>
+        {failedCapture && (
+          <div role="alert">
+            {failedCapture} <button onClick={() => setCapture(key)}>Discard invalid capture</button>
+          </div>
+        )}
+        <div className="composer-actions">
+          <button className="primary" disabled={Boolean(busy || captures[key] || !draft.text.trim())}
+            onClick={() => { setActive(target); send(target); }}>
+            {target.kind === "refine" ? "Regenerate artifact" : "Send message"}
+          </button>
+          {capturing && <small role="status">Capturing attachment…</small>}
+          {busy && <small>One request at a time. You can keep editing.</small>}
+          {optimistic[key] && (
+            <button disabled={attachmentsBusy} onClick={() => saveDraft(optimistic[key]).catch(() => {})}>Save draft again</button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  function messageView(c, message, frozen = false) {
+    const art = w.artifacts.find(a => a.id === message.artifact);
+    return (
+      <article key={message.id}>
+        <strong className="message-role">{message.role === "assistant" ? "Assistant" : "You"}</strong>
+        {message.role === "user" ? <p>{message.content}</p> : (
+          <>
+            <MessageBlocks message={message} render={(block, i) => {
+              if (block.type === "text") return <p key={i}>{block.text}</p>;
+              const historical = frozen || art.promoted || c.id !== message.conversation ||
+                c.messages.filter(m => m.role === "assistant").at(-1)?.id !== message.id;
+              const original = {
+                ...art, id: message.id, revision: 1, source: block.source,
+                state: block.state.length ? Object.fromEntries(block.state.map(e => [e.name, e.value])) : undefined,
+              };
+              return (
+                <div key={i}>
+                  <small>{historical ? "Original response · read only" : "Interactive working copy"}</small>
+                  {interactive(historical ? original : art, historical)}
+                </div>
+              );
+            }} />
+            <details>
+              <summary>Submitted context</summary>
+              <pre>{JSON.stringify(w.generations.find(g => g.id === message.generation)?.context, null, 2)}</pre>
+            </details>
+            <button onClick={() => startFork(c, message.id)}>Branch here</button>
+            {art && (
+              <button onClick={() => Promise.resolve(interactions.current.get(art.id)).then(() => edit(next => {
+                next.artifacts.find(a => a.id === art.id).promoted = true;
+              })).then(() => show(art.id)).catch(() => {})}>
+                {art.promoted ? "Open current workspace artifact" : "Open as workspace artifact"}
+              </button>
+            )}
+          </>
+        )}
+      </article>
+    );
+  }
+
+  function contextInspector(c, target) {
+    const draft = currentDraft(target);
+    const candidates = [];
+    for (const node of w.conversations.filter(n => n.id !== c.id)) {
+      const messages = history(w, node);
+      candidates.push({ id: node.id, label: node.title, source: node.id, kind: "conversation", values: messages });
+      for (const m of messages)
+        candidates.push({ id: m.id + node.id, label: node.title + " · " + m.content.slice(0, 45), source: node.id, kind: "message", values: [m] });
+    }
+    return (
+      <details>
+        <summary>Context inspector</summary>
+        {c.references.length > 0 && (
+          <ul aria-label="Persistent conversation materials">
+            {c.references.map(ref => (
+              <li key={ref.id}>
+                {w.artifacts.find(a => a.id === ref.source)?.title || w.conversations.find(n => n.id === ref.source)?.title}
+                {" · "}{ref.representation === "artifact" ? JSON.stringify(ref.values[0].state) : ref.representation}
+                {" "}
+                <button onClick={() => edit(next => {
+                  const node = next.conversations.find(n => n.id === c.id);
+                  node.references = node.references.filter(r => r.id !== ref.id);
+                }).catch(() => {})}>Remove persistent snapshot</button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <label>Attach a conversation or message
+          <select defaultValue="" disabled={captures[targetKey(target)]?.pending || accepting === targetKey(target)} onChange={e => {
+            const entry = candidates.find(s => s.id === e.target.value);
+            if (entry) updateDraft(target, {
+              attachments: [...currentDraft(target).attachments, snapshot(entry.source, entry.kind, entry.values)],
+            });
+            e.target.value = "";
+          }}>
+            <option value="">Choose a snapshot</option>
+            {candidates.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+        </label>
+        <details>
+          <summary>Compiled context JSON</summary>
+          <pre>{(() => {
+            try { return JSON.stringify(compile(w, c, 64000, draft.attachments), null, 2); }
+            catch (error) { return error.message; }
+          })()}</pre>
+        </details>
+      </details>
+    );
+  }
+
+  function artifactView(artifact) {
+    const target = { kind: "refine", id: artifact.id };
+    return (
+      <>
+        {interactive(artifact)}
+        <div className="artifact-actions">
+          <button disabled={!active || captures[targetKey(active)]?.pending || accepting === targetKey(active)} onClick={() => capture(active, artifact)}>
+            Attach to current request
+          </button>
+          <button onClick={() => setActive(target)}>Refine artifact</button>
+        </div>
+        <RevisionDetails title={"Revision " + artifact.revision + " · provenance"}>
+          {[...artifact.versions, artifact].slice().reverse().map(v => {
+            const g = w.generations.find(g => g.id === v.generation);
+            return (
+              <div key={v.revision}>
+                <p>Revision {v.revision} · {g.model} · {g.id}</p>
+                <p>{g.instruction || g.messages.at(-1).content}</p>
+                <MessageBlocks message={{ content: g.raw }}
+                  render={(block, i) => block.type === "text" ? <p key={i}>{block.text}</p> : null} />
+                {v !== artifact && interactive({ ...artifact, ...v, id: artifact.id + "-saved-" + v.revision }, true)}
+              </div>
+            );
+          })}
+        </RevisionDetails>
+        {(sameTarget(active, target) || w.drafts[targetKey(target)] || w.requests.some(r => sameTarget(r.target, target) && r.status !== "succeeded")) &&
+          composer(target, artifact.title)}
+      </>
+    );
+  }
+
+  function content(id, inFocus = false) {
+    if (!inFocus && id === focus) return null;
+    if (!inFocus && id !== selected && id !== active?.id && id !== w.fork?.id) return null;
+    const fork = w.fork?.id === id ? w.fork : null;
+    const segment = w.segments.find(s => s.id === id);
+    const c = w.conversations.find(c => c.id === (segment?.conversationId || fork?.conversationId));
+    const artifact = w.artifacts.find(a => a.id === id);
+    if (artifact) return artifactView(artifact);
+    if (!c) return null;
+    if (fork) {
+      const prefix = history(w, c);
+      const messages = prefix.slice(0, prefix.findIndex(m => m.id === fork.anchor) + 1);
+      return (
+        <>
+          <button onClick={() => cancel(fork)}>Cancel fork draft</button>
+          <details>
+            <summary>History through selected answer</summary>
+            {messages.map(m => messageView(c, m, true))}
+          </details>
+          {composer({ kind: "fork", id }, "Branch of " + c.title)}
+        </>
+      );
+    }
+    const target = { kind: "conversation", id: c.id };
+    const own = segmentMessages(w, segment);
+    return (
+      <>
+        {c.parent && (
+          <details>
+            <summary>Inherited history</summary>
+            {history(w, c).slice(0, history(w, c).length - c.messages.length).map(m => messageView(c, m, true))}
+          </details>
+        )}
+        <div className="messages">{own.map(m => messageView(c, m, Boolean(segment.endAtMessageId)))}</div>
+        {segment.appendTargetId && (
+          <>
+            {contextInspector(c, target)}
+            {composer(target, c.title)}
+          </>
+        )}
+      </>
+    );
+  }
+
+  const activeTitle = w && active && (active.kind === "fork"
+    ? w.fork && "Branch of " + w.conversations.find(c => c.id === w.fork.conversationId)?.title
+    : [...w.conversations, ...w.artifacts].find(n => n.id === active.id)?.title);
+  const focusTitle = w && focus && (
+    w.artifacts.find(a => a.id === focus)?.title ||
+    w.conversations.find(c => c.id === w.segments.find(s => s.id === focus)?.conversationId)?.title ||
+    "Fork draft");
   return (
     <>
       <header>
         <strong>Thinkspace</strong>
-        <select
-          aria-label="Workspace"
-          value={w?.id || ""}
-          disabled={busy}
-          onChange={e => {
-            const id = e.target.value;
-            run(async () => open(await api("read", {id})));
-          }}
-        >
-          <option value="" disabled>
-            Workspaces
-          </option>
-          {list.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name}
-            </option>
-          ))}
+        <select aria-label="Workspace" disabled={accepting !== null} value={w?.id || ""} onChange={e => {
+          const id = e.target.value;
+          changeWorkspace(() => api("read", { id }));
+        }}>
+          <option value="" disabled>Workspaces</option>
+          {list.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
         </select>
-        <input
-          aria-label="Workspace name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <button
-          disabled={busy}
-          onClick={() =>
-            run(async () => {
-              await open(await api("create", { name }));
-              setList(await api("list"));
-            })
-          }
-        >
-          Create workspace
-        </button>
+        <input aria-label="Workspace name" value={name} onChange={e => setName(e.target.value)} />
+        <button disabled={accepting !== null} onClick={() => changeWorkspace(async () => {
+          const next = await api("create", { name });
+          setList(await api("list"));
+          return next;
+        })}>Create workspace</button>
+        {accepting !== null && <span role="status">Workspace switching pauses while submitting.</span>}
       </header>
-      {error && <p role="alert">{error}</p>}
+      {error && <div role="alert" className="workspace-error">{error}<button onClick={() => setError("")}>Dismiss</button></div>}
       {w && (
-        <div className="layout">
-          <aside>
-            <h2>{w.name}</h2>
-            <button
-              disabled={busy}
-              onClick={() =>
-                mutate((next) => {
-                  const n = conversation(
-                    "Conversation " + (next.conversations.length + 1),
-                  );
-                  next.conversations.push(n);
-                  return n.id;
-                })
-              }
-            >
-              New conversation
-            </button>
-            <div className="canvas">
-              <Canvas
-                key={
-                  w.id +
-                  ":" +
-                  (w.conversations.length +
-                    w.artifacts.filter((x) => x.promoted).length)
-                }
-                w={w}
-                selected={selected}
-                select={(id) => run(async () => {
-                    select(id);
-                    setDraft("");
-                    setRef("");
-                })}
-                move={(id, p) =>
-                  mutate((next) => {
-                    next.positions[id] = p;
-                  })
-                }
-              />
+        <main className="workspace">
+          <div className="workspace-tools">
+            <h1>{w.name}</h1>
+            <button onClick={() => edit(next => {
+              const c = conversation("Conversation " + (next.conversations.length + 1));
+              next.conversations.push(c);
+              addTopic(next, c);
+              return c.id;
+            }).then(id => {
+              setActive({ kind: "conversation", id });
+              show(id);
+            }).catch(() => {})}>New conversation</button>
+            {activeTitle && <button className="target-label" onClick={() => show(active.id)}>
+              {active.kind === "refine" ? "Refining" : "Writing to"} <strong>{activeTitle}</strong>
+            </button>}
+            {selected && <button onClick={() => {
+              const item = w.artifacts.find(a => a.id === selected) ||
+                w.conversations.find(c => c.id === w.segments.find(s => s.id === selected)?.conversationId);
+              if (!item) return;
+              const title = window.prompt("Node title", item.title)?.trim();
+              if (title) edit(next => {
+                [...next.artifacts, ...next.conversations].find(n => n.id === item.id).title = title;
+              }).catch(() => {});
+            }}>Rename node</button>}
+          </div>
+          {forkPrompt && (
+            <div className="fork-choice" role="alert">
+              A fork draft is already open.
+              <button onClick={() => createFork(forkPrompt, w.fork, true)}>Replace fork draft</button>
+              <button onClick={() => { setForkPrompt(null); if (w.fork) show(w.fork.id); }}>Keep existing draft</button>
             </div>
-          </aside>
-          <section>
-            <h1>{c?.title || a?.title}</h1>
-            <button
-              disabled={busy}
-              onClick={() => {
-                const title = window
-                  .prompt("Node title", (a || c).title)
-                  ?.trim();
-                if (title)
-                  mutate((next) => {
-                    [...next.conversations, ...next.artifacts].find(
-                      (n) => n.id === selected,
-                    ).title = title;
-                  });
-              }}
-            >
-              Rename node
-            </button>
-            {c &&
-              w.generations
-                .filter(
-                  (g) => g.conversation === c.id && !g.artifact && g.failure,
-                )
-                .map((g) => (
-                  <details key={g.id}>
-                    <summary>Request failed · retry available</summary>
-                    <p>{g.instruction}</p>
-                    <p>{g.failure}</p>
-                    <button onClick={() => setDraft(g.instruction)}>
-                      Restore request to composer
-                    </button>
-                  </details>
-                ))}
-            {c?.parent && (
-              <p>
-                Inherited through assistant message {c.parent.message} in{" "}
-                {
-                  w.conversations.find((n) => n.id === c.parent.conversation)
-                    .title
-                }
-              </p>
+          )}
+          <div className={"layout" + (focus ? " with-focus" : "")}>
+            <div className="canvas" aria-label="Canvas">
+              <ReactFlowProvider key={w.id}>
+                <Canvas w={w} selected={selected} select={select} focus={setFocus} reveal={reveal}
+                  move={(id, position) => edit(next => {
+                    if (next.placements[id]) next.placements[id].position = position;
+                  }).catch(() => {})} render={content} />
+              </ReactFlowProvider>
+            </div>
+            {focus && (
+              <section className="focus" aria-label="Focus">
+                <div className="focus-heading">
+                  <h2>{focusTitle}</h2>
+                  <button onClick={() => setFocus(null)}>Close Focus</button>
+                </div>
+                {content(focus, true)}
+              </section>
             )}
-            {c &&
-              history(w, c).map((m) => (
-                <article key={m.id}>
-                  <b>{m.role}</b>
-                  {m.role === "assistant" ? (
-                    <>
-                      {
-                        <MessageBlocks
-                          message={m}
-                          render={(block, i) =>
-                            block.type === "text" ? (
-                              <p key={i}>{block.text}</p>
-                            ) : (
-                              <React.Fragment key={i}>
-                                {(() => {
-                                  const art = w.artifacts.find(
-                                    (x) => x.id === m.artifact,
-                                  );
-                                  const historical =
-                                    art.promoted ||
-                                    c.id !== m.conversation ||
-                                    c.messages.at(-1)?.id !== m.id;
-                                  const original = {
-                                    ...art,
-                                    id: m.id,
-                                    revision: 1,
-                                    source: block.source,
-                                    state: block.state.length
-                                      ? Object.fromEntries(
-                                          block.state.map((entry) => [
-                                            entry.name,
-                                            entry.value,
-                                          ]),
-                                        )
-                                      : undefined,
-                                  };
-                                  return (
-                                    <>
-                                      <small>
-                                        {historical
-                                          ? "Original response · revision 1 · read only"
-                                          : "Interactive working copy · revision 1"}
-                                      </small>
-                                      {interactive(
-                                        historical ? original : art,
-                                        historical,
-                                      )}
-                                    </>
-                                  );
-                                })()}
-                              </React.Fragment>
-                            )
-                          }
-                        />
-                      }
-                      <details>
-                        <summary>Submitted context</summary>
-                        <pre>
-                          {JSON.stringify(
-                            w.generations.find((g) => g.id === m.generation)
-                              ?.context,
-                            null,
-                            2,
-                          )}
-                        </pre>
-                      </details>
-                      <button
-                        disabled={busy}
-                        onClick={() =>
-                          mutate((next) => branch(next, c, m.id).id)
-                        }
-                      >
-                        Branch here
-                      </button>
-                      {m.artifact && (
-                        <button
-                          disabled={busy}
-                          onClick={() =>
-                            mutate((next) => {
-                              const art = next.artifacts.find(
-                                (x) => x.id === m.artifact,
-                              );
-                              art.promoted = true;
-                              return art.id;
-                            })
-                          }
-                        >
-                          {w.artifacts.find((x) => x.id === m.artifact)
-                            ?.promoted
-                            ? "Open current workspace artifact"
-                            : "Open as workspace artifact"}
-                        </button>
-                      )}
-                    </>
-                  ) : (
-                    <p>{m.content}</p>
-                  )}
-                </article>
-              ))}
-            {a && (
-              <>
-                <p>
-                  Revision {a.revision} · {a.protocol}
-                </p>
-                {interactive(a)}
-                {[...a.versions, a]
-                  .slice()
-                  .reverse()
-                  .map((v) => {
-                    const g = w.generations.find(
-                      (item) => item.id === v.generation,
-                    );
-                    return (
-                      <RevisionDetails
-                        key={v.revision}
-                        title={"Revision " + v.revision + " provenance"}
-                      >
-                        <p>{g.instruction || g.messages.at(-1).content}</p>
-                        <p>
-                          {g.model} · {g.id}
-                        </p>
-                        <MessageBlocks
-                          message={{ content: g.raw }}
-                          render={(b, i) =>
-                            b.type === "text" ? <p key={i}>{b.text}</p> : null
-                          }
-                        />
-                        {v !== a && (
-                          <>
-                            <p>Saved state before replacement</p>
-                            {interactive({ ...a, ...v }, true)}
-                          </>
-                        )}
-                      </RevisionDetails>
-                    );
-                  })}
-                {w.generations
-                  .filter((g) => g.artifact === a.id && g.failure)
-                  .map((g) => (
-                    <p key={g.id}>
-                      Revision failed · retry available: {g.instruction} —{" "}
-                      {g.failure}
-                    </p>
-                  ))}
-              </>
-            )}
-            {c && (
-              <details>
-                <summary>Context inspector</summary>
-                <select
-                  aria-label="Context source"
-                  value={ref}
-                  onChange={(e) => setRef(e.target.value)}
-                >
-                  <option value="">Choose a snapshot</option>
-                  {sources.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  disabled={!ref || busy}
-                  onClick={() =>
-                    mutate(async (next) => {
-                      const s = sources.find((x) => x.id === ref);
-                      try {
-                        const values = s.artifact
-                          ? [await artifactValue(next.artifacts.find(item => item.id === s.artifact.id))]
-                          : s.values;
-                        next.conversations
-                          .find((n) => n.id === c.id)
-                          .references.push(snapshot(s.source, s.kind, values));
-                        setInvalidCapture(null);
-                      } catch (e) {
-                        setInvalidCapture(c.id);
-                        throw e;
-                      }
-                    })
-                  }
-                >
-                  Include snapshot
-                </button>
-                {invalidCapture === c.id && (
-                  <button
-                    onClick={() => {
-                      setInvalidCapture(null);
-                      setRef("");
-                      setError("");
-                    }}
-                  >
-                    Discard invalid selection
-                  </button>
-                )}
-                <ul>
-                  {c.references.map((r) => (
-                    <li key={r.id}>
-                      {
-                        [...w.conversations, ...w.artifacts].find(
-                          (x) => x.id === r.source,
-                        )?.title
-                      }{" "}
-                      · {r.representation}{" "}
-                      {r.representation === "artifact"
-                        ? "revision " +
-                          r.values[0].revision +
-                          " · " +
-                          JSON.stringify(r.values[0].state)
-                        : "· " + r.values.length + " message(s)"}{" "}
-                      <button
-                        disabled={busy}
-                        onClick={() =>
-                          mutate((next) => {
-                            const n = next.conversations.find(
-                              (x) => x.id === c.id,
-                            );
-                            n.references = n.references.filter(
-                              (x) => x.id !== r.id,
-                            );
-                          })
-                        }
-                      >
-                        Remove snapshot
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-                <details>
-                  <summary>Compiled context JSON</summary>
-                  <pre>
-                    {(() => {
-                      try {
-                        return JSON.stringify(compile(w, c), null, 2);
-                      } catch (e) {
-                        return e.message;
-                      }
-                    })()}
-                  </pre>
-                </details>
-              </details>
-            )}
-            <label>
-              {a ? "Refinement request" : "Message"}
-              <textarea
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-              />
-            </label>
-            <button
-              disabled={!draft.trim() || busy || (c && invalidCapture === c.id)}
-              onClick={() => run(send)}
-            >
-              {busy ? "Working…" : a ? "Regenerate artifact" : "Send message"}
-            </button>
-          </section>
-        </div>
+          </div>
+        </main>
       )}
     </>
   );

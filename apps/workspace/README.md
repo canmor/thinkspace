@@ -10,33 +10,34 @@ node --env-file=.env apps/workspace/server.mjs
 
 Open [the workspace](http://127.0.0.1:4178). Supply an authorized OpenAI API credential in the server environment as `OPENAI_API_KEY` or use the lab's ignored `.env` with `OPENAI_TOKEN`. Omit the env-file argument when using an exported variable. The live adapter uses the experimental gpt-6.2-sol configuration and requires access to that model. The default database is `~/.thinkspace/workspaces.sqlite`. Set `THINKSPACE_DB` to use a different local file. Local workspace records include conversation content and submitted context in plaintext.
 
-## Walk through the review scenario
+## Work on the Canvas
 
-1. Create **Architecture Exploration**. Ask for a short comparison of Native Hybrid, Tauri and Electron.
-2. Request the B03 matrix using the following message.
+1. Create a workspace. Write in the Exploration Topic and send a question. For an interactive example, ask for the B03 comparison matrix with weights 40, 25 and 35 and synthetic scores.
+2. Change a weight, then choose **Open as workspace artifact**. Select and edit the Artifact. Choose **Attach to current request** to capture its state for the input target shown in the toolbar. If the live Artifact changes, choose **Update to current** to replace the draft's capture.
+3. Choose **Open Focus** on a Topic or Artifact for a larger view. Close it to return to the Canvas. While a request is running, update parameters, move nodes or edit the next draft. The reply appears on its accepted Topic.
+4. Choose **Branch here** on an assistant answer. The ForkDraft can be canceled until its first send is accepted. The original Topic then shows a shared prefix and a continuation beside the new branch.
+5. Choose **Refine artifact** to edit the Artifact with a dedicated composer. A revision that conflicts with a parameter change reports the conflict and retains the latest saved parameters.
+6. Inspect **Submitted context** on an answer or request to see its captured inputs. On restart, an interrupted request offers **Retry original request** with its original input.
 
-   > Build an interactive weighted comparison of Native Hybrid [9,8,7], Tauri [7,8,8], and Electron [6,4,10]. The three criteria are native experience, lightweight runtime, delivery efficiency. Start with integer weights 40,25,35. Normalize by their sum, rank descending, and show no ranking if all weights are zero. Scores are synthetic.
+## Schema-1 migration and recovery
 
-3. Change the native-experience weight to zero. Inspect the ranking, then choose **Open as workspace artifact**. The artifact is accessible from its own graph node.
-4. Select the original conversation and choose **Branch here** under the first assistant message. The branch contains only the historical prefix through that answer.
-5. Choose **New conversation**. In **Context inspector**, include a snapshot of the original exploration or an individual message, then include the artifact. Inspect the compiled data. Ask for a synthesis. Expand **Submitted context** under the answer to inspect the historical manifest.
-6. Open the artifact node. Ask it to clarify its synthetic-score assumptions in the UI while retaining all existing controls, domains, bindings and calculations. A rejected revision displays a diagnostic. Change the request and retry.
-7. Drag a node. Close the browser and stop the server. Restart the same command, reopen the workspace and inspect the graph, artifact revision, weights and references.
+On the first workspace read through the application, the server validates the schema-1 document and writes the schema-2 document in one revision-checked SQLite update. Conversation and message IDs, Artifact provenance, revisions, captures and archived generations are preserved. Legacy placements move into the placement map under their original object IDs. Open Topic segments retain Conversation IDs. Existing branch anchors create shared boundaries and legacy continuous references remain persistent.
+
+Before upgrading an existing local workspace, close the server and keep a copy of the database. SQLite table layout and `PRAGMA user_version` remain at 1. The workspace document carries schema 2 after migration. For the earlier app, use the schema-1 backup. If validation or the migration write fails, the server reports the error and retains the original database row.
+
+Accepted requests and later saved drafts survive a restart. The server labels accepted and running requests interrupted when it starts because an unfinished Provider attempt may have advanced remotely. Explicit retry creates a fresh attempt from the saved input. An unsaved Provider result can be published again in the same server process with **Save result again**.
 
 ## Verification
+
+Run from the repository root with the pinned Node and npm dependencies.
 
 ```sh
 (cd apps/genui-lab && npx --no-install vite build --config workspace.config.mjs)
 node --test apps/workspace/*.test.mjs
-cd apps/genui-lab
-npx --no-install playwright install chromium
-npm run build
-GENUI_PROVIDER_PREFLIGHT=openai npm test
-npx --no-install vite build --config workspace.config.mjs
-node workspace/journey.mjs /tmp/thinkspace-deterministic-review
-node --env-file=../../.env workspace/journey.mjs /tmp/thinkspace-live-review --live
+(cd apps/genui-lab && npx --no-install playwright install chromium)
+npm run build --prefix apps/genui-lab
+npm test --prefix apps/genui-lab
+node apps/genui-lab/workspace/journey.mjs /tmp/thinkspace-canvas-review
 ```
 
-Use fresh output directories. The deterministic runner supplies a test provider through the server constructor. The live runner uses four real remote requests with synthetic task material. Each starts a separate local database and browser profile, captures the stages and compares workspace records across a backend restart. The deterministic runner also exercises rejection and injects an over-budget persisted source before a final restore. The application never serves the test runner or its fixture.
-
-[Evidence and limitations](evidence/README.md) · [Architecture proposal](../../docs/architecture/adr/0006-integrated-walking-skeleton.md)
+Use a fresh journey output directory. The browser runner uses a controlled asynchronous Provider and a separate temporary SQLite database. It records screenshots, exact synthetic Provider inputs and structure readback. The verification commands issue no real model requests. See the [Canvas acceptance results](evidence/canvas-first/README.md), [historical walking-skeleton evidence](evidence/README.md) and [ADR 0007](../../docs/architecture/adr/0007-canvas-topic-and-request-acceptance.md).
