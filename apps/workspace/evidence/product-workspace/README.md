@@ -1,6 +1,8 @@
 # Product workspace · review packet
 
-2026-12-12 · main at 550b7086 (merged PR #8). No later main changes observed at the final fetch. [Run locally](../../README.md) · [Proposed decision](../../../../docs/architecture/adr/0010-product-workspace.md) · [Short Chromium walkthrough at half speed](walkthrough.mp4)
+[PR #9 follow-up](review/README.md) records the accepted scope, three reproduced issues and subsequent verification. The original evidence below describes f12df12.
+
+2026-12-12 · main at 550b7086 (merged PR #8). No later main changes observed at the final fetch. [Run locally](../../README.md) · [Decision and follow-up](../../../../docs/architecture/adr/0010-product-workspace.md) · [Short Chromium walkthrough at half speed](walkthrough.mp4)
 
 The shell uses the existing local server, React Flow, SQLite, context compiler and restricted runtime. The walkthrough and screenshots use scripted synthetic input. The one live run is reported separately. Product and architecture review remain open.
 

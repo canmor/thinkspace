@@ -20,7 +20,13 @@ export async function reviewSources(w, ids, evaluate) {
       attachments.push(snapshot(id, "artifact", [await evaluate(art)]));
     }
   }
-  return { workspace: w.id, ids: [...ids], attachments };
+  return {
+    workspace: w.id,
+    ids: [...ids],
+    attachments,
+    destination: crypto.randomUUID(),
+    draftRevision: crypto.randomUUID(),
+  };
 }
 
 // Called on the write queue's private copy before a single conditional save.
@@ -57,13 +63,15 @@ export function createDiscussion(w, review, title) {
       continue;
     throw Error("A selected source changed. Cancel and review the sources again.");
   }
-  const node = conversation(title.trim());
+  if (w.conversations.some((c) => c.id === review.destination))
+    throw Error("Discussion already exists. Reopen the saved draft.");
+  const node = { ...conversation(title.trim()), id: review.destination };
   const target = { kind: "conversation", id: node.id };
   w.conversations.push(node);
   addTopic(w, node, ids[0]);
   w.drafts[targetKey(target)] = {
     target,
-    revision: crypto.randomUUID(),
+    revision: review.draftRevision,
     text: "",
     attachments: structuredClone(attachments),
   };

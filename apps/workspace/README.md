@@ -28,6 +28,8 @@ Open [the workspace](http://127.0.0.1:4178). Supply an authorized OpenAI API cre
 
 For a disposable workspace use `THINKSPACE_DB="$(mktemp -d)/workspace.sqlite" node --env-file=.env apps/workspace/server.mjs` from the repository root. Keep the credential server-side. The loopback app stores plaintext locally and sends submitted content to the configured provider. Stop with Ctrl+C. See [product validation](evidence/product-workspace/README.md) for isolated automated runs.
 
+If a creation response is lost, the app checks SQLite for the destination. **Check again** repeats only that lookup. Restore the server connection before checking. A recovered first question stays editable until you explicitly send it. If the lookup confirms there is no destination, retry with the retained input. Keep the same tab open while checking, especially if session storage is unavailable. [PR #9 review evidence](evidence/product-workspace/review/README.md)
+
 ## Schema-1 migration and recovery
 
 On the first workspace read through the application, the server validates the schema-1 document and writes the schema-2 document in one revision-checked SQLite update. Conversation and message IDs, Artifact provenance, revisions, captures and archived generations are preserved. Legacy placements move into the placement map under their original object IDs. Open Topic segments retain Conversation IDs. Existing branch anchors create shared boundaries and legacy continuous references remain persistent.

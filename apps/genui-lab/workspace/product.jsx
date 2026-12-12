@@ -42,6 +42,16 @@ function Modal({ children, close, title }) {
   );
 }
 
+export function CheckCreation({ check }) {
+  return (
+    <Modal title="Creation not yet verified" close={() => {}}>
+      <p>The save may have succeeded. Check the local server connection, then check the saved destination.
+        This only reads the workspace and will not send a request.</p>
+      <footer><button className="primary" onClick={check}>Check again</button></footer>
+    </Modal>
+  );
+}
+
 export function Search({ list, w, close, locate, switchTo }) {
   const [query, setQuery] = useState("");
   const results = list.map((row, i) => ({

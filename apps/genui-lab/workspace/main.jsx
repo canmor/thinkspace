@@ -1,4 +1,5 @@
-import {Compose, Search, Mark, projection} from "./product";
+import {commitCreation, pendingCreation, restoreCreation} from "./creation.mjs";
+import {CheckCreation, Compose, Search, Mark, projection} from "./product";
 import {createDiscussion, reviewSources} from "../../workspace/compose.mjs";
 import {Entry, Envelope, Inspector, Preview, Values, Live, draftContext, kind, name as sourceName} from "./context";
 import {Navigation, Messages, activity, restore, persist, summary} from "./navigation";
@@ -32,7 +33,11 @@ async function api(op, data = {}) {
     body: JSON.stringify({ op, ...data }),
   });
   const result = await response.json();
-  if (!response.ok) throw Error(result.error);
+  if (!response.ok) {
+    const error = Error(result.error || "Workspace request failed");
+    error.rejected = response.status === 400 && typeof result.error === "string";
+    throw error;
+  }
   return result;
 }
 async function evaluate(source, state) {
@@ -97,7 +102,7 @@ function checkRenderer(frame) {
     root.unmount();
   }
 }
-function Interactive({ artifact, onChange, onChangeFrame, onError, disabled }) {
+function Interactive({ artifact, current, onChange, onChangeFrame, onError, disabled }) {
   const [frame, setFrame] = useState(null),
     session = React.useRef(null);
   const dragging = React.useRef(false);
@@ -108,12 +113,14 @@ function Interactive({ artifact, onChange, onChangeFrame, onError, disabled }) {
     setFrame(null);
     const client = new RestrictedClient();
     session.current = client;
+    // A preceding frame may have committed without a parent render.
+    const saved = current();
     client
       .request({
         kind: "open",
         protocol: "oui",
         source: artifact.source,
-        state: artifact.state,
+        state: saved?.revision === artifact.revision ? saved.state : artifact.state,
       })
       .then((f) => {
         if (active) setFrame(f);
@@ -164,9 +171,22 @@ function Interactive({ artifact, onChange, onChangeFrame, onError, disabled }) {
 const inProgress = r => ["accepted", "running"].includes(r.status);
 const sameTarget = (a, b) => a?.kind === b?.kind && a?.id === b?.id;
 
+function ArtifactPreview({ watch, current }) {
+  // The primitive snapshot stays equal across unrelated document copies.
+  const text = useSyncExternalStore(watch, () => {
+    const a = current();
+    return a ? "Revision " + a.revision + " · " + projection(a) : "";
+  });
+  return text;
+}
+
 function CanvasNode({ data, selected }) {
+  // Keep only the owning body mounted through Worker evaluation AND the
+  // final queued save. A Focus handoff waits separately for the same task.
+  const pinned = useSyncExternalStore(data.watch, data.pending);
+  const content = (pinned || data.detail) && data.render();
   return (
-    <div className={"topic-card " + data.level + (selected ? " is-selected" : "") + (data.checked ? " checked" : "")}>
+    <div className={"topic-card " + (content ? "detail" : data.level) + (selected ? " is-selected" : "") + (data.checked ? " checked" : "")}>
       {data.empty && <div className="welcome"><Mark/><h2>What are you thinking about?</h2><p>Start with a question. Let the structure emerge as you explore.</p></div>}
       <Handle type="target" position={Position.Left} />
       <div className="node-heading">
@@ -176,15 +196,15 @@ function CanvasNode({ data, selected }) {
         <small>{data.kind}</small>
         <button className="nodrag" aria-label="Open Focus" aria-pressed={data.focused}
           title="Open Focus" onClick={data.focus}>◫</button>
-        {!data.focused && <button className="nodrag" aria-label={data.content ? "Collapse" : "Expand"} title={data.content ? "Collapse" : "Expand"}
-          onClick={e=>{e.stopPropagation();data.expand(!data.content);}}>{data.content ? "−" : "↗"}</button>}
+        {!data.focused && <button className="nodrag" aria-label={content ? "Collapse" : "Expand"} title={content ? "Collapse" : "Expand"}
+          onClick={e=>{e.stopPropagation();data.expand(!content);}}>{content ? "−" : "↗"}</button>}
       </div>
       <div className="overview">
         {data.status && <button className="nodrag" onClick={e => { e.stopPropagation(); data.visit(); }}>{data.status}</button>}
         {data.draft && <small>Draft available</small>}
-        {!data.content && data.level !== "overview-only" && <div>{data.summary}</div>}
+        {!content && data.level !== "overview-only" && <div>{data.summary}</div>}
       </div>
-      {data.content && <div className="node-content nodrag nowheel nopan" onClick={event => event.stopPropagation()}>{data.content}</div>}
+      {content && <div className="node-content nodrag nowheel nopan" onClick={event => event.stopPropagation()}>{content}</div>}
       <Handle type="source" position={Position.Right} />
     </div>
   );
@@ -209,7 +229,7 @@ function Reveal({ id, group, positions }) {
   return null;
 }
 
-function Canvas({ focused, multi, toggle, active, policy, expand, empty, w, selected, reveal, select, move, focus, render, items, drafts, visit, viewport }) {
+function Canvas({ watch, pending, current, focused, multi, toggle, active, policy, expand, empty, w, selected, reveal, select, move, focus, render, items, drafts, visit, viewport }) {
   const [zoom, setZoom] = useState(viewport?.zoom ?? 1);
   const [allLinks, setAllLinks] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -221,7 +241,7 @@ function Canvas({ focused, multi, toggle, active, policy, expand, empty, w, sele
       title: w.conversations.find(c => c.id === s.conversationId).title,
       kind: kind(w,s), summary: summary(segmentMessages(w,s)),
     })),
-    ...w.artifacts.filter(a => a.promoted).map(a => ({ ...a, kind: "Artifact", summary: "Revision " + a.revision + " · " + projection(a) })),
+    ...w.artifacts.filter(a => a.promoted).map(a => ({ ...a, kind: "Artifact", summary: <ArtifactPreview watch={watch} current={()=>current(a.id)}/> })),
     ...(w.fork ? [{ id: w.fork.id, title: "Branch of " + w.conversations.find(c => c.id === w.fork.conversationId).title, kind: "Fork draft", summary: "From " + sourceName(w,w.fork.conversationId) }] : []),
   ];
   function badge(id) {
@@ -267,9 +287,9 @@ function Canvas({ focused, multi, toggle, active, policy, expand, empty, w, sele
     const automatic = n.id === active.id || n.id === w.fork?.id || selected === n.id ||
       (zoom >= 1.15 && nodes.length <= 4);
     const detail = empty || editing === n.id || (policy[n.id] ?? automatic);
-    const content = detail ? render(n.id) : null;
-    return { ...n, ...badge(n.id), content, empty, checked: multi.includes(n.id),
-      level: content ? "detail" : zoom < .55 ? "overview-only" : "preview",
+    return { ...n, ...badge(n.id), detail, empty, checked: multi.includes(n.id),
+      watch, pending: () => pending(n.id), render: () => render(n.id),
+      level: zoom < .55 ? "overview-only" : "preview",
       toggle: !empty && n.id !== w.fork?.id ? ()=>toggle(n.id) : null,
       focused: focused === n.id,
       expand: value=>expand(n.id,value), focus: () => focus(n.id) };
@@ -426,7 +446,12 @@ function App() {
   const [intro,setIntro] = useState(()=>{
     try { return sessionStorage.getItem("thinkspace.first.1") || ""; } catch { return ""; }
   });
-  const [starting,setStarting] = useState(false);
+  const [starting,setStarting] = useState(() => Boolean(pendingCreation()));
+  const [checkCreation, setCheckCreation] = useState(null);
+  const workspaceId = useRef(null);
+  function waitForCheck() {
+    return new Promise(resolve => setCheckCreation(() => resolve));
+  }
   useEffect(()=>{
     function shortcut(e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase()==="k" && !document.querySelector("dialog[open]")) {
@@ -519,13 +544,18 @@ function App() {
     writes.current = result.catch(error => setError(error.message));
     return result;
   }
-  function edit(fn, notify = true) {
+  function edit(fn, notify = true, creation = null) {
     return enqueue(async () => {
       const base = committed.current;
       const next = structuredClone(base.value);
       const result = fn(next);
-      const { revision } = await api("save", { value: next, revision: base.revision });
-      apply({ value: next, revision }, notify);
+      const write = async () => {
+        const { revision } = await api("save", { value: next, revision: base.revision });
+        if (revision !== base.revision + 1) throw Error("Missing save receipt");
+        return { value: next, revision };
+      };
+      const saved = creation ? await commitCreation(creation, write, api, waitForCheck) : await write();
+      apply(saved, notify);
       return result;
     });
   }
@@ -554,9 +584,17 @@ function App() {
     setError("");
     try { localStorage.setItem("workspace", next.value.id); } catch { setError("Browser storage unavailable. Reopen workspaces manually."); }
   }
-  function changeWorkspace(load) {
+  async function changeWorkspace(load) {
+    // Wait outside the write queue. The interaction itself needs that queue
+    // to commit frames, including buffered changes during a held save.
+    try {
+      while (interactions.current.size) await Promise.all(tasksFor());
+    } catch {
+      return; // editFrame reported the failure. Stay on the original workspace.
+    }
     function checkDrafts() {
       if (sending.current) throw Error("Workspace switching pauses while submitting.");
+      if (interactions.current.size) throw Error("Finish the Artifact change before switching workspaces.");
       const current = committed.current?.value;
       if (current && Object.values(edits.current).some(draft => targetExists(current, draft.target)))
         throw Error("A draft has not been saved. Choose Save draft again before switching workspaces.");
@@ -572,6 +610,24 @@ function App() {
   }
   useEffect(() => {
     enqueue(async () => {
+      const marker = pendingCreation();
+      if (marker) {
+        const saved = await restoreCreation(marker, api, waitForCheck);
+        setStarting(false);
+        if (saved) {
+          open(saved);
+          if (marker.destination) {
+            setActive({kind:"conversation",id:marker.destination});
+            show(marker.destination,true);
+          } else {
+            try {sessionStorage.removeItem("thinkspace.first.1");} catch {}
+          }
+          setError("Recovered the saved destination. Review the draft before sending.");
+          setList(await api("list"));
+          return;
+        }
+        if (!marker.destination) workspaceId.current = marker.workspace;
+      }
       const rows = await api("list");
       setList(rows);
       let last;
@@ -734,8 +790,11 @@ function App() {
       enqueued.resolve();
       return accepted;
     };
-    const interaction = interactions.current.get(target.id);
-    const accepted = interaction ? interaction.then(queueAcceptance, queueAcceptance) : queueAcceptance();
+    const pending = tasksFor(target.id);
+    const accepted = pending.length ? Promise.all(pending).then(queueAcceptance, error => {
+      enqueued.resolve();
+      throw error;
+    }) : queueAcceptance();
     accepted.catch(() => {}).finally(() => {
       sending.current = null;
       setAccepting(null);
@@ -798,17 +857,31 @@ function App() {
   }
 
   const interactions = useRef(new Map());
+  function tasksFor(...owners) {
+    return [...interactions.current.values()]
+      .filter(entry => !owners.length || owners.includes(entry.owner))
+      .map(entry => entry.task);
+  }
   function editFrame(artifact, fn) {
     const key = artifact.id;
     if (interactions.current.has(key)) return;
-    const task = fn().catch(error => setError(error.message)).finally(() => interactions.current.delete(key));
-    interactions.current.set(key, task);
+    const owner = artifact.promoted ? key : artifact.origin.conversation;
+    const task = fn().finally(() => {
+      interactions.current.delete(key);
+      for (const callback of subscribers.current) callback();
+    });
+    // Observe errors without converting the task to success for capture,
+    // promotion, navigation or Send.
+    task.catch(error => setError("Artifact change was not saved. " + error.message));
+    interactions.current.set(key, { owner, task });
+    for (const callback of subscribers.current) callback();
   }
   function interactive(artifact, frozen = false) {
     return (
       <Interactive
         key={[artifact.id, artifact.revision, conflictFrames.current.get(artifact.id)].join(":")}
         artifact={artifact}
+        current={() => !frozen && committed.current.value.artifacts.find(a=>a.id===artifact.id)}
         onChange={fn => editFrame(artifact, fn)}
         onChangeFrame={frame => edit(next => {
           const target = next.artifacts.find(a => a.id === artifact.id);
@@ -829,7 +902,7 @@ function App() {
     setCapture(key, operation);
     const isCurrent = () => captureOperations.current[key] === operation;
     try {
-      await interactions.current.get(source.id);
+      await interactions.current.get(source.id)?.task;
       if (!isCurrent()) return;
       const art = committed.current.value.artifacts.find(a => a.id === source.id);
       const reference = snapshot(art.id, "artifact", [await artifactValue(art)]);
@@ -987,7 +1060,7 @@ function App() {
             </RevisionDetails>
             <button onClick={() => startFork(c, message.id)}>Branch here</button>
             {art && (
-              <button onClick={() => art.promoted ? show(art.id) : Promise.resolve(interactions.current.get(art.id)).then(() => edit(next => {
+              <button onClick={() => art.promoted ? show(art.id) : Promise.resolve(interactions.current.get(art.id)?.task).then(() => edit(next => {
                 next.artifacts.find(a => a.id === art.id).promoted = true;
               })).then(() => show(art.id)).catch(() => {})}>
                 {art.promoted ? "Open current workspace artifact" : "Open as workspace artifact"}
@@ -1111,7 +1184,14 @@ function App() {
     const first = w ? "" : intro;
     setStarting(true);
     changeWorkspace(async()=>{
-      const next = await api("create",{name:name.trim() || "My workspace",first});
+      workspaceId.current ??= crypto.randomUUID();
+      const id = workspaceId.current;
+      const next = await commitCreation({workspace:id}, async () => {
+        const created = await api("create",{id,name:name.trim() || "My workspace",first});
+        if (created?.value?.id !== id || created.revision !== 1) throw Error("Missing creation receipt");
+        return created;
+      }, api, waitForCheck);
+      workspaceId.current = null;
       setList(rows=>[...rows,{id:next.value.id,name:next.value.name}]);
       return next;
     }).then(next=>{
@@ -1119,26 +1199,20 @@ function App() {
       const value=next.value;
       if (first) try { sessionStorage.removeItem("thinkspace.first.1"); } catch { /* SQLite now owns the draft. */ }
       const draft=value && Object.values(value.drafts)[0];
-      if (submit && draft) send(draft.target,draft,null,value);
+      if (next.recovered) setError("Workspace recovered. Review the saved draft before sending.");
+      else if (submit && draft) send(draft.target,draft,null,value);
     }).finally(()=>setStarting(false));
   }
-  function resizeCard(id, value) {
-    const pending = [...interactions.current.values()];
-    if (value || !pending.length) expand(id,value);
-    else Promise.all(pending).then(()=>{
-      if (committed.current.value.id===w.id) expand(id,false);
-    });
-  }
-  function bindFocus(id) {
-    const workspace = w.id;
-    const pending = [...interactions.current.values()];
-    const bind = () => {
-      if (workspace !== committed.current.value.id) return;
-      if (id && id === focus) document.querySelector(".focus")?.focus({preventScroll:true});
-      else setFocus(id);
-    };
-    if (pending.length) Promise.all(pending).then(bind);
-    else bind();
+  async function bindFocus(id) {
+    try {
+      let pending;
+      while ((pending = tasksFor(focus, id)).length) await Promise.all(pending);
+    } catch {
+      return; // Failed interactions stay visible on the original surface.
+    }
+    if (w.id !== committed.current.value.id) return;
+    if (id && id === focus) document.querySelector(".focus")?.focus({preventScroll:true});
+    else setFocus(id);
   }
   function toggle(id) {
     if (!reviewing) setMulti(prev=>prev.includes(id) ? prev.filter(x=>x!==id) : [...prev,id]);
@@ -1146,7 +1220,7 @@ function App() {
   async function prepareDiscussion() {
     setReviewing(true);
     try {
-      await Promise.all(multi.map(id=>interactions.current.get(id)));
+      await Promise.all(tasksFor(...multi));
       const current = committed.current.value;
       if (current.id!==w.id) return;
       const result=await reviewSources(current,multi,artifactValue);
@@ -1167,6 +1241,10 @@ function App() {
     "Fork draft");
   return (
     <>
+      {checkCreation && <CheckCreation check={() => {
+        setCheckCreation(null);
+        checkCreation();
+      }}/>}
       {search && <Search w={w} list={list} close={()=>setSearch(false)} locate={show} switchTo={switchTo}/>}
       <header>
         <strong><Mark/>Thinkspace</strong>
@@ -1205,7 +1283,9 @@ function App() {
       {w && (
         <main className={"workspace"+(empty ? " empty" : "")}>
           {review && <Compose w={w} review={review} close={()=>setReview(null)} confirm={async title=>{
-            const target = await edit(next=>createDiscussion(next,review,title));
+            const target = await edit(next=>createDiscussion(next,review,title), true, {
+              workspace:review.workspace, destination:review.destination,
+            });
             setReview(null);
             setMulti([]);
             setError("");
@@ -1262,7 +1342,9 @@ function App() {
           <div className={"layout" + (focus ? " with-focus" : "")}>
             <div className="canvas" aria-label="Canvas">
               <ReactFlowProvider key={w.id}>
-                <Canvas focused={focus} w={w} multi={multi} toggle={toggle} active={active} policy={policy} expand={resizeCard} empty={empty && !focus} items={items} drafts={drafts} visit={visit} viewport={initial.current} selected={selected} select={id=>{select(id);expand(id,undefined);}} focus={bindFocus} reveal={reveal}
+                <Canvas watch={watchArtifact} pending={id=>tasksFor(id).length>0}
+                  current={id=>committed.current.value.artifacts.find(a=>a.id===id)}
+                  focused={focus} w={w} multi={multi} toggle={toggle} active={active} policy={policy} expand={expand} empty={empty && !focus} items={items} drafts={drafts} visit={visit} viewport={initial.current} selected={selected} select={id=>{select(id);expand(id,undefined);}} focus={bindFocus} reveal={reveal}
                   move={(id, position) => edit(next => {
                     if (next.placements[id]) next.placements[id].position = position;
                   }).catch(() => {})} render={content} />
