@@ -1,0 +1,72 @@
+{
+  "node": "v26.7.0",
+  "startedAt": "2026-12-12T02:19:59.543Z",
+  "observations": {
+    "01 explore": {
+      "status": "succeeded"
+    }
+  },
+  "browserErrors": [],
+  "timings": [
+    {
+      "op": "accept",
+      "requestId": "1f3c4fc0-2227-45e3-9901-c5f9270ca99c",
+      "http": 200,
+      "elapsedMs": 2,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "1f3c4fc0-2227-45e3-9901-c5f9270ca99c",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 5
+    },
+    {
+      "op": "result",
+      "requestId": "1f3c4fc0-2227-45e3-9901-c5f9270ca99c",
+      "http": 200,
+      "elapsedMs": 5833
+    },
+    {
+      "op": "finish",
+      "requestId": "1f3c4fc0-2227-45e3-9901-c5f9270ca99c",
+      "http": 200,
+      "elapsedMs": 2,
+      "status": "succeeded"
+    },
+    {
+      "op": "accept",
+      "requestId": "7b75a4b4-8983-464d-8ae0-53e2c22ad734",
+      "http": 200,
+      "elapsedMs": 2,
+      "status": "accepted"
+    },
+    {
+      "op": "run",
+      "requestId": "7b75a4b4-8983-464d-8ae0-53e2c22ad734",
+      "retry": false,
+      "http": 200,
+      "elapsedMs": 2
+    },
+    {
+      "op": "result",
+      "requestId": "7b75a4b4-8983-464d-8ae0-53e2c22ad734",
+      "http": 200,
+      "elapsedMs": 18566
+    },
+    {
+      "op": "finish",
+      "requestId": "7b75a4b4-8983-464d-8ae0-53e2c22ad734",
+      "http": 200,
+      "elapsedMs": 2,
+      "status": "failed"
+    }
+  ],
+  "chromium": "159.0.8154.6",
+  "failure": {
+    "stage": "02 generate matrix",
+    "message": "The runner timed out trying to activate Retry original request inside the collapsed Request failed disclosure. The subsequent browser pass reopened this workspace, expanded the disclosure and retried the original request."
+  },
+  "finishedAt": "2026-12-12T02:20:35.090Z"
+}
