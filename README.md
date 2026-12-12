@@ -4,9 +4,9 @@
 
 An AI Thinking Workspace for complex problem solving: graph-based conversation, generative UI and composable context.
 
-[Run the local product workspace](apps/workspace/README.md) · [Product review and screenshots](apps/workspace/evidence/product-workspace/README.md) · [ADR 0010 and pending corrections](docs/architecture/adr/0010-product-workspace.md)
+[Run the local product workspace](apps/workspace/README.md) · [Product review and screenshots](apps/workspace/evidence/product-workspace/README.md) · [Accepted ADR 0010](docs/architecture/adr/0010-product-workspace.md)
 
-The product direction and composition architecture are accepted for personal use. [Three corrections](apps/workspace/evidence/product-workspace/review/README.md) await re-review. The original 2026-11-27 discovery handoff and milestone evidence follow.
+The local, single-user Product Workspace is the accepted MVP 01 baseline. [Re-review](apps/workspace/evidence/product-workspace/review/README.md) closed all three findings. The next milestone is Personal-use Evaluation 01. The original 2026-11-27 discovery handoff and milestone evidence follow.
 
 ## Reading order
 - [Product](docs/product/vision.md)

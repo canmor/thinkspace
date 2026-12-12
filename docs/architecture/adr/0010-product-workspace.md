@@ -1,6 +1,6 @@
 # ADR 0010 · Product workspace and explicit multi-source drafts
 
-**Product direction, scope and multi-source architecture accepted for local use on 2026-12-12.** [Review of f12df12](https://github.com/canmor/thinkspace/pull/9#pullrequestreview-6313136574) holds merge for R9-01–03. The corrections below await re-review. This records implementation choices for personal use. ADRs 0006–0009 retain their existing dispositions. The reviewed starting point is 550b7086. No schema, model, dependency, compiler, catalog, admission or permission change.
+**Accepted on 2026-12-12 for the local, single-user Personal-use MVP 01 Product Workspace.** The [initial review](https://github.com/canmor/thinkspace/pull/9#pullrequestreview-6313136574) accepted the product direction, scope and composition architecture. [Re-review of fdae1ed](https://github.com/canmor/thinkspace/pull/9#pullrequestreview-6313330523) closed R9-01, R9-02 and R9-03 and accepted this decision with its documented limitations. ADRs 0006–0009 retain their existing dispositions. The reviewed starting point is 550b7086. No schema, model, dependency, compiler, catalog, admission or permission change.
 
 ## Why
 
@@ -24,7 +24,7 @@ The optional boolean policy map extends the existing workspace-specific thinkspa
 
 New unanchored placements fill unused grid slots in expanding rectangles. Anchored additions prefer nearby space. Earlier placements stay in place except the existing fork split rules. Branches connect to the first segment of the child. Captured links derive from draft or accepted attachments and canonical endpoints. Visibility never changes the compiler. Browser state, including viewport at 12–200%, is local to the origin. Clearing it loses presentation choices. Multi-tab editing still uses optimistic conflicts.
 
-## PR #9 corrections awaiting review
+## Accepted PR #9 corrections
 
 **Interaction lifetime.** Each live Artifact has one pending task covering Worker evaluation, buffered changes and writes. Its owner is the promoted card or the inline working copy's writable Topic. The owner stays mounted during automatic detail changes. Focus waits for the outgoing and incoming surfaces. Workspace navigation waits outside the write queue so pending frames can commit. A failed task reports the error and rejects dependent capture or submission. A remount reads the last committed state for the same revision. Worker deadlines and permissions are unchanged.
 
@@ -34,6 +34,8 @@ New unanchored placements fill unused grid slots in expanding rectangles. Anchor
 
 [Before and after evidence](../../../apps/workspace/evidence/product-workspace/review/README.md)
 
-## Review
+## Next evaluation
 
-[Mapping, validation and remaining risks](../../../apps/workspace/evidence/product-workspace/README.md). Review whether finding a destination, understanding a fixed capture and resuming work are clear enough before choosing spatial organization or observed task sessions.
+[Mapping, validation and remaining risks](../../../apps/workspace/evidence/product-workspace/README.md). The review covered source and recorded evidence. Independent usability, WebKit compatibility, performance on large connected graphs and full MVP readiness remain unverified.
+
+After merge, Personal-use Evaluation 01 should follow one owner-selected complex task across at least two sessions. Record friction, unexpected behavior and workarounds without publishing private conversations or credentials. Use those observations to prioritize MVP 02. Defer grouping, new Artifact types, packaging and broad redesign until that review.

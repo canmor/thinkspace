@@ -4,7 +4,7 @@
 
 2026-12-12 · main at 550b7086 (merged PR #8). No later main changes observed at the final fetch. [Run locally](../../README.md) · [Decision and follow-up](../../../../docs/architecture/adr/0010-product-workspace.md) · [Short Chromium walkthrough at half speed](walkthrough.mp4)
 
-The shell uses the existing local server, React Flow, SQLite, context compiler and restricted runtime. The walkthrough and screenshots use scripted synthetic input. The one live run is reported separately. Product and architecture review remain open.
+The shell uses the existing local server, React Flow, SQLite, context compiler and restricted runtime. The walkthrough and screenshots use scripted synthetic input. The one live run is reported separately. The subsequent [re-review](review/README.md) closed the product and architecture findings for local use.
 
 ## V1 mapping and desktop comparison
 

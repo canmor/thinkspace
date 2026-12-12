@@ -1,6 +1,6 @@
 # PR #9 · Interaction and creation recovery
 
-[Review of f12df12](https://github.com/canmor/thinkspace/pull/9#pullrequestreview-6313136574) accepted the product direction, scope and composition architecture. [ADR 0010](../../../../../docs/architecture/adr/0010-product-workspace.md) records the limited corrections for re-review.
+[Review of f12df12](https://github.com/canmor/thinkspace/pull/9#pullrequestreview-6313136574) accepted the product direction, scope and composition architecture. [ADR 0010](../../../../../docs/architecture/adr/0010-product-workspace.md) records the accepted corrections. [Re-review of fdae1ed](https://github.com/canmor/thinkspace/pull/9#pullrequestreview-6313330523) closed all three findings on 2026-12-12 for local single-user use. The reviewer inspected source and recorded evidence without independently running the suites.
 
 [Six original failures](before.json) · [Eleven final checks](after.json) · [Browser runner](../../../../genui-lab/workspace/review-journey.mjs)
 
