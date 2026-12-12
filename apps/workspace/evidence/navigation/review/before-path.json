@@ -1,0 +1,4 @@
+[
+  "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'Exploration question 1',\n    'Exploration answer 1',\n    'Exploration question 2',\n    'Exploration answer 2',\n+   'Exploration question 3',\n+   'Exploration answer 3',\n+   'Exploration question 4',\n+   'Exploration answer 4',\n+   'Exploration question 5',\n+   'Exploration answer 5'\n  ]\n",
+  []
+]

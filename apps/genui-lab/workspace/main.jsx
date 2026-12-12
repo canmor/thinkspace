@@ -19,7 +19,7 @@ import {
 } from "../../workspace/domain.mjs";
 
 import {
-  addTopic, place, segmentAt, segmentMessages, targetExists, targetKey,
+  addTopic, place, segmentAt, segmentMessages, segmentPath, targetExists, targetKey,
 } from "../../workspace/topics.mjs";
 
 async function api(op, data = {}) {
@@ -362,6 +362,15 @@ function RequestStatus({ w, request: r, generation, older, busy, occupied, error
   );
 }
 
+// Read the same committed revision as the inspector, even when it is closed.
+// Slider saves intentionally bypass App. Bind the click to this render.
+function SendButton({ watch, current, send, disabled, refine }) {
+  const artifact = useSyncExternalStore(watch, current);
+  return <button className="primary" disabled={disabled} onClick={() => send(artifact)}>
+    {refine ? "Regenerate artifact" : "Send message"}
+  </button>;
+}
+
 function App() {
   const [record, setRecord] = useState(null);
   const [source,setSource] = useState(null);
@@ -575,23 +584,30 @@ function App() {
     for (const r of w?.requests.filter(inProgress) || []) void perform(w.id, r);
   }, [w?.id]);
 
-  function send(target) {
+  function send(target, draft, artifact) {
     const key = targetKey(target);
     if (sending.current || busy || captureOperations.current[key]) return;
-    const id = committed.current.value.id;
-    const draft = currentDraft(target, committed.current.value);
+    // Fix the displayed input before waiting for any earlier writes or Worker
+    // operations. The server still recompiles and compares at acceptance.
+    const id = w.id;
+    let input;
+    try {
+      input = { id, submissionKey: draft.revision, draft,
+        context: draftContext(w, target, draft.attachments) };
+      if (target.kind === "refine") {
+        const { revision, state, source } = artifact;
+        input.baseline = { revision, state, source };
+      }
+    } catch (error) {
+      setError(error.message);
+      return;
+    }
     const enqueued = Promise.withResolvers();
     sending.current = { key, workspaceId: id, enqueued: enqueued.promise };
     setAccepting(key);
     setError("");
     const accept = () => enqueue(async () => {
       if (committed.current.value.id !== id) throw Error("The active workspace changed");
-      const input = { id, submissionKey: draft.revision, draft,
-        context:draftContext(committed.current.value,target,draft.attachments) };
-      if (target.kind === "refine") {
-        const {revision,state,source} = committed.current.value.artifacts.find(a => a.id === target.id);
-        input.baseline = {revision,state,source};
-      }
       let result;
       try {
         result = await api("accept", input).catch(async original => {
@@ -838,10 +854,10 @@ function App() {
           </div>
         )}
         <div className="composer-actions">
-          <button className="primary" disabled={Boolean(busy || captures[key] || !draft.text.trim())}
-            onClick={() => { setActive(target); send(target); }}>
-            {target.kind === "refine" ? "Regenerate artifact" : "Send message"}
-          </button>
+          <SendButton watch={watchArtifact} refine={target.kind === "refine"}
+            current={() => target.kind === "refine" ? committed.current.value.artifacts.find(a => a.id === target.id) : null}
+            disabled={Boolean(busy || captures[key] || !draft.text.trim())}
+            send={artifact => { setActive(target); send(target, draft, artifact); }}/>
           {capturing && <small role="status">Capturing attachment…</small>}
           {busy && <small>One request at a time. You can keep editing.</small>}
           {optimistic[key] && (
@@ -892,8 +908,8 @@ function App() {
     );
   }
 
-  function preview(target,id,values,single) {
-    setSource({target,id,values,single});
+  function preview(target,id,values,single,historical = false) {
+    setSource({target,id,values,single,historical});
   }
   function contextInspector(c,target) {
     const key = targetKey(target);
@@ -904,7 +920,7 @@ function App() {
         const node = next.conversations.find(n => n.id === c.id);
         node.references = node.references.filter(r => r.id !== ref.id);
       }).catch(() => {})}>Remove persistent snapshot · {sourceName(w,ref.source)}</button>)}
-      {target.kind === "refine" && <Live watch={watchArtifact} title="Refinement baseline"
+      {target.kind === "refine" && <Live watch={watchArtifact} title="Refinement baseline · sent with instruction"
         current={() => committed.current.value.artifacts.find(a => a.id === target.id)}/>}
     </Inspector>;
   }
@@ -979,7 +995,10 @@ function App() {
             {history(w, c).slice(0, history(w, c).length - c.messages.length).map(m => messageView(c, m, true))}
           </details>
         )}
-        <button className="source-link" onClick={() => preview(active,c.id,history(w,c),false)}>Preview full path</button>
+        <button className="source-link" onClick={() =>
+          preview(active, c.id, segmentPath(w, segment), false, Boolean(segment.endAtMessageId))}>
+          {segment.endAtMessageId ? "Preview historical path" : "Preview full path"}
+        </button>
         <Messages messages={own}>{own.map(m => messageView(c, m, Boolean(segment.endAtMessageId),true))}</Messages>
         {segment.appendTargetId && (
           <>

@@ -1,5 +1,7 @@
 # Product Experience Validation 01 · Context and navigation follow-up
 
+**Review update.** [R8-01 and R8-02 corrections](review/README.md) supersede the initial AC-04/07/08/20 evidence for historical endpoints and pending writes. The initial pass below covered the writable tail and a stable submission.
+
 Scripted Chromium review of Architecture Decision Exploration with fictional inputs. No independent participant. [Interaction rationale and decision status](../../../../docs/architecture/adr/0009-context-navigation.md) · [11-second recording](journey.mp4) · [Controlled observations](observations.json) · [One live continuation](live.json)
 
 ## Before and after

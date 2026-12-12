@@ -50,6 +50,6 @@ See the [pilot, recovery screenshots and regression commands](evidence/recovery/
 
 ## Context and navigation review
 
-Use **Locate** to reveal an object without changing the writing target. **Preview message** and **Preview full path** open a confirmation for that target. The **Context inspector** picker belongs to its own draft. Review labeled captures and omissions there, then compare with **Submitted context** after acceptance. **Activity** opens a result and acknowledges it. **Writing to** returns to the editor. **Resume draft** explicitly changes targets. Use the same browser origin to restore the workspace view.
+Use **Locate** to reveal an object without changing the writing target. **Preview message** and **Preview full path** open a confirmation for that target. **Preview historical path** stops at the selected closed Topic’s final answer. If context or the refinement baseline changes while submission waits, review the updated values and send again. The **Context inspector** picker belongs to its own draft. Review labeled captures and omissions there, then compare with **Submitted context** after acceptance. **Activity** opens a result and acknowledges it. **Writing to** returns to the editor. **Resume draft** explicitly changes targets. Use the same browser origin to restore the workspace view.
 
 [Follow-up findings, recording and reproduction](evidence/navigation/README.md) · [Proposed ADR 0009](../../docs/architecture/adr/0009-context-navigation.md)

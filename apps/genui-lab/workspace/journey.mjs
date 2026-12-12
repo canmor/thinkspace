@@ -723,6 +723,17 @@ try {
   assert.equal(calls.length, previousProviderCalls);
   assert.equal((await saved()).requests.length, beforeSwitch.requests.length);
   await page.evaluate(() => window.sliderGate.release());
+  // The held Worker changed the reviewed baseline. Preserve the newer text
+  // under the usual rejected-acceptance rule, then explicitly resubmit at 83.
+  await expect(page.locator(".workspace-error")).toContainText("Refinement preview changed");
+  await expect(workspacePicker).toBeEnabled();
+  await expect.poll(async () => (await draft(bId, "refine"))?.text).toBe(followupText);
+  assert.equal((await saved()).requests.length, beforeSwitch.requests.length);
+  assert.equal(calls.length, previousProviderCalls);
+  await expect(focus.getByRole("slider").first()).toHaveValue("83");
+  await refine.fill(submissionText);
+  await regenerate.click();
+  await refine.fill(followupText);
   await waitFor(submissionText);
   await expect(workspacePicker).toBeEnabled();
   await workspacePicker.selectOption(destination.id);
@@ -735,6 +746,7 @@ try {
   const returnedWorkspace = await saved();
   const submission = returnedWorkspace.requests.at(-1);
   assert.equal(submission.prompt, submissionText);
+  assert.equal(submission.refinement.state.a, 83);
   assert.equal(returnedWorkspace.requests.length, beforeSwitch.requests.length + 1);
   assert.equal(calls.length, previousProviderCalls + 1);
   await reopenRefine();

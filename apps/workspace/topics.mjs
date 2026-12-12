@@ -59,6 +59,17 @@ export function segmentMessages(w, segment) {
   );
 }
 
+// A Topic path includes inherited history and every earlier segment of its
+// owner, up to and including this segment's closing answer.
+export function segmentPath(w, segment) {
+  const owner = w.conversations.find(c => c.id === segment.conversationId);
+  const path = history(w, owner);
+  if (!segment.endAtMessageId) return path;
+  const end = path.findIndex(m => m.id === segment.endAtMessageId && m.conversation === owner.id);
+  if (end < 0) throw Error("Missing Topic endpoint");
+  return path.slice(0, end + 1);
+}
+
 export function segmentAt(w, message) {
   return w.segments.find(s => segmentMessages(w, s).some(m => m.id === message));
 }

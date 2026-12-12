@@ -125,7 +125,11 @@ export function Entry({ w, entry: e }) {
         {scopes[e.scope] || "Snapshot"} · {name(w, e.source)}
       </b>
       <div>
-        {art ? "Artifact" : e.representation === "message" ? "Individual message" : "Full conversation path"}
+        {art
+          ? "Artifact"
+          : e.representation === "message"
+            ? "Individual message"
+            : "Conversation path · fixed snapshot"}
       </div>
       {e.values.length === 0 && <small>No additional values</small>}
       {e.values.map((v, i) => (art ? <Values key={i} value={v} /> : <Message w={w} key={v.id} m={v} />))}
@@ -224,7 +228,7 @@ export function Inspector({ w, target, draft, preview, disabled, children }) {
               {w.conversations.map((c) => (
                 <optgroup key={c.id} label={name(w, c.id)}>
                   <option value={JSON.stringify([c.id])}>
-                    {name(w, c.id)} · Full conversation path · {history(w, c).length} messages
+                    {name(w, c.id)} · Full current conversation · {history(w, c).length} messages
                   </option>
                   {c.messages.map((m) => (
                     <option key={m.id} value={JSON.stringify([c.id, m.id])}>
@@ -250,13 +254,20 @@ export function Preview({ w, source, close, attach, disabled }) {
   return (
     <dialog ref={dialog} onCancel={close}>
       <h2>
-        {source.single ? "Individual message" : "Full conversation path"} · {name(w, source.id)}
+        {source.single
+          ? "Individual message"
+          : source.historical
+            ? "Historical path"
+            : "Full current conversation"}{" "}
+        · {name(w, source.id)}
+        {!source.single && <> · {source.values.length} messages</>}
       </h2>
       <p>
         {source.single
           ? "Original message only. Live Artifact changes are separate."
           : "All segments and inherited messages through the last entry shown. This preview is fixed."}
       </p>
+      {!source.single && source.values.length > 0 && <p>Through {label(w, source.values.at(-1))}</p>}
       {source.values.map((m) => (
         <Message key={m.id} w={w} m={m} />
       ))}
