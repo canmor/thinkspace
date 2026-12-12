@@ -381,16 +381,23 @@ function App() {
   }
   function updateDraft(target, change) {
     const key = targetKey(target);
-    const draft = { ...currentDraft(target, committed.current.value), target, ...change, revision: crypto.randomUUID() };
+    const submission = sending.current?.key === key ? sending.current : null;
+    const isTextEdit = Object.hasOwn(change, "text");
+    if (submission && !isTextEdit) return;
+    const base = submission ? emptyDraft(target) : currentDraft(target, committed.current.value);
+    const draft = { ...base, target, ...change, revision: crypto.randomUUID() };
     edits.current = { ...edits.current, [key]: draft };
     setOptimistic(edits.current);
-    const saved = saveDraft(draft, captureOperations.current[key]?.pending && Object.hasOwn(change, "text"));
+    const saved = submission
+      ? submission.enqueued.then(() => saveDraft(draft, true, submission.workspaceId))
+      : saveDraft(draft, captureOperations.current[key]?.pending && isTextEdit);
     saved.catch(() => {});
     return saved;
   }
-  function saveDraft(draft, keepSavedAttachments = false) {
+  function saveDraft(draft, keepSavedAttachments = false, workspaceId = committed.current.value.id) {
     const key = targetKey(draft.target);
     return edit(next => {
+      if (next.id !== workspaceId) throw Error("The draft's workspace changed.");
       const target = persistedTarget(draft.target);
       const destination = targetKey(target);
       next.drafts[destination] = {
@@ -448,27 +455,43 @@ function App() {
   function send(target) {
     const key = targetKey(target);
     if (sending.current || busy || captureOperations.current[key]) return;
-    sending.current = key;
+    const id = committed.current.value.id;
+    const draft = currentDraft(target, committed.current.value);
+    const enqueued = Promise.withResolvers();
+    sending.current = { key, workspaceId: id, enqueued: enqueued.promise };
     setAccepting(key);
     setError("");
-    const id = committed.current.value.id;
-    Promise.resolve(interactions.current.get(target.id)).then(() => enqueue(async () => {
+    const accept = () => enqueue(async () => {
       if (committed.current.value.id !== id) throw Error("The active workspace changed");
-      const draft = currentDraft(target, committed.current.value);
-      const result = await api("accept", { id, submissionKey: draft.revision, draft }).catch(async original => {
-        const latest = await api("read", { id });
-        if (!latest.value.requests.some(r => r.submissionKey === draft.revision)) throw original;
-        return api("accept", { id, submissionKey: draft.revision, draft });
-      });
+      const input = { id, submissionKey: draft.revision, draft };
+      let result;
+      try {
+        result = await api("accept", input).catch(async original => {
+          const latest = await api("read", { id });
+          if (!latest.value.requests.some(r => r.submissionKey === draft.revision)) throw original;
+          return api("accept", input);
+        });
+      } catch (error) {
+        const later = edits.current[key];
+        if (later && later.revision !== draft.revision) {
+          const attachments = committed.current.value.drafts[key]?.attachments ?? [];
+          edits.current = { ...edits.current, [key]: { ...later, attachments } };
+          setOptimistic(edits.current);
+        }
+        throw error;
+      }
       const anchor = committed.current.value.fork?.anchor;
       apply(result.record);
       if (target.kind === "fork") {
         const child = result.request.target.id;
         forkRedirect.current.set(target.id, result.request.target);
-        const key = targetKey(target), later = edits.current[key];
+        const later = edits.current[key];
         if (later && later.revision !== draft.revision) {
-          edits.current = { ...edits.current, [targetKey(result.request.target)]: later };
-          setOptimistic(edits.current);
+          const next = { ...edits.current };
+          delete next[key];
+          next[targetKey(result.request.target)] = { ...later, target: result.request.target };
+          edits.current = next;
+          setOptimistic(next);
         }
         setActive(previous => sameTarget(previous, target) ? result.request.target : previous);
         select(previous => previous === target.id ? child : previous);
@@ -480,7 +503,17 @@ function App() {
         } : previous);
       }
       void perform(id, result.request);
-    })).catch(() => {}).finally(() => {
+    });
+    // Slider changes can enqueue writes of their own. Wait for them before
+    // reserving acceptance, then let subsequent draft saves queue behind it.
+    const queueAcceptance = () => {
+      const accepted = accept();
+      enqueued.resolve();
+      return accepted;
+    };
+    const interaction = interactions.current.get(target.id);
+    const accepted = interaction ? interaction.then(queueAcceptance, queueAcceptance) : queueAcceptance();
+    accepted.catch(() => {}).finally(() => {
       sending.current = null;
       setAccepting(null);
     });
@@ -568,7 +601,7 @@ function App() {
 
   async function capture(target, source, replace) {
     const key = targetKey(target);
-    if (captureOperations.current[key]?.pending || sending.current === key) return;
+    if (captureOperations.current[key]?.pending || sending.current?.key === key) return;
     const operation = { pending: true };
     setCapture(key, operation);
     const isCurrent = () => captureOperations.current[key] === operation;

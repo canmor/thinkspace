@@ -15,6 +15,7 @@ const database = join(directory, "workspace.sqlite");
 const calls = [];
 const captures = {};
 const observed = {};
+const matrixQuestion = "Compare with the attached matrix after editing";
 let server, browser;
 const source = await readFile(new URL("../fixtures/B03.oui", import.meta.url), "utf8");
 const envelope = blocks => ({ raw: JSON.stringify({ version: "2b1", blocks }) });
@@ -28,7 +29,7 @@ async function provider(messages, configuration) {
   if (instruction.startsWith("Reject candidate")) return ui("invalid");
   if (instruction.startsWith("Refine after change")) return gate.promise;
   if (instruction.startsWith("Refine successfully")) return ui(source.replace("Synthetic scores.", "Illustrative assumptions."));
-  if (instruction === "Compare with the attached matrix" || instruction === "Wait for the original conversation")
+  if (instruction === matrixQuestion || instruction === "Wait for the original conversation")
     return gate.promise;
   return text("Reply to " + instruction);
 }
@@ -154,6 +155,43 @@ try {
     await expect.poll(async () => (await saved()).requests.length).toBe(expectedCount);
     await status(outcome);
   };
+  const sendWithHeldReceipt = async (scope, prompt, nextText, beforeAccept) => {
+    const releaseSave = Promise.withResolvers(), releaseReceipt = Promise.withResolvers();
+    let saving = false, receipt;
+    await page.route("**/api", async route => {
+      const input = route.request().postDataJSON();
+      if (beforeAccept && input.op === "save" && !saving &&
+          Object.values(input.value.drafts).some(d => d.text === prompt)) {
+        saving = true;
+        await releaseSave.promise;
+      }
+      if (input.op !== "accept" || receipt) return route.continue();
+      const response = await route.fetch();
+      receipt = { input, status: response.status(), body: await response.json() };
+      await releaseReceipt.promise;
+      await route.fulfill({ response });
+    });
+    try {
+      await message(scope).fill(prompt);
+      if (beforeAccept) await expect.poll(() => saving).toBe(true);
+      await button("Send message", scope).click();
+      if (beforeAccept) {
+        await message(scope).fill(beforeAccept);
+        await expect(message(scope)).toHaveValue(beforeAccept);
+        releaseSave.resolve();
+      }
+      await expect.poll(() => Boolean(receipt)).toBe(true);
+      assert.equal(receipt.input.draft.text, prompt, "Send changed the submitted text after the click");
+      assert.equal(receipt.status, 200, JSON.stringify(receipt.body));
+      await message(scope).fill(nextText);
+      await expect(message(scope)).toHaveValue(nextText);
+      return receipt.body.request;
+    } finally {
+      releaseSave.resolve();
+      releaseReceipt.resolve();
+      await page.unrouteAll({ behavior: "wait" });
+    }
+  };
 
   await page.goto(origin);
   await button("Create workspace").click();
@@ -233,16 +271,17 @@ try {
   await button("Discard invalid capture", c).click();
   observed["AC-21"] = "Injected a Worker failure and a draft write failure during update. Send stayed disabled, with the old draft intact and zero additional Provider calls.";
 
-  await button("Send message", c).click();
-  await waitFor("Compare with the attached matrix");
+  const firstSubmission = await sendWithHeldReceipt(c, matrixQuestion,
+    "Next draft while waiting", "Next draft before acceptance");
+  await waitFor(matrixQuestion);
   await status("running");
-  await message(c).fill("Next draft while waiting");
   await expect.poll(async () => (await draft(cId))?.text).toBe("Next draft while waiting");
-  const delayed = calls.find(call => call.instruction === "Compare with the attached matrix");
+  const delayed = calls.find(call => call.instruction === matrixQuestion);
   captures["AC-02/06"] = delayed.messages;
   const attach = JSON.parse(delayed.messages[1].content).context.included.find(e => e.scope === "attachment");
   assert.equal(attach.values[0].state.a, 60);
   const accepted = (await saved()).requests.at(-1);
+  assert.equal(accepted.id, firstSubmission.id);
   assert.equal(accepted.attachments.length, 1);
   assert.equal(accepted.attachments[0].values[0].state.a, 60);
   assert.deepEqual((await draft(cId)).attachments, []);
@@ -286,7 +325,7 @@ try {
   assert.deepEqual((await saved()).placements[bId].position, moved);
   assert.equal((await saved()).artifacts[0].state.a, 100);
   await expect(message(c)).toHaveValue("Next draft while waiting");
-  observed["AC-06"] = "The saved later draft survived result publication.";
+  observed["AC-06"] = "Send kept its clicked text while a save was delayed. Edits before acceptance and during its held receipt became the next draft without the sent attachment.";
   observed["AC-17"] = "The new drag coordinates, slider state and assistant message all survived.";
 
   const lostReceipt = [];
@@ -305,7 +344,11 @@ try {
   assert.equal(lostReceipt.length, 2);
   assert.deepEqual(lostReceipt[1], lostReceipt[0]);
   assert.equal((await saved()).requests.at(-1).id, lostReceipt[0].request.id);
-  assert.equal(calls.filter(call => call.instruction === "Anchor answer").length, 1);
+  const anchorCalls = calls.filter(call => call.instruction === "Anchor answer");
+  assert.equal(anchorCalls.length, 1);
+  assert.deepEqual(JSON.parse(anchorCalls[0].messages[1].content).context.included
+    .filter(entry => entry.snapshot === firstSubmission.attachments[0].id)
+    .map(entry => entry.scope), ["historical"]);
   observed["AC-15"] = "The accepting HTTP response was dropped after SQLite commit. The browser replayed the identical key and received the same request, with one Provider call.";
   const anchor = (await saved()).conversations[0].messages.at(-1).id;
   await message(c).fill("Later materials");
@@ -363,7 +406,11 @@ try {
   observed["AC-07"] = "Keeping, replacing and canceling fork drafts left the original Topic, draft and requests intact.";
 
   await button("Branch here", anchorArticle).click();
-  await send(f, "Follow the anchor into a branch");
+  await choose(b);
+  await button("Attach to current request", b).click();
+  await expect(attachments(f)).toContainText('"a":78');
+  const acceptedFork = await sendWithHeldReceipt(f, "Follow the anchor into a branch", "Branch draft to remember");
+  await status("succeeded");
   const forked = await saved();
   const child = forked.conversations.at(-1);
   const continued = card("Exploration", "Continuation");
@@ -377,7 +424,11 @@ try {
   const current = JSON.parse(forkInput.messages[1].content).context.included;
   assert.equal(current[0].values.at(-1).id, anchor);
   assert.ok(!current[0].values.some(m => m.content === "Later materials"));
-  assert.deepEqual(current.filter(e => e.representation === "artifact").map(e => e.values[0].state.a), [60]);
+  assert.deepEqual(current.filter(e => e.representation === "artifact" && e.scope === "historical").map(e => e.values[0].state.a), [60]);
+  const forkCapture = acceptedFork.attachments[0];
+  assert.equal(forkCapture.values[0].state.a, 78);
+  await expect.poll(async () => (await draft(child.id))?.text).toBe("Branch draft to remember");
+  assert.deepEqual((await draft(child.id)).attachments, []);
   assert.deepEqual(forked.artifacts[0].origin, initial.artifacts[0].origin);
   observed["AC-09"] = "Three Canvas nodes appeared. The submitted history ended at its original anchor.";
   observed["AC-11"] = "Only the earlier 60 capture survived the anchor cutoff.";
@@ -390,6 +441,19 @@ try {
   await take("02-canvas-fork");
 
   await page.getByRole("button", { name: "Writing to " + child.title }).click();
+  await choose(b);
+  await button("Attach to current request", b).click();
+  await expect(attachments(childCard)).toContainText('"a":78');
+  const freshCapture = (await draft(child.id)).attachments[0];
+  assert.notEqual(freshCapture.id, forkCapture.id);
+  await send(childCard, "Branch draft to remember");
+  const followup = calls.find(call => call.instruction === "Branch draft to remember");
+  const followupContext = JSON.parse(followup.messages[1].content).context.included;
+  assert.deepEqual(followupContext.filter(entry => entry.snapshot === forkCapture.id).map(entry => entry.scope), ["historical"]);
+  assert.deepEqual(followupContext.filter(entry => entry.snapshot === freshCapture.id).map(entry => entry.scope), ["attachment"]);
+  assert.equal(calls.filter(call => call.instruction === "Follow the anchor into a branch").length, 1);
+  assert.equal(calls.filter(call => call.instruction === "Branch draft to remember").length, 1);
+  observed["AC-18/Fork"] = "Typing during the first fork receipt saved the text alone on the child. A new explicit selection remained an attachment and the earlier selection appeared only in history.";
   await message(childCard).fill("Branch draft to remember");
   await page.getByRole("button", { name: "Writing to " + child.title }).click();
   // Select the shared prefix then open its history at the anchor.
