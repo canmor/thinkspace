@@ -1,6 +1,6 @@
 # Canvas-first acceptance
 
-Verified on 2026-12-11 and rerun for the PR #5 review fixes on 2026-12-12 using Node 26.7.0, the pinned Playwright Chromium 159.0.8154.6, the built workspace and isolated temporary SQLite databases. The latest browser journey recorded 12 controlled asynchronous Provider calls and compared the durable workspace across server restart. The linked JSON and screenshots record the 2026-12-11 baseline. The results below include the later fault-injection runs.
+Verified on 2026-12-11 and rerun against PR #5 application code at `5da129d` on 2026-12-12 using Node 26.7.0, the pinned Playwright Chromium 159.0.8154.6 and isolated temporary SQLite databases. The latest JSON records the fresh browser run, including 12 accepted requests, 12 controlled asynchronous Provider calls and matching workspace data across server restart. The screenshots record the 2026-12-11 baseline.
 
 [Exact Provider inputs, observations and identity readback](journey.json) · [Canvas capture](01-canvas-capture.png) · [Split and branch](02-canvas-fork.png) · [Refine](03-artifact-refinement.png) · [Narrow Canvas](04-narrow-canvas.png)
 
@@ -33,7 +33,7 @@ Verified on 2026-12-11 and rerun for the PR #5 review fixes on 2026-12-12 using 
 
 The Topic validator also rejected an unowned cut anchor, overlapping or out-of-order ranges and missing placement. The workspace suite passed 10 tests. The GenUI suite passed 35 tests with `GENUI_PROVIDER_PREFLIGHT=openai`, including the production network-denial case.
 
-The AC-06 navigation regression paused a Slider Worker during Refine, sent A, and typed B. Workspace selection and creation stayed disabled until acceptance. While the Provider ran, the browser switched to a second workspace, verified its document was unchanged, and reopened the source with B intact. A separate rejected draft save kept its text editable until retry, after which switching and reopening retained the text.
+The AC-06 navigation regression paused a Slider Worker during Refine, sent A, and typed B. Workspace selection and creation stayed disabled until acceptance. While the Provider ran, the browser switched to a second workspace, verified its document was unchanged, and reopened the source with B intact. The counts went from 11 requests and 11 calls to 12 of each. After an injected draft write failure, the report records the editable text and the saved draft before and after retry. The full workspace matched after restart, with both counts still at 12. See `workspaceNavigation`, `restart` and the accepted inputs in [the executed run](journey.json).
 
 ## Failure observations
 
@@ -49,4 +49,4 @@ The AC-06 navigation regression paused a Slider Worker during Refine, sent A, an
 
 Use the [workspace commands](../../README.md#verification). To reproduce the production network-denial test, set `GENUI_PROVIDER_PREFLIGHT=openai` on the GenUI test command. That test attempts browser requests under restrictive CSP and needs no Provider credential.
 
-The browser run used a synthetic Provider and fixture, with a Chromium desktop journey and narrow viewport inspection. Real Provider output, WebKit, independent reader observation and a Dogfooding Session remain unverified. Simultaneous editing of the same workspace from multiple tabs can produce optimistic revision conflicts. The host retains an unsaved result in memory until it publishes or the process ends.
+The browser run used a synthetic Provider and fixture, with a Chromium desktop journey and narrow viewport inspection. Real Provider output, WebKit, independent reader observation and a Dogfooding Session remain unverified. Simultaneous editing of the same workspace from multiple tabs can produce optimistic revision conflicts. The host retains an unsaved result in memory until it publishes or the process ends. If the user edits the source during a workspace creation request, navigation can be rejected after the new workspace is already listed. The PR review tracks that case as a follow-up.

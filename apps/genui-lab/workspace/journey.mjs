@@ -583,11 +583,17 @@ try {
   attempt.gate.resolve(ui(source));
   await workspacePicker.selectOption(firstWorkspaceId);
   await status("succeeded");
-  assert.equal((await saved()).requests.at(-1).prompt, submissionText);
+  const returnedWorkspace = await saved();
+  const submission = returnedWorkspace.requests.at(-1);
+  assert.equal(submission.prompt, submissionText);
+  assert.equal(returnedWorkspace.requests.length, beforeSwitch.requests.length + 1);
   assert.equal(calls.length, previousProviderCalls + 1);
   await reopenRefine();
   await expect(refine).toHaveValue(followupText);
-  assert.deepEqual((await draft(bId, "refine")).attachments, []);
+  const restoredFollowup = await draft(bId, "refine");
+  assert.equal(restoredFollowup.text, followupText);
+  assert.deepEqual(restoredFollowup.attachments, []);
+  const providerCallsAfterReturn = calls.length;
   observed["AC-06/workspace"] = "Workspace selection and creation waited for refinement acceptance. The destination stayed unchanged, and reopening the source restored the follow-up text after exactly one Provider call.";
 
   const unsavedText = "Retry this draft before leaving the workspace";
@@ -606,7 +612,9 @@ try {
   await expect(workspaceAlert).toContainText("A draft has not been saved");
   await expect(workspacePicker).toHaveValue(firstWorkspaceId);
   await expect(refine).toHaveValue(unsavedText);
-  assert.equal((await draft(bId, "refine")).text, followupText);
+  const editableAfterRejectedSave = await refine.inputValue();
+  const savedBeforeRetry = await draft(bId, "refine");
+  assert.deepEqual(savedBeforeRetry, restoredFollowup);
   await button("Save draft again", focus).click();
   await expect.poll(async () => (await draft(bId, "refine"))?.text).toBe(unsavedText);
   await workspacePicker.selectOption(destination.id);
@@ -615,6 +623,9 @@ try {
   await workspacePicker.selectOption(firstWorkspaceId);
   await reopenRefine();
   await expect(refine).toHaveValue(unsavedText);
+  const savedAfterRetry = await draft(bId, "refine");
+  assert.equal(savedAfterRetry.text, unsavedText);
+  assert.equal(calls.length, providerCallsAfterReturn);
   observed["AC-06/workspaceSaveFailure"] = "A rejected draft write kept the source workspace and its editable text visible. Retrying the save allowed navigation and the text reopened unchanged.";
   await button("Close Focus", focus).click();
 
@@ -631,7 +642,8 @@ try {
   server = await serve({ ...options, port });
   await page.reload();
   await expect(card("Exploration", "Continuation")).toBeVisible();
-  assert.deepEqual(await saved(), durable);
+  const afterRestart = await saved();
+  assert.deepEqual(afterRestart, durable);
   await choose(f);
   await expect(message(f)).toHaveValue("Resume this fork after restart");
   await expect(f.getByRole("list", { name: "Attachments for this request" })).toContainText("Second matrix");
@@ -643,7 +655,28 @@ try {
   await expect(continued).toBeInViewport({ ratio: 0.95 });
   await take("04-narrow-canvas");
   await writeFile(join(out, "journey.json"), JSON.stringify({
+    run: { completedAt: new Date().toISOString(), node: process.version, chromium: browser.version(), provider: "controlled" },
     observed, captures,
+    workspaceNavigation: {
+      sourceWorkspace: firstWorkspaceId,
+      destinationWorkspace: destination.id,
+      destinationMatched: true,
+      beforeSubmission: { requests: beforeSwitch.requests.length, providerCalls: previousProviderCalls },
+      afterReturn: {
+        requests: returnedWorkspace.requests.length,
+        providerCalls: providerCallsAfterReturn,
+        submission: { id: submission.id, prompt: submission.prompt, status: submission.status },
+        savedDraft: restoredFollowup,
+      },
+      rejectedDraftWrite: { editableText: editableAfterRejectedSave, savedBeforeRetry, savedAfterRetry },
+    },
+    restart: {
+      workspace: afterRestart.id,
+      requestsBefore: durable.requests.length,
+      requestsAfter: afterRestart.requests.length,
+      providerCallsBefore: callsBeforeRestart,
+      providerCallsAfter: calls.length,
+    },
     readback: {
       conversations: durable.conversations.map(c => ({ id: c.id, parent: c.parent, messages: c.messages.map(m => ({
         id: m.id, conversation: m.conversation, role: m.role, generation: m.generation,
