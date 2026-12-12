@@ -47,6 +47,19 @@ export async function serve({ path, port = 4178, provider }) {
         if (op === "list") result = store.list();
         else if (op === "create") {
           const value = upgrade(workspace(input.name));
+          // The client can look up a lost INSERT receipt by this UUID. The
+          // primary key still rejects duplicate inserts and never overwrites.
+          if (id !== undefined) {
+            if (typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id))
+              throw Error("Invalid workspace creation ID");
+            value.id = id;
+          }
+          if (typeof input.first === "string" && input.first.trim()) {
+            const target = { kind: "conversation", id: value.conversations[0].id };
+            value.drafts["conversation:" + target.id] = {
+              target, revision: crypto.randomUUID(), text: input.first, attachments: [],
+            };
+          }
           result = { revision: store.save(value, 0), value };
         } else if (op === "read") result = requests.read(id);
         else if (op === "accept") result = await requests.accept(input);

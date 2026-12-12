@@ -686,6 +686,7 @@ try {
   const firstWorkspaceId = (await saved()).id;
   const workspacePicker = page.getByRole("combobox", { name: "Workspace", exact: true });
   const createWorkspace = button("Create workspace");
+  await button("Workspace sidebar").click();
   await page.getByRole("textbox", { name: "Workspace name", exact: true }).fill("Workspace switch destination");
   await createWorkspace.click();
   await expect(page.getByRole("heading", { name: "Workspace switch destination", exact: true })).toBeVisible();
@@ -718,7 +719,9 @@ try {
     assert.equal(await refine.inputValue(), followupText, "Switching lost the refinement follow-up");
   }
   await expect(workspacePicker).toBeDisabled();
+  await button("Workspace sidebar").click();
   await expect(createWorkspace).toBeDisabled();
+  await button("Workspace sidebar").click();
   await expect(page.getByText("Workspace switching pauses while submitting.", { exact: true })).toBeVisible();
   assert.equal(calls.length, previousProviderCalls);
   assert.equal((await saved()).requests.length, beforeSwitch.requests.length);

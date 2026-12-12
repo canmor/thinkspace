@@ -1,0 +1,68 @@
+{
+  "held-worker": {
+    "state": {
+      "a": 68
+    },
+    "providerCalls": 1
+  },
+  "inline-worker": {
+    "state": {
+      "a": 68
+    },
+    "providerCalls": 1
+  },
+  "held-save": {
+    "state": {
+      "a": 76
+    },
+    "providerCalls": 1
+  },
+  "workspace-switch": {
+    "state": {
+      "a": 77
+    },
+    "providerCalls": 1
+  },
+  "zoom": {
+    "state": {
+      "a": 73
+    },
+    "providerCalls": 1
+  },
+  "failed-save": {
+    "state": {
+      "a": 55
+    },
+    "attachments": 0,
+    "providerCalls": 1
+  },
+  "focus-preview": {
+    "preview": "Revision 1 · Discussion minutes · 80 / Time remaining 40",
+    "fixed": {
+      "a": 40
+    },
+    "mutations": 0,
+    "providerCalls": 1
+  },
+  "uncommitted-create": {
+    "writes": 2,
+    "workspaces": 1,
+    "providerCalls": 1
+  },
+  "create": {
+    "workspaces": 1,
+    "requests": 1,
+    "providerCalls": 1
+  },
+  "unknown-create": {
+    "writes": 1,
+    "requests": 1,
+    "providerCalls": 1
+  },
+  "compose": {
+    "writes": 1,
+    "destination": "f71486b3-4dd2-4cfa-9b75-50c779c6d1dc",
+    "conversations": 3,
+    "providerCalls": 1
+  }
+}

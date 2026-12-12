@@ -1,0 +1,47 @@
+{
+  "held-worker": {
+    "failure": "expect(received).toBe(expected) // Object.is equality\n\nExpected: 68\nReceived: 40\n\nCall Log:\n- Timeout 2800ms exceeded while waiting on the predicate",
+    "state": {
+      "a": 40
+    },
+    "workspaces": 1,
+    "conversations": 2
+  },
+  "inline-worker": {
+    "failure": "expect(received).toBe(expected) // Object.is equality\n\nExpected: 68\nReceived: 40\n\nCall Log:\n- Timeout 2800ms exceeded while waiting on the predicate",
+    "state": {
+      "a": 40
+    },
+    "workspaces": 1,
+    "conversations": 2
+  },
+  "held-save": {
+    "failure": "expect(received).toBe(expected) // Object.is equality\n\nExpected: 76\nReceived: 61\n\nCall Log:\n- Timeout 2700ms exceeded while waiting on the predicate",
+    "state": {
+      "a": 61
+    },
+    "workspaces": 1,
+    "conversations": 2
+  },
+  "focus-preview": {
+    "failure": "expect(locator).toContainText(expected) failed\n\nLocator: locator('.topic-card.is-selected').locator('.overview')\nExpected substring: \"Discussion minutes · 80\"\nReceived string:    \"Revision 1 · Discussion minutes · 40   /   Time remaining 80\"\nTimeout: 1500ms\n\nCall log:\n  - Expect \"toContainText\" locator('.topic-card.is-selected').locator('.overview') with timeout 1500ms\n  - waiting for locator('.topic-card.is-selected').locator",
+    "state": {
+      "a": 80
+    },
+    "workspaces": 1,
+    "conversations": 2
+  },
+  "create": {
+    "failure": "expect(locator).toHaveValue(expected) failed\n\nLocator: locator('.topic-card.is-selected').locator('textarea')\nExpected: \"Keep my first question\"\nTimeout: 2500ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toHaveValue\" locator('.topic-card.is-selected').locator('textarea') with timeout 2500ms\n  - waiting for locator('.topic-card.is-selected').locator('textarea')\n",
+    "workspaces": 1,
+    "conversations": 1
+  },
+  "compose": {
+    "failure": "expect(locator).toHaveCount(expected) failed\n\nLocator:  getByRole('dialog')\nExpected: 0\nReceived: 1\nTimeout:  2500ms\n\nCall log:\n  - Expect \"toHaveCount\" getByRole('dialog') with timeout 2500ms\n  - waiting for getByRole('dialog')\n    9 × locator resolved to 1 element\n      - unexpected value \"1\"\n",
+    "state": {
+      "a": 40
+    },
+    "workspaces": 1,
+    "conversations": 3
+  }
+}

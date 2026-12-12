@@ -1,0 +1,124 @@
+{
+  "live": false,
+  "rollback": true,
+  "fixed": {
+    "minutes": 40
+  },
+  "current": {
+    "minutes": 80
+  },
+  "context": {
+    "version": 2,
+    "included": [
+      {
+        "source": "e9914a86-e646-448f-80e5-9b5f34fd6c79",
+        "snapshot": "e9914a86-e646-448f-80e5-9b5f34fd6c79",
+        "representation": "history",
+        "scope": "history",
+        "values": []
+      },
+      {
+        "source": "cdfe3995-23bd-4591-b43a-f38cbbd58d60",
+        "snapshot": "43560a9d-d319-412a-8937-992c23444eed",
+        "representation": "conversation",
+        "scope": "attachment",
+        "values": [
+          {
+            "id": "563ad605-398c-45cf-8269-8ac171cf231d",
+            "conversation": "35a7ea6f-b059-43be-a6ff-9c4bf11dab86",
+            "role": "user",
+            "content": "In one short sentence, propose a time budget for a two-hour design workshop. Text only."
+          },
+          {
+            "id": "fe6fe911-3630-471a-bd64-30ff4acf1469",
+            "conversation": "35a7ea6f-b059-43be-a6ff-9c4bf11dab86",
+            "role": "assistant",
+            "content": "{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Reserve time for independent sketches and a final vote.\"}]}",
+            "generation": "04f550c6-1ceb-4e76-aaec-2e6572b5c21e",
+            "replyTo": "563ad605-398c-45cf-8269-8ac171cf231d"
+          },
+          {
+            "id": "99528cfb-66fd-4056-be80-5d25ae909c34",
+            "conversation": "cdfe3995-23bd-4591-b43a-f38cbbd58d60",
+            "role": "user",
+            "content": "In one short sentence, suggest an alternative for a remote team. Text only."
+          },
+          {
+            "id": "4e87b4bf-9d3e-4955-9841-dd79b22d512f",
+            "conversation": "cdfe3995-23bd-4591-b43a-f38cbbd58d60",
+            "role": "assistant",
+            "content": "{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Reserve time for independent sketches and a final vote.\"}]}",
+            "generation": "db0d5ae0-c427-4290-a4fe-ffa904202937",
+            "replyTo": "99528cfb-66fd-4056-be80-5d25ae909c34"
+          }
+        ]
+      },
+      {
+        "source": "a723a5e0-f7c7-4aa3-97d1-a94b40c2ac64",
+        "snapshot": "5e9f46fd-9e9a-4cba-b48e-e674c7389b93",
+        "representation": "artifact",
+        "scope": "attachment",
+        "values": [
+          {
+            "revision": 1,
+            "protocol": "oui@1.2.0",
+            "catalog": "1.1",
+            "policy": "1.5.0",
+            "source": "root = Stack([duration, remaining])\n$minutes = 40\nduration = Control(\"Discussion minutes\", 0, 100, [], $minutes)\nremaining = Metric(\"Time remaining\", 120 - $minutes)",
+            "state": {
+              "minutes": 40
+            },
+            "projection": [
+              {
+                "type": "Control",
+                "binding": "minutes",
+                "props": {
+                  "label": "Discussion minutes",
+                  "min": 0,
+                  "max": 100,
+                  "choices": [],
+                  "value": 40
+                }
+              },
+              {
+                "type": "Metric",
+                "props": {
+                  "label": "Time remaining",
+                  "value": 80
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "excluded": []
+  },
+  "reopened": true,
+  "requests": [
+    {
+      "id": "bebf583c-00ff-4ea2-8043-7acbcd137a24",
+      "status": "succeeded",
+      "model": "gpt-6.2-sol",
+      "attempts": 1
+    },
+    {
+      "id": "38920bb8-d1cf-4909-9979-b74fbf863bbb",
+      "status": "succeeded",
+      "model": "gpt-6.2-sol",
+      "attempts": 1
+    },
+    {
+      "id": "8a9395ab-f5b9-4323-8ac9-c01af6c0d6bc",
+      "status": "succeeded",
+      "model": "gpt-6.2-sol",
+      "attempts": 1
+    },
+    {
+      "id": "5d578d3f-3a1b-470f-8e5d-20a377cf5529",
+      "status": "succeeded",
+      "model": "gpt-6.2-sol",
+      "attempts": 1
+    }
+  ]
+}

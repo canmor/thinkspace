@@ -36,3 +36,5 @@ Goal 2B.2 exercised ADR 0004's approved local scope. The selected Sol configurat
 Goal 3 · [ADR 0006](adr/0006-integrated-walking-skeleton.md) records the accepted local Web, SQLite and GenUI integration after the provider submission gate passed deterministic regression on 2026-11-28.
 
 2026-12-11 · [ADR 0007](adr/0007-canvas-topic-and-request-acceptance.md) adopts Canvas-first Topic segments and durable request acceptance for the local workspace.
+
+2026-12-12 · [ADR 0010](adr/0010-product-workspace.md) is accepted for the local, single-user Personal-use MVP 01 Product Workspace. [Re-review of fdae1ed](https://github.com/canmor/thinkspace/pull/9#pullrequestreview-6313330523) closed R9-01–03. Personal-use Evaluation 01 will inform the next increment.

@@ -1,0 +1,31 @@
+{
+  "chromium": "159.0.8154.6",
+  "mode": "archived",
+  "events": [
+    {
+      "name": "archived admission",
+      "begin": 165,
+      "end": 504,
+      "id": "3b24abfd-57ca-4e9e-8c39-f7742eccc3d1",
+      "attempt": "0419ddab-288a-482c-ad12-71c4ac03c418",
+      "status": "failed"
+    },
+    {
+      "name": "archived truncation",
+      "begin": 556,
+      "end": 696,
+      "id": "3b24abfd-57ca-4e9e-8c39-f7742eccc3d1",
+      "attempt": "52ad82e9-5a14-4573-9241-16407771f1a0",
+      "status": "failed"
+    },
+    {
+      "name": "archived success",
+      "begin": 832,
+      "end": 967,
+      "id": "49469351-2a18-4f6f-a8a4-f729e96bf7bb",
+      "attempt": "8a0c30e4-2a5b-4b41-98c3-199d22461086",
+      "status": "succeeded",
+      "visible": 969
+    }
+  ]
+}

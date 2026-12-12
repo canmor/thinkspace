@@ -1,0 +1,40 @@
+{
+  "live": true,
+  "fixed": {
+    "minutes": 40
+  },
+  "current": {
+    "minutes": 80
+  },
+  "reopened": true,
+  "requests": [
+    {
+      "id": "7c9e99c0-2ab2-4c85-bfcb-88bae99224c5",
+      "status": "succeeded",
+      "model": "gpt-6.2-sol",
+      "attempts": 1,
+      "latencyMs": 3842
+    },
+    {
+      "id": "97d36ee9-223b-4e04-816d-7930876ff36f",
+      "status": "succeeded",
+      "model": "gpt-6.2-sol",
+      "attempts": 1,
+      "latencyMs": 3580
+    },
+    {
+      "id": "c06b9a93-e22b-4113-956c-3ac397cdd0bb",
+      "status": "succeeded",
+      "model": "gpt-6.2-sol",
+      "attempts": 1,
+      "latencyMs": 2341
+    },
+    {
+      "id": "717d7ccf-4660-4c5a-8f72-976d1bf02c94",
+      "status": "succeeded",
+      "model": "gpt-6.2-sol",
+      "attempts": 1,
+      "latencyMs": 1861
+    }
+  ]
+}

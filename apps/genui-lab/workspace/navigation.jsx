@@ -37,12 +37,13 @@ export function restore(w) {
     Number.isFinite(v?.x) &&
     Number.isFinite(v.y) &&
     Number.isFinite(v.zoom) &&
-    v.zoom >= 0.3 &&
+    v.zoom >= 0.12 &&
     v.zoom <= 2
       ? v
       : null;
   return {
     active,
+    policy: Object.fromEntries(Object.entries(saved.policy || {}).filter(([id,v])=>placed(id) && typeof v==="boolean")),
     selected,
     focus: placed(saved.focus) ? saved.focus : null,
     viewport,
@@ -161,9 +162,12 @@ export function Navigation({ w, items, drafts, resume, visit, locate, selected }
     </>
   );
 }
-export function Messages({ messages, children }) {
+export function Messages({ messages, children, readings, location }) {
   const list = useRef(null);
-  const follow = useRef(true);
+  const follow = useRef(!readings.has(location));
+  useLayoutEffect(() => {
+    if (!follow.current) list.current.scrollTop = readings.get(location);
+  }, [location]);
   const latest = () => {
     list.current.scrollTop = list.current.scrollHeight;
   };
@@ -191,6 +195,8 @@ export function Messages({ messages, children }) {
         className="messages"
         onScroll={({ currentTarget: el }) => {
           follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
+          if (follow.current) readings.delete(location);
+          else readings.set(location, el.scrollTop);
         }}
       >
         {children}

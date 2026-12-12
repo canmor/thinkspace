@@ -192,7 +192,7 @@ export function draftContext(w, target, attachments) {
       : w.conversations.find((c) => c.id === (art ? art.origin.conversation : target.id));
   return compile(w, node, 64000, attachments);
 }
-export function Inspector({ w, target, draft, preview, disabled, children }) {
+export function Inspector({ w, target, draft, preview, attachArtifact, disabled, children }) {
   const [open, setOpen] = useState(false);
   let output;
   if (open) {
@@ -239,6 +239,12 @@ export function Inspector({ w, target, draft, preview, disabled, children }) {
               ))}
             </select>
           </label>
+          {w.artifacts.some(a=>a.promoted) && <label>Capture an Artifact
+            <select value="" disabled={disabled} onChange={event=>attachArtifact(w.artifacts.find(a=>a.id===event.target.value))}>
+              <option value="" disabled>Attach current values…</option>
+              {w.artifacts.filter(a=>a.promoted).map(a=><option key={a.id} value={a.id}>{name(w,a.id)} · Revision {a.revision}</option>)}
+            </select>
+          </label>}
           {children}
           {output}
         </>
@@ -272,10 +278,10 @@ export function Preview({ w, source, close, attach, disabled }) {
         <Message key={m.id} w={w} m={m} />
       ))}
       <footer>
-        Attach to {name(w, source.target.id)}
+        {source.replace ? "Replace snapshot for" : "Attach to"} {name(w, source.target.id)}
         <button onClick={close}>Cancel</button>
         <button className="primary" disabled={disabled} onClick={attach}>
-          Attach to current request
+          {source.replace ? "Replace with full path" : "Attach to current request"}
         </button>
       </footer>
     </dialog>

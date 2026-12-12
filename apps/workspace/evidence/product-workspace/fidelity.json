@@ -1,0 +1,63 @@
+[
+  {
+    "location": "Exploration · C1 · Shared history through #4",
+    "destination": "Delivery",
+    "preview": 4,
+    "omitted": 4,
+    "provider": 0
+  },
+  {
+    "location": "Exploration · C1 · Shared history through #8",
+    "destination": "Middle",
+    "preview": 8,
+    "omitted": 0,
+    "provider": 8
+  },
+  {
+    "location": "Exploration · C1 · Continuation",
+    "destination": "Tail",
+    "preview": 10,
+    "omitted": 0,
+    "provider": 10
+  },
+  {
+    "location": "Delivery · C2 · Shared history through #2",
+    "destination": "Inherited",
+    "preview": 6,
+    "omitted": 0,
+    "provider": 6
+  },
+  {
+    "title": "Pending",
+    "providerCallsAfterClick": 0,
+    "reviewed": [
+      "history",
+      "persistent"
+    ],
+    "sentToGate": [
+      "history",
+      "persistent"
+    ]
+  },
+  {
+    "title": "Pending",
+    "rejectedCalls": 0,
+    "draftPreserved": true,
+    "reviewedResendCalls": 1,
+    "accepted": "no persistent reference"
+  },
+  {
+    "title": "Matrix",
+    "providerCallsAfterClick": 0,
+    "reviewed": 40,
+    "sentToGate": 40
+  },
+  {
+    "title": "Matrix",
+    "rejectedCalls": 0,
+    "draftPreserved": true,
+    "reviewedResendCalls": 1,
+    "accepted": 80
+  },
+  "Passed"
+]

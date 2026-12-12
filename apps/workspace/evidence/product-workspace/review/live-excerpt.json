@@ -1,0 +1,8 @@
+{
+  "request": "717d7ccf-4660-4c5a-8f72-976d1bf02c94",
+  "instruction": "Use both attached sources. State the captured discussion minutes and give one remote workshop recommendation in a sentence. Text only.",
+  "state": {
+    "minutes": 40
+  },
+  "answer": "The captured discussion time is 40 minutes, and for the remote workshop I recommend brainstorming on a shared board."
+}

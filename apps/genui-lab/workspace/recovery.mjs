@@ -9,6 +9,8 @@ export function describeFailure(request, generation) {
     return ["Output cut short", "The model stopped before finishing. Ask for a concise, complete response."];
   if (generation?.status === "refused")
     return ["Provider declined the request", "Review the request before submitting a revision."];
+  if (detail === "Set OPENAI_API_KEY in the local backend environment")
+    return ["Provider key missing", "Set OPENAI_API_KEY in the local server environment and restart the server before retrying."];
   if (!generation?.raw)
     return ["Provider request failed", "Check the connection and provider access before retrying."];
   if (detail === "Static expansion budget")
