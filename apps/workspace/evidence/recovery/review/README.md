@@ -32,3 +32,13 @@ Run the [offline commands](../README.md#reproduce) from the repository root. The
 ```sh
 node --env-file=.env apps/genui-lab/workspace/compare.mjs /tmp/px-text --text
 ```
+
+## R7-02a · Slider-only changes
+
+The new assertion on the 2c16985 build [failed in Focus](slider-before.txt). The target had persisted weight 79, yet Retry remained visible throughout the five-second assertion. Slider saves intentionally bypass the parent render, so the recovery panel had retained the result of its earlier comparison.
+
+[Controlled readback](slider-checks.json) · [Canvas](r7-slider-canvas.png) · [Focus](r7-slider-focus.png) · [Concurrent change](r7-retry-conflict.png)
+
+With the fix, both views showed Retry at 78, replaced it with the stale explanation after committing 79, and offered it again at 78. Only the slider changed between assertions. The restored document matched in full, including the draft and request attempts. The existing continuous drag check recorded zero unrelated toolbar mutations.
+
+A separate HTTP writer saved the admitted 79 frame after Retry was offered. Clicking Retry surfaced the server's no-call explanation, removed Retry and refreshed the displayed weight to 79 without remounting Focus. The saved document matched the other writer's commit. These three checks added zero provider calls to the 15-call controlled Canvas journey. No live model calls were needed. Reproduce with the existing Canvas journey command.

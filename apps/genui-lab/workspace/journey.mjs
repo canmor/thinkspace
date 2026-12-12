@@ -536,14 +536,67 @@ try {
   assert.deepEqual(calls.at(-1).messages, priorCall.messages);
   assert.deepEqual(calls.at(-1).configuration, priorCall.configuration);
   await expect(refine).toHaveValue("Keep this draft");
+  // No other UI action between the slider commit and the eligibility check.
+  const baseline = retried.refinement.state.a;
+  const changedWeight = baseline + 1;
+  const checkEligibility = async (scope, view) => {
+    const before = await saved(), count = calls.length;
+    const retry = button("Retry original request", scope);
+    const reason = scope.getByText(/Retry is unavailable/);
+    const weight = scope.getByRole("slider").first();
+    await expect(retry).toBeEnabled();
+    await weight.fill(String(changedWeight));
+    await expect.poll(async () => (await saved()).artifacts[0].state.a).toBe(changedWeight);
+    await expect(retry).toHaveCount(0);
+    await expect(reason).toBeVisible();
+    await take("r7-slider-" + view);
+    const changed = (await saved()).artifacts[0];
+    await weight.fill(String(baseline));
+    await expect.poll(async () => (await saved()).artifacts[0].state.a).toBe(baseline);
+    await expect(retry).toBeEnabled();
+    await expect(reason).toHaveCount(0);
+    assert.deepEqual(await saved(), before);
+    assert.equal(calls.length, count);
+    observed["R7-02a/" + view] = { baseline, changedWeight, restored:baseline,
+      retryVisible:[true,false,true], providerCalls:calls.length-count, documentRestored:true };
+    return changed;
+  };
+  await checkEligibility(focus, "focus");
+  await button("Close Focus", focus).click();
+  await choose(firstMatrix);
+  const changedArtifact = await checkEligibility(firstMatrix, "canvas");
+  await button("Open Focus", firstMatrix).click();
+
+  // A second writer commits an admitted frame after this tab offered retry.
+  const post = async data => {
+    const response = await page.request.post(origin + "/api", { headers: { origin }, data });
+    assert.ok(response.ok());
+    return response.json();
+  };
+  const raceBefore = await post({ op:"read", id:initial.id });
+  const raceCalls = calls.length;
+  const concurrent = structuredClone(raceBefore.value);
+  concurrent.artifacts[0] = changedArtifact;
+  await expect(button("Retry original request", focus)).toBeEnabled();
+  await post({ op:"save", revision:raceBefore.revision, value:concurrent });
+  await button("Retry original request", focus).click();
+  await expect(page.getByRole("alert").filter({hasText:"No provider call made"})).toBeVisible();
+  await expect(button("Retry original request", focus)).toHaveCount(0);
+  assert.deepEqual(await saved(), concurrent);
+  assert.equal(calls.length, raceCalls);
+  await expect(focus.getByRole("slider").first()).toHaveValue(String(changedWeight));
+  observed["R7-02a/race"] = { conflictVisible:true, committedWeight:changedWeight,
+    providerCalls:calls.length-raceCalls, documentUnchanged:true };
+  await take("r7-retry-conflict");
+  await button("Dismiss").click();
+  await focus.getByRole("slider").first().fill(String(baseline));
+  await expect(button("Retry original request", focus)).toBeEnabled();
+  assert.deepEqual(await saved(), raceBefore.value);
+
   const rejectStale = async () => {
     const before = await saved(), count = calls.length;
-    const response = await page.request.post(origin + "/api", {
-      headers: { origin },
-      data: { op:"run", id:before.id, requestId:retried.id, retry:true, previousAttemptId:retried.attempts.at(-1).id },
-    });
-    assert.ok(response.ok());
-    const result = await response.json();
+    const result = await post({ op:"run", id:before.id, requestId:retried.id,
+      retry:true, previousAttemptId:retried.attempts.at(-1).id });
     assert.match(result.conflict, /No provider call/);
     assert.equal(result.attemptId, undefined);
     assert.deepEqual(await saved(), before);

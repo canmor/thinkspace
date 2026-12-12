@@ -1,0 +1,42 @@
+{
+  "run": {
+    "completedAt": "2026-12-12T03:10:55.416Z",
+    "node": "v26.7.0",
+    "chromium": "159.0.8154.6",
+    "provider": "controlled"
+  },
+  "providerCalls": 15,
+  "restartMatched": true,
+  "observed": {
+    "R7-02a/focus": {
+      "baseline": 78,
+      "changedWeight": 79,
+      "restored": 78,
+      "retryVisible": [
+        true,
+        false,
+        true
+      ],
+      "providerCalls": 0,
+      "documentRestored": true
+    },
+    "R7-02a/canvas": {
+      "baseline": 78,
+      "changedWeight": 79,
+      "restored": 78,
+      "retryVisible": [
+        true,
+        false,
+        true
+      ],
+      "providerCalls": 0,
+      "documentRestored": true
+    },
+    "R7-02a/race": {
+      "conflictVisible": true,
+      "committedWeight": 79,
+      "providerCalls": 0,
+      "documentUnchanged": true
+    }
+  }
+}

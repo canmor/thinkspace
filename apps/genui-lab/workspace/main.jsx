@@ -305,6 +305,52 @@ function CapturedSource({ artifact, capture, watch, current, update, disabled })
     <button onClick={update} disabled={disabled}>Update to current</button></>;
 }
 
+function RequestStatus({ request: r, generation, older, busy, occupied, error, capturing, revise, run, watch, current }) {
+  const waiting = inProgress(r);
+  const [title, guidance] = waiting ? ["Waiting for reply"] : describeFailure(r, generation);
+  const retryable = r.status === "failed" || r.status === "interrupted";
+  // Slider commits notify subscribers without rerendering App. Only a change
+  // in eligibility needs to refresh this panel, not each new frame.
+  const stale = useSyncExternalStore(watch, () =>
+    retryable && Boolean(r.refinement) && !matchesBaseline(current(), r.refinement));
+  const canRetry = retryable && !stale;
+  return (
+    <details className={waiting ? "request-status" : "request-status failure"}
+      open={!older || waiting}>
+      <summary>{older && !waiting ? "Earlier request · " : ""}{title}{stale && " · Artifact changed"}</summary>
+      {waiting ? <>
+        <p>{r.prompt}</p>
+        {error && <button onClick={() => run(false)}>
+          {r.status === "running" ? "Save result again" : "Start accepted request"}
+        </button>}
+      </> : <>
+        <p role="status">{r.refinement ? "This attempt left the artifact unchanged." : "No artifact was created."} {guidance}</p>
+        {stale && (
+          <p>The revision or values changed. Retry is unavailable. Create a revised request using the current artifact.</p>
+        )}
+        <div className="composer-actions">
+          {canRetry &&
+            <button disabled={busy} onClick={() => run(true)}>Retry original request</button>}
+          <button disabled={busy || occupied || capturing}
+            onClick={revise}>Create revised request</button>
+        </div>
+        <small>{canRetry && "Retry repeats the saved input. "}
+          {occupied ? "Finish or clear the current draft before revising." :
+            "Review and edit the new draft before sending with current context."}</small>
+        <details>
+          <summary>Original request · {r.attempts.length} attempt{r.attempts.length === 1 ? "" : "s"}</summary>
+          <p>{r.prompt}</p>
+          {r.attempts.map(a => <p key={a.id}>{a.diagnostic}</p>)}
+        </details>
+      </>}
+      <details>
+        <summary>Submitted context</summary>
+        <pre>{JSON.stringify(r.input.context, null, 2)}</pre>
+      </details>
+    </details>
+  );
+}
+
 function App() {
   const [record, setRecord] = useState(null);
   const [list, setList] = useState([]);
@@ -323,6 +369,7 @@ function App() {
   const edits = useRef({});
   const writes = useRef(Promise.resolve());
   const executions = useRef(new Set());
+  const conflictFrames = useRef(new Map());
   const sending = useRef(null);
   const subscribers = useRef(new Set());
   const watchArtifact = React.useCallback(callback => {
@@ -360,6 +407,7 @@ function App() {
   }
   function open(next) {
     committed.current = next;
+    conflictFrames.current.clear();
     setRecord(next);
     const id = next.value.conversations[0].id;
     setActive({ kind: "conversation", id });
@@ -448,6 +496,12 @@ function App() {
           id, requestId: request.id, retry,
           previousAttemptId: request.attempts.at(-1)?.id ?? null,
         });
+        if (result.conflict && committed.current.value.id === id) {
+          // Another writer may have changed state without changing the content
+          // revision. Reopen only this surface with the server's committed frame.
+          conflictFrames.current.set(request.target.id, result.record.revision);
+          setError(result.conflict);
+        }
         apply(result.record);
         return result;
       });
@@ -606,7 +660,7 @@ function App() {
   function interactive(artifact, frozen = false) {
     return (
       <Interactive
-        key={artifact.id + ":" + artifact.revision}
+        key={[artifact.id, artifact.revision, conflictFrames.current.get(artifact.id)].join(":")}
         artifact={artifact}
         onChange={fn => editFrame(artifact, fn)}
         onChangeFrame={frame => edit(next => {
@@ -669,11 +723,6 @@ function App() {
     return requests.slice().reverse().filter(r => r.status !== "succeeded").map(r => {
       const attempt = r.attempts.at(-1);
       const generation = w.generations.find(g => g.id === attempt?.generation);
-      const waiting = inProgress(r);
-      const [title, guidance] = waiting ? ["Waiting for reply"] : describeFailure(r, generation);
-      const older = r !== requests.at(-1);
-      const stale = r.refinement && !matchesBaseline(w.artifacts.find(a => a.id === r.target.id), r.refinement);
-      const canRetry = !stale && ["failed", "interrupted"].includes(r.status);
       const revise = event => {
         const current = currentDraft(target, committed.current.value);
         if (current.text || current.attachments.length || captureOperations.current[targetKey(target)] || sending.current) return;
@@ -688,39 +737,11 @@ function App() {
         field.scrollIntoView({ block: "nearest" });
       };
       return (
-        <details className={waiting ? "request-status" : "request-status failure"}
-          key={r.id + ":" + r.status} open={!older || waiting}>
-          <summary>{older && !waiting ? "Earlier request · " : ""}{title}{!waiting && stale && r.status !== "conflict" && " · Artifact changed"}</summary>
-          {waiting ? <>
-            <p>{r.prompt}</p>
-            {error && <button onClick={() => perform(w.id, r)}>
-              {r.status === "running" ? "Save result again" : "Start accepted request"}
-            </button>}
-          </> : <>
-            <p role="status">{r.refinement ? "This attempt left the artifact unchanged." : "No artifact was created."} {guidance}</p>
-            {stale && r.status !== "conflict" && (
-              <p>The revision or values changed. Retry is unavailable. Create a revised request using the current artifact.</p>
-            )}
-            <div className="composer-actions">
-              {canRetry &&
-                <button disabled={busy} onClick={() => perform(w.id, r, true)}>Retry original request</button>}
-              <button disabled={busy || occupied || Boolean(captures[targetKey(target)])}
-                onClick={revise}>Create revised request</button>
-            </div>
-            <small>{canRetry && "Retry repeats the saved input. "}
-              {occupied ? "Finish or clear the current draft before revising." :
-                "Review and edit the new draft before sending with current context."}</small>
-            <details>
-              <summary>Original request · {r.attempts.length} attempt{r.attempts.length === 1 ? "" : "s"}</summary>
-              <p>{r.prompt}</p>
-              {r.attempts.map(a => <p key={a.id}>{a.diagnostic}</p>)}
-            </details>
-          </>}
-          <details>
-            <summary>Submitted context</summary>
-            <pre>{JSON.stringify(r.input.context, null, 2)}</pre>
-          </details>
-        </details>
+        <RequestStatus key={r.id + ":" + r.status} request={r} generation={generation}
+          older={r !== requests.at(-1)} busy={busy} occupied={occupied} error={error}
+          capturing={Boolean(captures[targetKey(target)])} revise={revise}
+          run={retry => perform(w.id, r, retry)} watch={watchArtifact}
+          current={() => committed.current.value.artifacts.find(a => a.id === r.target.id)} />
       );
     });
   }

@@ -1,8 +1,8 @@
 # ADR 0008 · Compact generation and explicit recovery
 
-**Compact strategy conditionally accepted for the local prototype. Recovery corrections pending re-review.** See the [PR #7 review](https://github.com/canmor/thinkspace/pull/7#pullrequestreview-6309989278). ADRs 0006 and 0007 remain the accepted baseline.
+**Conditional generation guidance and server retry checks are accepted for the local prototype.** The [incremental review](https://github.com/canmor/thinkspace/pull/7#pullrequestreview-6310077382) left the recovery panel refresh pending verification. [R7-02a evidence](../../../apps/workspace/evidence/recovery/review/README.md#r7-02a--slider-only-changes) is ready for re-review. ADRs 0006 and 0007 remain the accepted baseline.
 
-## Decision under review
+## Local decision
 
 Append the [conditional guidance](../../../apps/genui-lab/workspace/compact.mjs) at preparation only. The original pilot tested the unprefixed compact guidance. After R7-01, prepend “Respect the requested response format. For text-only answers use only text blocks. Only when generating a UI block, apply this guidance:” followed by a space and that unchanged compact string. No keyword router infers user intent. Keep task rules in user content. Use shallow named expressions for meaningful intermediate results. Every reference expands during inspection, so avoid multi-branch chains even when runtime evaluation caches named values. Delegate display precision to Table and sort numeric scores before display. Retain complete regeneration, the 2,048 completion cap, the existing catalog, admission policy and isolated Worker.
 
@@ -13,6 +13,7 @@ Append the [conditional guidance](../../../apps/genui-lab/workspace/compact.mjs)
 Keep the existing publication checks. A failure may add a stage to the attempt alongside its diagnostic. Existing records remain readable. The latest failure opens in the owning composer with a summary, publication consequence and actions. Previous attempts and submitted context remain inspectable.
 
 - Retry invokes the stored request input and configuration even across changes to the system prompt. It creates an attempt and leaves the current draft alone. For refinements, compare revision and all state bindings in the composer and again at the trusted server before claiming work. Stale retries return a conflict explanation and current record without a write or provider call. A stale initial start records a local conflict with no generation so the pending slot is released. Publication repeats the check for changes during execution.
+- The recovery panel subscribes to a boolean comparison against committed values. Slider writes can change retry eligibility without refreshing the whole workspace. A start conflict displays the server explanation and reloads the affected surface from the returned record, including a same-revision update by another writer.
 - Revision copies the original prompt verbatim into an empty editable draft. Generic advice retains the requested format. Only a refinement can receive calculation advice. For an incompatible control contract the editor gets the unchanged request and the panel asks the user to resolve conflicting requirements. A requested rename can be understood correctly and still be incompatible. Only the normal Send or Regenerate action accepts it. Conversation captures already travel with accepted history. A refinement has no user message, so its direct attachments are copied. Acceptance compiles current context and uses the current Artifact baseline. The previous request remains intact.
 - A publication conflict requires a new refinement. An unsaved result retains its separate save path. Neither failure nor cancellation of draft editing authorizes a new model call.
 
