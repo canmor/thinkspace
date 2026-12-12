@@ -28,7 +28,12 @@ async function reconcile(marker, api, waitForCheck) {
   for (;;) {
     try {
       const id = marker.workspace;
-      if (!marker.destination && !(await api("list")).some((row) => row.id === id)) return null;
+      // A tab may reconnect to a different database, including after Compose.
+      // Only a successful, well-formed list can establish workspace absence.
+      const rows = await api("list");
+      if (!Array.isArray(rows) || rows.some(row => typeof row?.id !== "string"))
+        throw Error("Missing workspace list");
+      if (!rows.some(row => row.id === id)) return null;
       const record = await api("read", { id });
       if (record?.value?.id !== id || !Number.isInteger(record.revision))
         throw Error("Missing workspace receipt");

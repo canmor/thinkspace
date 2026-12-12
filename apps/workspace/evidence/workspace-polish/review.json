@@ -1,0 +1,45 @@
+{
+  "mobile-activity": {
+    "before": "expect(locator).toContainText(expected) failed\n\nLocator: getByLabel('Activity', { exact: true })\nExpected substring: \"New reply\"\nReceived string:    \"Activity 0 · All viewedViewed · Exploration · C1 · Conversation · Interactive schedule · Request 1\"\nTimeout: 500ms",
+    "after": {
+      "pending": {
+        "unread": true,
+        "refining": true
+      },
+      "saved": 40,
+      "providerCalls": 1
+    }
+  },
+  "mobile-resume": {
+    "before": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   refining: false,\n-   refining: true,\n    unread: true\n  }",
+    "after": {
+      "pending": {
+        "unread": true,
+        "refining": true
+      },
+      "saved": 67,
+      "providerCalls": 1
+    }
+  },
+  "missing-compose-workspace": {
+    "before": "expect(locator).toHaveValue(expected) failed\n\nLocator: getByLabel('Workspace', { exact: true })\nExpected: \"15339215-4ef0-40a8-ae6e-881e2a67cb8d\"\nTimeout: 5000ms\nError: element(s) not found",
+    "after": {
+      "operations": [
+        "list",
+        "list",
+        "list",
+        "read",
+        "list",
+        "read"
+      ],
+      "providerCalls": 1
+    }
+  },
+  "history": {
+    "before": "expect(locator).toBeInViewport() failed\n\nLocator:  locator('.topic-card').filter({ has: locator('.node-heading small').getByText('Conversation', { exact: true }) }).locator('.messages article.assistant').nth(4)\nExpected: in viewport\nReceived: viewport ratio 0\nTimeout:  1000ms",
+    "after": [
+      "Latest reply preserved",
+      "Activity anchor preserved"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+✔ binding identity and complete contracts control migration; new fields keep admitted defaults (1.562ms)
+✔ empty, duplicate, absent and failed captures leave all sources untouched (3.66075ms)
+✔ review rejects a changed path or changed values before allocating anything (0.452833ms)
+✔ two selected segments keep their own endpoints and the compiler deduplicates only at send (1.133334ms)
+✔ anchors, direct inclusion, snapshot stability, missing sources and byte budget (3.275083ms)
+✔ provider receives the inspected attributed history (3.806375ms)
+✔ legacy workspace opens; invalid identities, references and version contracts fail at both SQLite boundaries (15.990709ms)
+✔ provider exception retains attributed request and retry diagnosis (2.346584ms)
+✔ new acceptance uses the conditional T13 guidance without benchmark input (7.434ms)
+✔ diagnostics distinguish stages and editable suggestions keep requirements (0.6665ms)
+✔ R7-01: truncation and malformed envelopes preserve text-only intent (0.144833ms)
+✔ R7-01: refinement advice respects the original instruction and explains conflicts separately (0.066375ms)
+✔ T13 matched restraint receipts contain only a single sentence and identical paired inputs (2.844958ms)
+✔ missing credentials give server-side setup guidance without asking for a browser secret (0.189792ms)
+✔ AC-09/10/12/13/14/15/16: fork is atomic, retries reuse input and cuts preserve ownership (25.032708ms)
+✔ AC-18: acceptance and result write failures recover only durable state (11.803458ms)
+✔ AC-19/21: migration preserves old captures and originals, validates new captures and budget (734.839ms)
+✔ pre-upgrade retry keeps baseline system input and a new request uses compact guidance (10.062333ms)
+✔ R7-02: stale initial and interrupted refinements spend no provider call or pending slot (143.511625ms)
+✔ stale context cannot accept a request or split a previewed fork (5.272708ms)
+✔ restart restores branch, anchor and positions and rejects a stale writer (10.573833ms)
+✔ HTTP generation checks the exact stored snapshot before calling the provider (471.747208ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1028.666417

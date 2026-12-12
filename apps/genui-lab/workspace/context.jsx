@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { decodeEnvelope } from "../src/envelope";
 import { compile, history } from "../../workspace/domain.mjs";
 import { segmentAt } from "../../workspace/topics.mjs";
@@ -87,11 +87,11 @@ export function Values({ value, title = "Captured" }) {
       <b>
         {title} · Revision {value.revision}
       </b>
-      {Object.entries(value.state).map(([key, v]) => {
-        const props = value.projection?.find((i) => i.type === "Control" && i.binding === key)?.props;
+      {Object.keys(value.state).map(key => {
+        const field = displayField(value, key);
         return (
           <span key={key}>
-            {props?.label || key} <strong>{props?.choices?.[v] || v}</strong>
+            {field.label} <strong>{field.value}</strong>
           </span>
         );
       })}
@@ -108,6 +108,42 @@ export function Values({ value, title = "Captured" }) {
     </div>
   );
 }
+// Match by binding and resolve labels against each revision. A renamed
+// control or a changed set of choices must not hide the captured value.
+function displayField(artifact, key) {
+  const props = artifact.projection?.find(i => i.type === "Control" && i.binding === key)?.props;
+  const raw = artifact.state[key];
+  return { label: props?.label || key, value: props?.choices?.[raw] ?? raw ?? "—" };
+}
+
+export function ValueComparison({ capture, live }) {
+  const keys = new Set([...Object.keys(capture.state), ...Object.keys(live.state)]);
+  return (
+    <div className="comparison">
+      <table aria-label="Captured and live values">
+        <thead><tr><th scope="col">Parameter</th><th scope="col">Captured</th><th scope="col">Live</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Revision</th><td>{capture.revision}</td><td>{live.revision}</td></tr>
+          {[...keys].map(key => {
+            const before = displayField(capture, key);
+            const now = displayField(live, key);
+            return <tr key={key}>
+              <th scope="row">{before.label}{before.label !== now.label && " → " + now.label}</th>
+              <td>{before.value}</td>
+              <td className={before.value !== now.value ? "different" : ""}>{now.value}</td>
+            </tr>;
+          })}
+        </tbody>
+      </table>
+      <details>
+        <summary>Specification, state and output</summary>
+        <Values value={capture}/>
+        <Values value={live} title="Live"/>
+      </details>
+    </div>
+  );
+}
+
 export function Live({ watch, current, title }) {
   const art = useSyncExternalStore(watch, current);
   return art && <Values value={art} title={title || "Live"} />;
@@ -203,7 +239,7 @@ export function Inspector({ w, target, draft, preview, attachArtifact, disabled,
     }
   }
   return (
-    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details className="inspector" onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>Context inspector</summary>
       {open && (
         <>
@@ -254,12 +290,14 @@ export function Inspector({ w, target, draft, preview, attachArtifact, disabled,
 }
 export function Preview({ w, source, close, attach, disabled }) {
   const dialog = useRef(null);
-  useEffect(() => {
-    dialog.current.showModal();
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    el.showModal();
+    return () => el.close();
   }, []);
   return (
-    <dialog ref={dialog} onCancel={close}>
-      <h2>
+    <dialog ref={dialog} onCancel={close} aria-labelledby="preview-title">
+      <h2 id="preview-title">
         {source.single
           ? "Individual message"
           : source.historical
@@ -278,7 +316,7 @@ export function Preview({ w, source, close, attach, disabled }) {
         <Message key={m.id} w={w} m={m} />
       ))}
       <footer>
-        {source.replace ? "Replace snapshot for" : "Attach to"} {name(w, source.target.id)}
+        <span>{source.replace ? "Replace snapshot for" : "Attach to"} <b>{name(w, source.target.id)}</b></span>
         <button onClick={close}>Cancel</button>
         <button className="primary" disabled={disabled} onClick={attach}>
           {source.replace ? "Replace with full path" : "Attach to current request"}

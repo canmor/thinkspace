@@ -61,7 +61,8 @@ export function Control({
         </select>
       ) : (
         <>
-          <output>{value}</output>
+          {/* Keep the range as the label's only control. It exposes its own value. */}
+          <span aria-hidden="true">{value}</span>
           <input
             type="range"
             min={min}

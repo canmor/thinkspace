@@ -231,6 +231,56 @@ try {
     assert.equal(read().artifacts[0].state.a, 55);
     return { state: read().artifacts[0].state, attachments: draft.attachments.length };
   });
+  for (const reject of [true, false]) {
+    await run(reject ? "mobile-activity" : "mobile-resume", async ({ page, setup, card, button, read, done }) => {
+      const { writer } = await setup();
+      await button("Open Focus", card).click();
+      const pane = page.locator(".focus");
+      await button("Refine artifact", pane).click();
+      await page.setViewportSize({ width: 375, height: 812 });
+      const activity = page.getByLabel("Activity", { exact: true });
+      const destination = button("Refining Interactive artifact");
+      await expect(destination).toBeVisible();
+      let held = false;
+      await page.route("**/api", async route => {
+        const body = route.request().postDataJSON();
+        if (body.op !== "save" || body.value.artifacts[0]?.state.a !== 67) return route.continue();
+        held = true;
+        await done.promise;
+        if (reject) return route.fulfill({ status: 400, json: { error: "Mobile save rejected" } });
+        return route.continue();
+      });
+      await pane.getByRole("slider").fill("67");
+      await expect.poll(() => held).toBe(true);
+      if (reject) await activity.selectOption("0");
+      else await page.getByLabel("Resume draft").selectOption("0");
+      // Allow a complete render while the outgoing save is still pending.
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const pending = { unread: (await activity.textContent()).includes("New reply"), refining: await destination.isVisible() };
+      done.resolve();
+      if (reject) {
+        await expect(page.locator(".workspace-error")).toContainText("Mobile save rejected");
+        await expect(pane.getByRole("slider")).toHaveValue("40");
+        await expect(activity).toContainText("New reply", { timeout: 500 });
+        await page.screenshot({ path: join(out, "unread.png") });
+        await button("Dismiss").click();
+        await activity.selectOption("0");
+        await expect(pane).toHaveCount(0);
+        await expect(activity).toContainText("Viewed");
+      } else {
+        await expect(pane).toHaveCount(0);
+        const editor = card.locator("textarea");
+        await expect(editor).toHaveAttribute("data-editor", writer);
+        await expect(editor).toBeFocused();
+        await expect(editor).toHaveValue("Keep writing here");
+        await expect(editor).toBeInViewport({ ratio: 0.99 });
+        await page.screenshot({ path: join(out, "resume.png") });
+      }
+      assert.deepEqual(pending, { unread: true, refining: true });
+      assert.equal(read().artifacts[0].state.a, reject ? 40 : 67);
+      return { pending, saved: read().artifacts[0].state.a };
+    });
+  }
   await run("focus-preview", async ({ page, setup, card, button, read }) => {
     const { art, writer } = await setup();
     await button("Attach to current request", card).click();
@@ -329,6 +379,37 @@ try {
     await button("Send message", card).click();
     await expect.poll(() => read().requests[0]?.status).toBe("succeeded");
     return { writes, requests: read().requests.length };
+  });
+  await run("missing-compose-workspace", async ({ page, setup, button, read }) => {
+    await setup();
+    const before = read();
+    await page.evaluate(() => sessionStorage.setItem("thinkspace.creation.1", JSON.stringify({
+      workspace: crypto.randomUUID(), destination: crypto.randomUUID(),
+    })));
+    let offline = true;
+    const operations = [];
+    await page.route("**/api", async route => {
+      const { op } = route.request().postDataJSON();
+      operations.push(op);
+      if (offline) return route.abort("failed");
+      return route.continue();
+    });
+    await page.reload();
+    await expect(button("Check again")).toBeVisible();
+    assert.ok(await page.evaluate(() => sessionStorage.getItem("thinkspace.creation.1")));
+    offline = false;
+    await button("Check again").click();
+    await expect(page.getByLabel("Workspace", { exact: true })).toHaveValue(before.id);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator(".workspace-error")).toContainText("could not be found");
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("thinkspace.creation.1")), null);
+    await page.screenshot({ path: join(out, "missing.png") });
+    await page.reload();
+    await expect(page.getByLabel("Workspace", { exact: true })).toHaveValue(before.id);
+    await expect(button("Check again")).toHaveCount(0);
+    assert.ok(operations.every(op => ["list", "read"].includes(op)));
+    assert.deepEqual(read(), before);
+    return { operations };
   });
   await run("compose", async ({ page, setup, button, card, read, locate }) => {
     const { root } = await setup();

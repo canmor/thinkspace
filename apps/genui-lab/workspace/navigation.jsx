@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from "react";
+import { Icon } from "./icons";
 import { segmentAt, targetExists } from "../../workspace/topics.mjs";
 import { excerpt, kind, name } from "./context";
 
@@ -98,6 +99,20 @@ export function activity(w, seen) {
       };
     });
 }
+// Keep native pickers for keyboard, type-ahead and platform touch menus.
+// The closed control has a compact, stable label even with long option text.
+function Picker({ icon, label, count, children, ...props }) {
+  return (
+    <div className="picker" title={props.title || props["aria-label"]}>
+      <Icon name={icon} size={17} />
+      <span>{label}</span>
+      {count > 0 && <b>{count}</b>}
+      <Icon name="down" size={13} />
+      <select value="" {...props}>{children}</select>
+    </div>
+  );
+}
+
 export function Navigation({ w, items, drafts, resume, visit, locate, selected }) {
   const pending = items.filter((i) => i.waiting || i.unseen);
   const locations = [
@@ -115,7 +130,7 @@ export function Navigation({ w, items, drafts, resume, visit, locate, selected }
   const first = pending.find((i) => i.waiting) || pending[0];
   return (
     <>
-      <select aria-label="Locate object" value="" onChange={(e) => locate(e.target.value)}>
+      <Picker icon="locate" label="Locate" aria-label="Locate object" onChange={(e) => locate(e.target.value)}>
         <option disabled value="">
           Locate ·{" "}
           {locations
@@ -129,11 +144,10 @@ export function Navigation({ w, items, drafts, resume, visit, locate, selected }
             {l.title}
           </option>
         ))}
-      </select>
-      <select
+      </Picker>
+      <Picker icon="activity" label="Activity" count={pending.length}
         aria-label="Activity"
-        title="Open a result to mark it viewed"
-        value=""
+        title={first ? first.state + " · Open a result to mark it viewed" : "Activity · All viewed"}
         onChange={(e) => visit(items[Number(e.target.value)])}
       >
         <option disabled value="">
@@ -144,10 +158,9 @@ export function Navigation({ w, items, drafts, resume, visit, locate, selected }
             {i.title}
           </option>
         ))}
-      </select>
-      <select
+      </Picker>
+      <Picker icon="draft" label="Drafts" count={drafts.length}
         aria-label="Resume draft"
-        value=""
         onChange={(e) => resume(drafts[Number(e.target.value)].target)}
       >
         <option disabled value="">
@@ -158,52 +171,123 @@ export function Navigation({ w, items, drafts, resume, visit, locate, selected }
             {name(w, t.id)} · {text.slice(0, 45) || "Saved materials"}
           </option>
         ))}
-      </select>
+      </Picker>
     </>
   );
 }
-export function Messages({ messages, children, readings, location }) {
+export function revealTarget(el) {
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    if (parent.matches("details")) parent.open = true;
+    if (parent.matches(".messages,.node-content,.focus")) {
+      const bounds = parent.getBoundingClientRect();
+      if (!bounds.width) continue;
+      parent.scrollTop += (el.getBoundingClientRect().top - bounds.top) *
+        parent.offsetWidth / bounds.width - (parent.matches(".focus") ? 72 : 8);
+    }
+  }
+}
+
+export function Messages({ messages, children, readings, location, pathAction, jump }) {
   const list = useRef(null);
+  const stream = useRef(null);
+  const anchor = useRef(null);
+  const automaticTop = useRef(null);
   const follow = useRef(!readings.has(location));
   useLayoutEffect(() => {
     if (!follow.current) list.current.scrollTop = readings.get(location);
   }, [location]);
   const latest = () => {
+    anchor.current = null;
+    follow.current = true;
     list.current.scrollTop = list.current.scrollHeight;
+    automaticTop.current = list.current.scrollTop;
   };
   useLayoutEffect(() => {
     if (follow.current) latest();
   }, [messages.at(-1)?.id]);
+
+  function align(message) {
+    const pane = list.current.closest(".focus,.node-content");
+    revealTarget(message);
+    automaticTop.current = list.current.scrollTop;
+    anchor.current = { message, pane, outerTop: pane.scrollTop, top: message.offsetTop };
+  }
+
+  // Remember which message the reader actually chose, including in Focus
+  // and short windows where the surrounding pane is the scrolling element.
+  useLayoutEffect(() => {
+    anchor.current = null;
+    if (!jump) return;
+    follow.current = jump.message === messages.at(-1)?.id;
+    if (!jump.message) return;
+    const message = Array.from(stream.current?.children ?? []).find(el => el.dataset.result === jump.message);
+    if (message) align(message);
+  }, [jump]);
+  // Earlier Worker results can grow without changing the last article or
+  // the constrained viewport. Observe the entire unbounded content instead.
+  useLayoutEffect(() => {
+    const last = stream.current?.lastElementChild;
+    if (!last) return;
+    const observer = new ResizeObserver(() => {
+      if (anchor.current) {
+        const { message, pane, outerTop, top } = anchor.current;
+        if (!message.isConnected || pane.scrollTop !== outerTop || list.current.scrollTop !== automaticTop.current)
+          anchor.current = null;
+        else if (message.offsetTop !== top) align(message);
+        return;
+      }
+      // Promotion replaces the inline Worker while its action button is focused.
+      if (follow.current && (!last.contains(document.activeElement) ||
+          document.activeElement.closest(".answer-actions"))) latest();
+    });
+    observer.observe(stream.current);
+    observer.observe(list.current);
+    return () => observer.disconnect();
+  }, [messages.at(-1)?.id]);
   return (
     <>
-      {messages.length > 0 && (
-        <button
-          className="latest"
-          onClick={() => {
-            latest();
-            const focus = list.current.closest(".focus");
-            if (focus)
-              focus.scrollTop +=
-                list.current.lastElementChild.getBoundingClientRect().top - focus.getBoundingClientRect().top;
-          }}
-        >
-          Latest ↓
-        </button>
-      )}
+      <div className="message-tools">
+        {pathAction}
+        {messages.length > 0 && (
+          <button
+            className="latest" aria-label="Latest ↓"
+            onClick={() => {
+              latest();
+              const pane = list.current.closest(".focus,.node-content");
+              const inFocus = pane.classList.contains("focus");
+              if (inFocus || getComputedStyle(list.current).overflowY === "visible") {
+                const distance = stream.current.lastElementChild.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+                pane.scrollTop += distance * pane.offsetWidth / pane.getBoundingClientRect().width - (inFocus ? 72 : 8);
+              }
+            }}
+          >
+            Latest <Icon name="latest" size={14} />
+          </button>
+        )}
+      </div>
       <div
         ref={list}
-        className="messages"
+        className="messages" role="region" aria-label="Messages" tabIndex={messages.length ? 0 : -1}
         onScroll={({ currentTarget: el }) => {
+          // A programmatic scroll can arrive after the Worker grew the answer.
+          // Its previous end position is not a manual scroll back.
+          if (el.scrollTop === automaticTop.current) {
+            if (follow.current) readings.delete(location);
+            else readings.set(location, el.scrollTop);
+            return;
+          }
+          anchor.current = null;
+          automaticTop.current = null;
           follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
           if (follow.current) readings.delete(location);
           else readings.set(location, el.scrollTop);
         }}
       >
-        {children}
+        {messages.length > 0 && <div className="message-stream" ref={stream}>{children}</div>}
       </div>
     </>
   );
 }
 export function summary(messages) {
-  return messages.length ? messages.length + " messages · " + excerpt(messages.at(-1)) : "No messages yet";
+  return messages.length ? messages.length + (messages.length === 1 ? " message · " : " messages · ") + excerpt(messages.at(-1)) : "No messages yet";
 }

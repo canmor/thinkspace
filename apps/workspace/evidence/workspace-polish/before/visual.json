@@ -1,0 +1,83 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "shots": {
+    "start": {
+      "width": 1440,
+      "height": 960,
+      "overflow": []
+    },
+    "phone-start": {
+      "width": 375,
+      "height": 812,
+      "overflow": []
+    },
+    "phone-empty": {
+      "width": 375,
+      "height": 812,
+      "overflow": [
+        "HEADER",
+        "page"
+      ]
+    },
+    "phone-wait": {
+      "width": 375,
+      "height": 812,
+      "overflow": [
+        "HEADER",
+        "page"
+      ]
+    },
+    "phone-answer": {
+      "width": 375,
+      "height": 812,
+      "overflow": [
+        "HEADER",
+        "page"
+      ]
+    },
+    "phone-focus": {
+      "width": 375,
+      "height": 812,
+      "overflow": [
+        "HEADER",
+        "page"
+      ]
+    },
+    "laptop-answer": {
+      "width": 1024,
+      "height": 740,
+      "overflow": []
+    },
+    "sidebar": {
+      "width": 1024,
+      "height": 740,
+      "overflow": []
+    },
+    "laptop-inline": {
+      "width": 1024,
+      "height": 740,
+      "overflow": []
+    },
+    "pair": {
+      "width": 1440,
+      "height": 960,
+      "overflow": []
+    },
+    "changed": {
+      "width": 1440,
+      "height": 960,
+      "overflow": []
+    },
+    "search": {
+      "width": 1440,
+      "height": 960,
+      "overflow": []
+    },
+    "no-matches": {
+      "width": 1440,
+      "height": 960,
+      "overflow": []
+    }
+  }
+}

@@ -93,6 +93,36 @@ const topic = card("Conversation"),
   original = card("Continuation");
 const activity = page.getByLabel("Activity", { exact: true });
 const dialog = page.getByRole("dialog");
+
+// The last reply is plain text. Only the two earlier interactive answers grow.
+async function checkLateHistory(historical) {
+  await button(topic, "Collapse").click();
+  await expect(topic.locator(".messages")).toHaveCount(0);
+  await page.evaluate(() => {
+    const post = Worker.prototype.postMessage;
+    const pending = [];
+    Worker.prototype.postMessage = function (message, ...args) {
+      if (message.kind !== "open") return post.call(this, message, ...args);
+      pending.push(() => post.call(this, message, ...args));
+    };
+    window.releaseHistory = () => {
+      Worker.prototype.postMessage = post;
+      delete window.releaseHistory;
+      pending.forEach(send => send());
+    };
+  });
+  if (historical) await pick(activity, /· Delivery priority ·/);
+  else await button(topic, "Expand").click();
+  await expect(topic.locator(".messages .validating")).toHaveCount(2);
+  const target = topic.locator(".messages article.assistant").nth(historical ? 2 : 4);
+  await expect(target).toBeInViewport();
+  await page.evaluate(() => window.releaseHistory());
+  await expect(topic.locator(".messages .stack table")).toHaveCount(2);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(target).toBeInViewport({ ratio: 0.95, timeout: 1000 });
+  await page.screenshot({ path: join(out, historical ? "history.png" : "latest.png") });
+  events.push(historical ? "Activity anchor preserved" : "Latest reply preserved");
+}
 try {
   await page.goto("http://127.0.0.1:" + port);
   await page.getByLabel("Workspace name").fill("Architecture Decision Exploration");
@@ -114,6 +144,10 @@ try {
   await button(topic, "Latest ↓").click();
   await expect.poll(() => topic.locator(".messages").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await expect.poll(async () => (await read()).requests.at(-1).status).toBe("succeeded");
+  if (!live) {
+    await checkLateHistory(false);
+    await checkLateHistory(true);
+  }
   await button(topic, "Branch here").nth(1).click();
   const fork = card("Fork draft");
   await send(fork, "Delivery branch");

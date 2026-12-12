@@ -13,22 +13,22 @@ Open [the workspace](http://127.0.0.1:4178). Supply an authorized OpenAI API cre
 ## Work on the Canvas
 
 1. Type a first question and choose **Start thinking**, or create a named workspace first. The default Topic is Exploration. Select its heading and use **Rename** to change it. For an interactive example, ask for the B03 comparison matrix with weights 40, 25 and 35 and synthetic scores.
-2. Change a weight, then choose **Open as workspace artifact**. Select and edit the Artifact. Choose **Attach to current request** to capture its state for the input target shown in the toolbar. If the live Artifact changes, choose **Update to current** to replace the draft's capture.
-3. Choose **Open Focus** (the split-pane button) on a Topic or Artifact for a larger view. Close it to return to the Canvas. While a request is running, update parameters, move nodes or edit the next draft. The reply appears on its accepted Topic.
+2. Change a weight, then choose **Open as workspace artifact**. Select and edit the Artifact. Choose **Attach to current request** to capture its state for the input target shown in the toolbar. Compare **Captured** with **Live** if the source changes. Only **Update to current** replaces the draft's capture.
+3. Choose **Open Focus** (the split-pane button) on a Topic or Artifact for a larger view. Focus opens beside the Canvas on a wide screen and fills the work area on a phone. Use **Close Focus** or press Escape in the pane to return. While a request is running, update parameters, move nodes or edit the next draft. The reply appears on its accepted Topic.
 4. Choose **Branch here** on an assistant answer. The ForkDraft can be canceled until its first send is accepted. The original Topic then shows a shared prefix and a continuation beside the new branch.
 5. Choose **Refine artifact** to edit the Artifact with a dedicated composer. A revision that conflicts with a parameter change reports the conflict and retains the latest saved parameters.
 6. Inspect **Submitted context** on an answer or request to see its captured inputs. On restart, an interrupted request offers **Retry original request** with its original input.
 
 ## Find and combine ideas
 
-- Use **⌘/Ctrl+K** to find workspaces or current Topics and promoted Artifacts by title or excerpt. Enter opens the first match. Tab reaches individual results. The sidebar lists workspaces and creates new ones. Use **＋ Topic** for a separate path.
+- Use **⌘/Ctrl+K** to find workspaces or current Topics and promoted Artifacts by title or excerpt. Enter opens the first match. Use the arrow keys or Tab to choose a result and Escape to close search. Open the sidebar at the top left to list or create workspaces. Use **＋ Topic** for a separate path.
 - Drag a heading to move one card. Pan the background, use the bottom zoom controls or Fit View, and use **All links** to reveal context and provenance. The minus and expand buttons override automatic detail. Click a composer to choose the writing target. **⌘/Ctrl+Enter** submits it.
 - Shift-click headings or press their **+** buttons to select two or more sources. Choose **Create discussion with selected sources**. Review each fixed path or Artifact, name the destination, then cancel or create the discussion. Creating it saves a draft without spending a model call. Review **Context inspector** before sending. You can remove a source, replace a changed Artifact or explicitly review a longer path. An individual message stays fixed.
 - Before creation, the landing question survives reload in the same browser tab if session storage is available. After creation, SQLite owns saved drafts. Local storage remembers the workspace, active editor, selection, Focus, detail overrides, viewport and acknowledgements. Use the same origin to return. A server restart never resubmits a draft.
 
 For a disposable workspace use `THINKSPACE_DB="$(mktemp -d)/workspace.sqlite" node --env-file=.env apps/workspace/server.mjs` from the repository root. Keep the credential server-side. The loopback app stores plaintext locally and sends submitted content to the configured provider. Stop with Ctrl+C. See [product validation](evidence/product-workspace/README.md) for isolated automated runs.
 
-If a creation response is lost, the app checks SQLite for the destination. **Check again** repeats only that lookup. Restore the server connection before checking. A recovered first question stays editable until you explicitly send it. If the lookup confirms there is no destination, retry with the retained input. Keep the same tab open while checking, especially if session storage is unavailable. [PR #9 review evidence](evidence/product-workspace/review/README.md)
+If a creation response is lost, the app checks SQLite for the destination. **Check again** repeats only the read-only checks. Restore the server connection before checking. A recovered first question stays editable until you explicitly send it. If the lookup confirms there is no destination, retry with the retained input. When a reloaded tab cannot find a pending discussion in the current database, check the workspace and database selection before recreating it. Keep the same tab open while checking, especially if session storage is unavailable. [PR #9 review evidence](evidence/product-workspace/review/README.md)
 
 ## Schema-1 migration and recovery
 
@@ -49,7 +49,10 @@ node --test apps/workspace/*.test.mjs
 npm run build --prefix apps/genui-lab
 npm test --prefix apps/genui-lab
 node apps/genui-lab/workspace/journey.mjs /tmp/thinkspace-canvas-review
+node apps/genui-lab/workspace/visual-journey.mjs /tmp/thinkspace-visual-review
 ```
+
+[Responsive layout evidence](evidence/workspace-polish/README.md) includes before and after images, failure cases, the scoring method and the full set of verification commands.
 
 Use a fresh journey output directory. The browser runner uses a controlled asynchronous Provider and a separate temporary SQLite database. It records screenshots, exact synthetic Provider inputs and structure readback. The verification commands issue no real model requests. See the [Canvas acceptance results](evidence/canvas-first/README.md), [historical walking-skeleton evidence](evidence/README.md) and [ADR 0007](../../docs/architecture/adr/0007-canvas-topic-and-request-acceptance.md).
 

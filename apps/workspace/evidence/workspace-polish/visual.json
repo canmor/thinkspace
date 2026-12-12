@@ -1,0 +1,294 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "shots": {
+    "start": {
+      "width": 1440,
+      "height": 960,
+      "controls": 3,
+      "minContrast": 5.44,
+      "overflow": [],
+      "problems": []
+    },
+    "ready": {
+      "width": 1440,
+      "height": 960,
+      "controls": 4,
+      "minContrast": 5.44,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-start": {
+      "width": 375,
+      "height": 812,
+      "controls": 3,
+      "minContrast": 5.44,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-empty": {
+      "width": 375,
+      "height": 812,
+      "controls": 15,
+      "minContrast": 5.44,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-wait": {
+      "width": 375,
+      "height": 812,
+      "controls": 25,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-answer": {
+      "width": 375,
+      "height": 812,
+      "controls": 26,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-focus": {
+      "width": 375,
+      "height": 812,
+      "controls": 22,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "laptop-answer": {
+      "width": 1024,
+      "height": 740,
+      "controls": 26,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "resized": {
+      "width": 320,
+      "height": 640,
+      "controls": 26,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "landscape": {
+      "width": 667,
+      "height": 375,
+      "controls": 26,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "landscape-write": {
+      "width": 667,
+      "height": 375,
+      "controls": 26,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "landscape-focus": {
+      "width": 667,
+      "height": 375,
+      "controls": 22,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "sidebar": {
+      "width": 1024,
+      "height": 740,
+      "controls": 29,
+      "minContrast": 5.15,
+      "overflow": [],
+      "problems": []
+    },
+    "laptop-inline": {
+      "width": 1024,
+      "height": 740,
+      "controls": 34,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "pair": {
+      "width": 1440,
+      "height": 960,
+      "controls": 44,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "changed": {
+      "width": 1440,
+      "height": 960,
+      "controls": 47,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "search": {
+      "width": 1440,
+      "height": 960,
+      "controls": 50,
+      "minContrast": 5.15,
+      "overflow": [],
+      "problems": []
+    },
+    "no-matches": {
+      "width": 1440,
+      "height": 960,
+      "controls": 49,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "preview": {
+      "width": 1440,
+      "height": 960,
+      "controls": 43,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "failure": {
+      "width": 1440,
+      "height": 960,
+      "controls": 43,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "focus-failure": {
+      "width": 1440,
+      "height": 960,
+      "controls": 43,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "tablet": {
+      "width": 768,
+      "height": 1024,
+      "controls": 43,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "small": {
+      "width": 320,
+      "height": 640,
+      "controls": 43,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "small-search": {
+      "width": 320,
+      "height": 640,
+      "controls": 48,
+      "minContrast": 5.15,
+      "overflow": [],
+      "problems": []
+    },
+    "small-artifact": {
+      "width": 320,
+      "height": 640,
+      "controls": 50,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-preview": {
+      "width": 430,
+      "height": 900,
+      "controls": 50,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-fork": {
+      "width": 430,
+      "height": 900,
+      "controls": 24,
+      "minContrast": 5.44,
+      "overflow": [],
+      "problems": []
+    },
+    "long-search": {
+      "width": 1280,
+      "height": 800,
+      "controls": 31,
+      "minContrast": 5.15,
+      "overflow": [],
+      "problems": []
+    },
+    "revised": {
+      "width": 1280,
+      "height": 800,
+      "controls": 43,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "saving": {
+      "width": 1280,
+      "height": 800,
+      "controls": 28,
+      "minContrast": 5.44,
+      "overflow": [],
+      "problems": []
+    },
+    "retry": {
+      "width": 1280,
+      "height": 800,
+      "controls": 30,
+      "minContrast": 5.44,
+      "overflow": [],
+      "problems": []
+    },
+    "choices": {
+      "width": 1280,
+      "height": 800,
+      "controls": 37,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "graphic": {
+      "width": 1280,
+      "height": 800,
+      "controls": 42,
+      "minContrast": 5.28,
+      "overflow": [],
+      "problems": []
+    },
+    "selection": {
+      "width": 1280,
+      "height": 800,
+      "controls": 44,
+      "minContrast": 5.15,
+      "overflow": [],
+      "problems": []
+    },
+    "discussion": {
+      "width": 1280,
+      "height": 800,
+      "controls": 56,
+      "minContrast": 5.15,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-discussion": {
+      "width": 375,
+      "height": 812,
+      "controls": 56,
+      "minContrast": 5.15,
+      "overflow": [],
+      "problems": []
+    }
+  }
+}

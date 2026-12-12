@@ -1,0 +1,286 @@
+{
+  "browser": "159.0.8154.6",
+  "errors": [],
+  "shots": {
+    "start": {
+      "width": 1440,
+      "height": 960,
+      "controls": 3,
+      "overflow": [],
+      "problems": []
+    },
+    "ready": {
+      "width": 1440,
+      "height": 960,
+      "controls": 4,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-start": {
+      "width": 375,
+      "height": 812,
+      "controls": 3,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-empty": {
+      "width": 375,
+      "height": 812,
+      "controls": 15,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-wait": {
+      "width": 375,
+      "height": 812,
+      "controls": 25,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-answer": {
+      "width": 375,
+      "height": 812,
+      "controls": 26,
+      "overflow": [],
+      "problems": []
+    },
+    "phone-focus": {
+      "width": 375,
+      "height": 812,
+      "controls": 26,
+      "overflow": [],
+      "problems": [
+        "Unnamed <button aria-pressed=\"false\"><svg aria-hidden=\"true\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill"
+      ]
+    },
+    "laptop-answer": {
+      "width": 1024,
+      "height": 740,
+      "controls": 26,
+      "overflow": [],
+      "problems": []
+    },
+    "sidebar": {
+      "width": 1024,
+      "height": 740,
+      "controls": 29,
+      "overflow": [],
+      "problems": []
+    },
+    "laptop-inline": {
+      "width": 1024,
+      "height": 740,
+      "controls": 34,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\">"
+      ]
+    },
+    "pair": {
+      "width": 1440,
+      "height": 960,
+      "controls": 44,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\">"
+      ]
+    },
+    "changed": {
+      "width": 1440,
+      "height": 960,
+      "controls": 47,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"80\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">"
+      ]
+    },
+    "search": {
+      "width": 1440,
+      "height": 960,
+      "controls": 50,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"80\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">"
+      ]
+    },
+    "no-matches": {
+      "width": 1440,
+      "height": 960,
+      "controls": 49,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"80\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">"
+      ]
+    },
+    "preview": {
+      "width": 1440,
+      "height": 960,
+      "controls": 43,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">"
+      ]
+    },
+    "failure": {
+      "width": 1440,
+      "height": 960,
+      "controls": 43,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">"
+      ]
+    },
+    "focus-failure": {
+      "width": 1440,
+      "height": 960,
+      "controls": 43,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\">"
+      ]
+    },
+    "tablet": {
+      "width": 768,
+      "height": 1024,
+      "controls": 43,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\">"
+      ]
+    },
+    "small": {
+      "width": 320,
+      "height": 640,
+      "controls": 43,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">"
+      ]
+    },
+    "small-search": {
+      "width": 320,
+      "height": 640,
+      "controls": 48,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">"
+      ]
+    },
+    "small-artifact": {
+      "width": 320,
+      "height": 640,
+      "controls": 50,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"80\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\">"
+      ]
+    },
+    "phone-preview": {
+      "width": 430,
+      "height": 900,
+      "controls": 50,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\" style=\"\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\" style=\"\">"
+      ]
+    },
+    "phone-fork": {
+      "width": 430,
+      "height": 900,
+      "controls": 24,
+      "overflow": [],
+      "problems": []
+    },
+    "long-search": {
+      "width": 1280,
+      "height": 800,
+      "controls": 31,
+      "overflow": [],
+      "problems": []
+    },
+    "revised": {
+      "width": 1280,
+      "height": 800,
+      "controls": 43,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"40\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"25\">",
+        "Unnamed <input min=\"0\" max=\"100\" type=\"range\" value=\"35\">"
+      ]
+    },
+    "saving": {
+      "width": 1280,
+      "height": 800,
+      "controls": 28,
+      "overflow": [],
+      "problems": []
+    },
+    "retry": {
+      "width": 1280,
+      "height": 800,
+      "controls": 30,
+      "overflow": [],
+      "problems": []
+    },
+    "choices": {
+      "width": 1280,
+      "height": 800,
+      "controls": 37,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"10\" max=\"40\" type=\"range\" value=\"37\">"
+      ]
+    },
+    "graphic": {
+      "width": 1280,
+      "height": 800,
+      "controls": 42,
+      "overflow": [],
+      "problems": [
+        "Unnamed <input min=\"10\" max=\"40\" type=\"range\" value=\"23\">"
+      ]
+    }
+  }
+}
