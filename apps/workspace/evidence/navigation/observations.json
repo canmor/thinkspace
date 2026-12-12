@@ -1,0 +1,31 @@
+[
+  "01-full-path",
+  "Canvas path captured ten messages, four inherited duplicates omitted",
+  [
+    "Exploration · C1 · Shared history · #2 · Assistant · Interactive + text · Native Hybrid, Tauri or Electron",
+    "Exploration · C1 · Shared history · #4 · Assistant · Interactive response",
+    "Exploration · C1 · Continuation · #6 · Assistant · Delivery first · Electron",
+    "Exploration · C1 · Continuation · #8 · Assistant · Delivery first · Electron",
+    "Exploration · C1 · Continuation · #10 · Assistant · NATIVE-CHECKPOINT · Native Hybrid 9.00"
+  ],
+  "02-message",
+  "03-inspector",
+  "03-values",
+  {
+    "previewMatchesProvider": true,
+    "captured": 40,
+    "live": 80
+  },
+  "04-waiting",
+  "05-reply",
+  "05-result",
+  "06-return",
+  "07-resume",
+  {
+    "provider": "controlled",
+    "reply": "{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Delivery first · Electron\"}]}"
+  },
+  "08-continued",
+  "Failure visible and invalid location recovered without a write",
+  "Passed"
+]

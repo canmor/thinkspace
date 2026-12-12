@@ -1,0 +1,29 @@
+[
+  "01-full-path",
+  [
+    "Exploration · C1 · Shared history · #2 · Assistant · Interactive + text · Native Hybrid, Tauri or Electron",
+    "Exploration · C1 · Shared history · #4 · Assistant · Interactive response",
+    "Exploration · C1 · Continuation · #6 · Assistant · Delivery first · Electron",
+    "Exploration · C1 · Continuation · #8 · Assistant · Delivery first · Electron",
+    "Exploration · C1 · Continuation · #10 · Assistant · NATIVE-CHECKPOINT · Native Hybrid 9.00"
+  ],
+  "02-message",
+  "03-inspector",
+  "03-values",
+  {
+    "previewMatchesProvider": true,
+    "captured": 40,
+    "live": 80
+  },
+  "04-waiting",
+  "05-reply",
+  "05-result",
+  "06-return",
+  "07-resume",
+  {
+    "provider": "live final turn",
+    "reply": "{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Validate Native Hybrid first. The captured matrix set the Native experience weight to 40 out of 100, and Native Hybrid ranked first at 8.05, ahead of Tauri (7.60) and Electron (6.90). Electron is the delivery-first alternative.\"}]}"
+  },
+  "08-continued",
+  "Passed"
+]

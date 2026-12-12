@@ -306,3 +306,23 @@ test("R7-02: stale initial and interrupted refinements spend no provider call or
   assert.deepEqual(store.read(w.id),before);
   assert.equal(calls,0);
 });
+
+test("stale context cannot accept a request or split a previewed fork", async t => {
+  const {store,ops} = await fixture(t, () => assert.fail("unexpected provider call"));
+  const w = upgrade(workspace("Preview gate"));
+  const c = w.conversations[0];
+  const m = append(c,"assistant",assistant("Earlier decision"));
+  store.save(w,0);
+  const intended = fork(store,w.id,c,m.id);
+  const before = store.read(w.id);
+  const id = intended.draft.target.id;
+  const context = {version:2,included:[{source:id,snapshot:id,representation:"history",
+    scope:"history",values:[]}],excluded:[]};
+  await assert.rejects(ops.accept({...intended,context}),/Inspected context differs/);
+  assert.deepEqual(store.read(w.id),before);
+  context.included[0].values.push(m);
+  const {request} = await ops.accept({...intended,context});
+  assert.deepEqual(request.input.context.included[0],{...context.included[0],
+    source:request.target.id,snapshot:request.target.id});
+  assert.equal(context.included[0].source,id);
+});

@@ -126,3 +126,22 @@ td, th { padding: 4px; }
 .failure button { font-size: 13px; padding: 5px 8px; }
 .failure details { margin: 5px 0 0; font-size: 13px; }
 .composer:has(.failure[open]) textarea { min-height: 136px; }
+
+.workspace-tools select { width: min(166px, 42vw); }
+.node-heading small { background: #e3ede7; border-radius: 4px; padding: 2px 5px; font-weight: 650; }
+.overview:not(:empty) { padding: 0 12px 8px; color: var(--muted); font-size: 13px; }
+.overview button, .latest, .source-link { font-size: 12px; padding: 3px 7px; margin: 0 6px 3px 0; }
+.overview button { background: #fff0cb; border-color: #d1b581; }
+.source-link { margin-left: 6px; background: transparent; }
+.latest { float: right; }
+.messages { clear: both; }
+.values, .entry, .envelope { background: #f1f5ef; margin: 7px 0; padding: 7px; border-radius: 5px; font-size: 13px; }
+.entry { border-left: 3px solid var(--line); }
+.values span { display: flex; justify-content: space-between; gap: 8px; }
+.values details { margin-bottom: 0; }
+.source-body { white-space: pre-wrap; }
+dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); width: min(610px,94vw); max-height: 76vh; overflow-wrap: anywhere; padding: 0 20px; }
+dialog::backdrop { background: #183a3260; }
+dialog footer { position: sticky; bottom: 0; background: var(--paper); padding: 14px 0; border-top: 1px solid var(--line); }
+dialog button { margin-left: 8px; }
+.workspace-tools select[aria-label="Locate object"] { width: min(195px, 44vw); }
