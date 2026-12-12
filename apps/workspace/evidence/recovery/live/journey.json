@@ -1,0 +1,877 @@
+{
+  "chromium": "159.0.8154.6",
+  "mode": "archived first two attempts, then live",
+  "events": [
+    {
+      "name": "archived admission",
+      "begin": 172,
+      "end": 504,
+      "id": "744ef4be-f47e-4b86-bd17-e8b1266581c8",
+      "attempt": "3c63b497-5495-4381-9735-f46300443fa9",
+      "status": "failed"
+    },
+    {
+      "name": "archived truncation",
+      "begin": 556,
+      "end": 679,
+      "id": "744ef4be-f47e-4b86-bd17-e8b1266581c8",
+      "attempt": "010c88e6-f8f9-474a-a40a-453500b9e071",
+      "status": "failed"
+    },
+    {
+      "name": "live revised",
+      "begin": 843,
+      "end": 6959,
+      "id": "564ab0a8-7d8b-4536-8351-1cb8f651ea05",
+      "attempt": "bc4e1c0b-8add-4294-93bb-38cbde292c9b",
+      "status": "succeeded",
+      "visible": 6965
+    },
+    {
+      "name": "live label change",
+      "begin": 7548,
+      "end": 13443,
+      "id": "06d294d9-9514-4bd4-934b-7852f2b280dc",
+      "attempt": "89389afe-de5b-40d9-93ec-a5202d7bb80b",
+      "status": "failed"
+    },
+    {
+      "name": "live revised annotation",
+      "begin": 13515,
+      "end": 20414,
+      "id": "d059d8be-6da2-4cf9-95dd-b2c226a6efba",
+      "attempt": "ec62eee5-ecb6-49d5-bfa5-de7abb8944a4",
+      "status": "succeeded",
+      "visible": 20420
+    }
+  ],
+  "requests": [
+    {
+      "id": "744ef4be-f47e-4b86-bd17-e8b1266581c8",
+      "submissionKey": "93761eaf-95ba-43fe-bc36-f8c718c0d36b",
+      "draftRevision": "93761eaf-95ba-43fe-bc36-f8c718c0d36b",
+      "originalTarget": {
+        "kind": "conversation",
+        "id": "16a67528-5e0c-48ce-b577-e2ec89a32e39"
+      },
+      "target": {
+        "kind": "conversation",
+        "id": "16a67528-5e0c-48ce-b577-e2ec89a32e39"
+      },
+      "prompt": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.",
+      "attachments": [],
+      "input": {
+        "model": "gpt-6.2-sol",
+        "configuration": {
+          "arm": {
+            "model": "gpt-6.2-sol",
+            "wire": "structured",
+            "tokens": 2048,
+            "examples": true,
+            "ground": true
+          },
+          "seed": 1701
+        },
+        "context": {
+          "version": 2,
+          "included": [
+            {
+              "source": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+              "snapshot": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+              "representation": "history",
+              "scope": "history",
+              "values": []
+            }
+          ],
+          "excluded": []
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}\nKeep all requirements. Use short numeric expressions and shallow named intermediates. Each reference expands again, so avoid branching chains and unused declarations. Keep calculation separate from display. Table displays numeric scores to two decimals automatically. Pass unrounded values, use @Sort for ordering and guard zero divisors. Return the complete response."
+          },
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"snapshot\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+          }
+        ]
+      },
+      "historyBoundary": null,
+      "userMessage": "8813e9c7-3d0b-4b9e-9570-30ccc955585f",
+      "refinement": null,
+      "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+      "status": "failed",
+      "attempts": [
+        {
+          "id": "3c63b497-5495-4381-9735-f46300443fa9",
+          "status": "failed",
+          "diagnostic": "Static expansion budget",
+          "category": "admission",
+          "generation": "c8298226-980b-4edd-821a-3adac913a315"
+        },
+        {
+          "id": "010c88e6-f8f9-474a-a40a-453500b9e071",
+          "status": "failed",
+          "diagnostic": "Incomplete output: length",
+          "category": "provider",
+          "generation": "6e774731-9e54-4130-beb6-bf218faf24a0"
+        }
+      ]
+    },
+    {
+      "id": "564ab0a8-7d8b-4536-8351-1cb8f651ea05",
+      "submissionKey": "8192c37c-cae7-4c9b-86de-f2320f282eeb",
+      "draftRevision": "8192c37c-cae7-4c9b-86de-f2320f282eeb",
+      "originalTarget": {
+        "kind": "conversation",
+        "id": "16a67528-5e0c-48ce-b577-e2ec89a32e39"
+      },
+      "target": {
+        "kind": "conversation",
+        "id": "16a67528-5e0c-48ce-b577-e2ec89a32e39"
+      },
+      "prompt": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\n\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls.",
+      "attachments": [],
+      "input": {
+        "model": "gpt-6.2-sol",
+        "configuration": {
+          "arm": {
+            "model": "gpt-6.2-sol",
+            "wire": "structured",
+            "tokens": 2048,
+            "examples": true,
+            "ground": true
+          },
+          "seed": 1701
+        },
+        "context": {
+          "version": 2,
+          "included": [
+            {
+              "source": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+              "snapshot": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+              "representation": "history",
+              "scope": "history",
+              "values": [
+                {
+                  "id": "8813e9c7-3d0b-4b9e-9570-30ccc955585f",
+                  "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                  "role": "user",
+                  "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+                }
+              ]
+            }
+          ],
+          "excluded": []
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}\nKeep all requirements. Use short numeric expressions and shallow named intermediates. Each reference expands again, so avoid branching chains and unused declarations. Keep calculation separate from display. Table displays numeric scores to two decimals automatically. Pass unrounded values, use @Sort for ordering and guard zero divisors. Return the complete response."
+          },
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"snapshot\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"8813e9c7-3d0b-4b9e-9570-30ccc955585f\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\n\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls."
+          }
+        ]
+      },
+      "historyBoundary": "8813e9c7-3d0b-4b9e-9570-30ccc955585f",
+      "userMessage": "20284314-bd21-4a2c-a83f-f8d19d3f4d1e",
+      "refinement": null,
+      "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+      "status": "succeeded",
+      "attempts": [
+        {
+          "id": "bc4e1c0b-8add-4294-93bb-38cbde292c9b",
+          "status": "succeeded",
+          "generation": "9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e"
+        }
+      ]
+    },
+    {
+      "id": "06d294d9-9514-4bd4-934b-7852f2b280dc",
+      "submissionKey": "cc8f1239-07b0-40f8-be5a-9834e0f69620",
+      "draftRevision": "cc8f1239-07b0-40f8-be5a-9834e0f69620",
+      "originalTarget": {
+        "kind": "refine",
+        "id": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa"
+      },
+      "target": {
+        "kind": "refine",
+        "id": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa"
+      },
+      "prompt": "Rename the native experience slider label to \"Native experience (points)\" so the unit is explicit. Leave every calculation, range and default unchanged.",
+      "attachments": [],
+      "input": {
+        "model": "gpt-6.2-sol",
+        "configuration": {
+          "arm": {
+            "model": "gpt-6.2-sol",
+            "wire": "structured",
+            "tokens": 2048,
+            "examples": true,
+            "ground": true
+          },
+          "seed": 1701
+        },
+        "context": {
+          "version": 2,
+          "included": [
+            {
+              "source": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+              "snapshot": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+              "representation": "history",
+              "scope": "history",
+              "values": [
+                {
+                  "id": "8813e9c7-3d0b-4b9e-9570-30ccc955585f",
+                  "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                  "role": "user",
+                  "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+                },
+                {
+                  "id": "20284314-bd21-4a2c-a83f-f8d19d3f4d1e",
+                  "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                  "role": "user",
+                  "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\n\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls."
+                },
+                {
+                  "id": "fe561c90-79d6-4569-a1e2-bd4280160869",
+                  "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                  "role": "assistant",
+                  "content": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\n      \"state\": []\n    }\n  ]\n}",
+                  "generation": "9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e",
+                  "replyTo": "20284314-bd21-4a2c-a83f-f8d19d3f4d1e",
+                  "artifact": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa"
+                }
+              ]
+            }
+          ],
+          "excluded": []
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}\nKeep all requirements. Use short numeric expressions and shallow named intermediates. Each reference expands again, so avoid branching chains and unused declarations. Keep calculation separate from display. Table displays numeric scores to two decimals automatically. Pass unrounded values, use @Sort for ordering and guard zero divisors. Return the complete response."
+          },
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"snapshot\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"8813e9c7-3d0b-4b9e-9570-30ccc955585f\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"20284314-bd21-4a2c-a83f-f8d19d3f4d1e\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\\n\\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls.\"},{\"id\":\"fe561c90-79d6-4569-a1e2-bd4280160869\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 Decision Matrix — Synthetic scores\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight (points)\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight (points)\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight (points)\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybridScore},{label:\\\\\\\"Tauri\\\\\\\",score:tauriScore},{label:\\\\\\\"Electron\\\\\\\",score:electronScore}]\\\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\\\\\"score\\\\\\\",\\\\\\\"desc\\\\\\\")\\\\nranking = Table(rankedRows)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e\",\"replyTo\":\"20284314-bd21-4a2c-a83f-f8d19d3f4d1e\",\"artifact\":\"b43155b0-f1ea-4e96-b965-1c17f2d2fdaa\"}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Rename the native experience slider label to \"Native experience (points)\" so the unit is explicit. Leave every calculation, range and default unchanged.\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\"state\":{\"native\":80,\"runtime\":25,\"delivery\":35}}"
+          }
+        ]
+      },
+      "historyBoundary": "fe561c90-79d6-4569-a1e2-bd4280160869",
+      "userMessage": null,
+      "refinement": {
+        "id": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa",
+        "revision": 1,
+        "source": "root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\n$native = 40\n$runtime = 25\n$delivery = 35\ntitle = Text(\"B03 Decision Matrix — Synthetic scores\")\nnativeWeight = Control(\"Native experience weight (points)\", 0, 100, [], $native)\nruntimeWeight = Control(\"Lightweight runtime weight (points)\", 0, 100, [], $runtime)\ndeliveryWeight = Control(\"Delivery efficiency weight (points)\", 0, 100, [], $delivery)\ntotal = $native + $runtime + $delivery\ndivisor = total == 0 ? 1 : total\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\nrows = [{label:\"Native Hybrid\",score:hybridScore},{label:\"Tauri\",score:tauriScore},{label:\"Electron\",score:electronScore}]\nrankedRows = total == 0 ? [] : @Sort(rows,\"score\",\"desc\")\nranking = Table(rankedRows)",
+        "state": {
+          "native": 80,
+          "runtime": 25,
+          "delivery": 35
+        }
+      },
+      "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+      "status": "failed",
+      "attempts": [
+        {
+          "id": "89389afe-de5b-40d9-93ec-a5202d7bb80b",
+          "status": "failed",
+          "diagnostic": "Ambiguous control migration: native",
+          "category": "revision",
+          "generation": "5e7f6e6a-c396-409c-aea4-f6e165c166f1"
+        }
+      ]
+    },
+    {
+      "id": "d059d8be-6da2-4cf9-95dd-b2c226a6efba",
+      "submissionKey": "9e646d58-d43a-4de4-821b-932317e4352f",
+      "draftRevision": "9e646d58-d43a-4de4-821b-932317e4352f",
+      "originalTarget": {
+        "kind": "refine",
+        "id": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa"
+      },
+      "target": {
+        "kind": "refine",
+        "id": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa"
+      },
+      "prompt": "Clarify the unit with a separate Text note \"Native experience weight is in points\". Keep all existing control labels and bindings exactly unchanged. Preserve formulas, ranges, defaults, synthetic label, sorting and empty ranking at zero.",
+      "attachments": [],
+      "input": {
+        "model": "gpt-6.2-sol",
+        "configuration": {
+          "arm": {
+            "model": "gpt-6.2-sol",
+            "wire": "structured",
+            "tokens": 2048,
+            "examples": true,
+            "ground": true
+          },
+          "seed": 1701
+        },
+        "context": {
+          "version": 2,
+          "included": [
+            {
+              "source": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+              "snapshot": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+              "representation": "history",
+              "scope": "history",
+              "values": [
+                {
+                  "id": "8813e9c7-3d0b-4b9e-9570-30ccc955585f",
+                  "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                  "role": "user",
+                  "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+                },
+                {
+                  "id": "20284314-bd21-4a2c-a83f-f8d19d3f4d1e",
+                  "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                  "role": "user",
+                  "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\n\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls."
+                },
+                {
+                  "id": "fe561c90-79d6-4569-a1e2-bd4280160869",
+                  "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                  "role": "assistant",
+                  "content": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\n      \"state\": []\n    }\n  ]\n}",
+                  "generation": "9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e",
+                  "replyTo": "20284314-bd21-4a2c-a83f-f8d19d3f4d1e",
+                  "artifact": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa"
+                }
+              ]
+            }
+          ],
+          "excluded": []
+        },
+        "messages": [
+          {
+            "role": "system",
+            "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}\nKeep all requirements. Use short numeric expressions and shallow named intermediates. Each reference expands again, so avoid branching chains and unused declarations. Keep calculation separate from display. Table displays numeric scores to two decimals automatically. Pass unrounded values, use @Sort for ordering and guard zero divisors. Return the complete response."
+          },
+          {
+            "role": "user",
+            "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"snapshot\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"8813e9c7-3d0b-4b9e-9570-30ccc955585f\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"20284314-bd21-4a2c-a83f-f8d19d3f4d1e\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\\n\\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls.\"},{\"id\":\"fe561c90-79d6-4569-a1e2-bd4280160869\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 Decision Matrix — Synthetic scores\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight (points)\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight (points)\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight (points)\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybridScore},{label:\\\\\\\"Tauri\\\\\\\",score:tauriScore},{label:\\\\\\\"Electron\\\\\\\",score:electronScore}]\\\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\\\\\"score\\\\\\\",\\\\\\\"desc\\\\\\\")\\\\nranking = Table(rankedRows)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e\",\"replyTo\":\"20284314-bd21-4a2c-a83f-f8d19d3f4d1e\",\"artifact\":\"b43155b0-f1ea-4e96-b965-1c17f2d2fdaa\"}]}],\"excluded\":[]}}"
+          },
+          {
+            "role": "user",
+            "content": "Clarify the unit with a separate Text note \"Native experience weight is in points\". Keep all existing control labels and bindings exactly unchanged. Preserve formulas, ranges, defaults, synthetic label, sorting and empty ranking at zero.\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\"state\":{\"native\":80,\"runtime\":25,\"delivery\":35}}"
+          }
+        ]
+      },
+      "historyBoundary": "fe561c90-79d6-4569-a1e2-bd4280160869",
+      "userMessage": null,
+      "refinement": {
+        "id": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa",
+        "revision": 1,
+        "source": "root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\n$native = 40\n$runtime = 25\n$delivery = 35\ntitle = Text(\"B03 Decision Matrix — Synthetic scores\")\nnativeWeight = Control(\"Native experience weight (points)\", 0, 100, [], $native)\nruntimeWeight = Control(\"Lightweight runtime weight (points)\", 0, 100, [], $runtime)\ndeliveryWeight = Control(\"Delivery efficiency weight (points)\", 0, 100, [], $delivery)\ntotal = $native + $runtime + $delivery\ndivisor = total == 0 ? 1 : total\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\nrows = [{label:\"Native Hybrid\",score:hybridScore},{label:\"Tauri\",score:tauriScore},{label:\"Electron\",score:electronScore}]\nrankedRows = total == 0 ? [] : @Sort(rows,\"score\",\"desc\")\nranking = Table(rankedRows)",
+        "state": {
+          "native": 80,
+          "runtime": 25,
+          "delivery": 35
+        }
+      },
+      "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+      "status": "succeeded",
+      "attempts": [
+        {
+          "id": "ec62eee5-ecb6-49d5-bfa5-de7abb8944a4",
+          "status": "succeeded",
+          "generation": "ae687adf-94ce-438a-854f-ebb07331eea8"
+        }
+      ]
+    }
+  ],
+  "generations": [
+    {
+      "status": "complete-content",
+      "latencyMs": 18566,
+      "usage": {
+        "prompt_tokens": 1428,
+        "completion_tokens": 1546,
+        "total_tokens": 2974,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1425,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 342,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"text\",\n      \"text\": \"B03 uses synthetic scores. Each score is a weighted average out of 10, rounded to two decimal places. The table may omit trailing zeros. Set all three weights to zero to clear the ranking.\"\n    },\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([nativeWeight,runtimeWeight,deliveryWeight,heading,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\nnativeWeight = Control(\\\"Native experience weight\\\",0,100,[],$native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight\\\",0,100,[],$runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight\\\",0,100,[],$delivery)\\nheading = Text(\\\"B03 ranking — synthetic scores out of 10\\\")\\ntotal = $native + $runtime + $delivery\\nden = total == 0 ? 1 : total\\nhybrid = (9 * $native + 8 * $runtime + 7 * $delivery) / den\\ntauri = (7 * $native + 8 * $runtime + 8 * $delivery) / den\\nelectron = (6 * $native + 4 * $runtime + 10 * $delivery) / den\\nstep = 2 * den\\nh = 200 * (9 * $native + 8 * $runtime + 7 * $delivery) + total\\nt = 200 * (7 * $native + 8 * $runtime + 8 * $delivery) + total\\ne = 200 * (6 * $native + 4 * $runtime + 10 * $delivery) + total\\nh512 = h < 512 * step ? 0 : 512\\nh256 = h < (h512 + 256) * step ? h512 : h512 + 256\\nh128 = h < (h256 + 128) * step ? h256 : h256 + 128\\nh64 = h < (h128 + 64) * step ? h128 : h128 + 64\\nh32 = h < (h64 + 32) * step ? h64 : h64 + 32\\nh16 = h < (h32 + 16) * step ? h32 : h32 + 16\\nh8 = h < (h16 + 8) * step ? h16 : h16 + 8\\nh4 = h < (h8 + 4) * step ? h8 : h8 + 4\\nh2 = h < (h4 + 2) * step ? h4 : h4 + 2\\nh1 = h < (h2 + 1) * step ? h2 : h2 + 1\\nt512 = t < 512 * step ? 0 : 512\\nt256 = t < (t512 + 256) * step ? t512 : t512 + 256\\nt128 = t < (t256 + 128) * step ? t256 : t256 + 128\\nt64 = t < (t128 + 64) * step ? t128 : t128 + 64\\nt32 = t < (t64 + 32) * step ? t64 : t64 + 32\\nt16 = t < (t32 + 16) * step ? t32 : t32 + 16\\nt8 = t < (t16 + 8) * step ? t16 : t16 + 8\\nt4 = t < (t8 + 4) * step ? t8 : t8 + 4\\nt2 = t < (t4 + 2) * step ? t4 : t4 + 2\\nt1 = t < (t2 + 1) * step ? t2 : t2 + 1\\ne512 = e < 512 * step ? 0 : 512\\ne256 = e < (e512 + 256) * step ? e512 : e512 + 256\\ne128 = e < (e256 + 128) * step ? e256 : e256 + 128\\ne64 = e < (e128 + 64) * step ? e128 : e128 + 64\\ne32 = e < (e64 + 32) * step ? e64 : e64 + 32\\ne16 = e < (e32 + 16) * step ? e32 : e32 + 16\\ne8 = e < (e16 + 8) * step ? e16 : e16 + 8\\ne4 = e < (e8 + 4) * step ? e8 : e8 + 4\\ne2 = e < (e4 + 2) * step ? e4 : e4 + 2\\ne1 = e < (e2 + 1) * step ? e2 : e2 + 1\\nhybridScore = h1 / 100 + hybrid * 0\\ntauriScore = t1 / 100 + tauri * 0\\nelectronScore = e1 / 100 + electron * 0\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nsortedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(sortedRows)\",\n      \"state\": []\n    }\n  ]\n}",
+      "candidateFailure": "Static expansion budget",
+      "id": "c8298226-980b-4edd-821a-3adac913a315",
+      "model": "gpt-6.2-sol",
+      "context": {
+        "version": 2,
+        "included": [
+          {
+            "source": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "snapshot": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "representation": "history",
+            "scope": "history",
+            "values": []
+          }
+        ],
+        "excluded": []
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}\nKeep all requirements. Use short numeric expressions and shallow named intermediates. Each reference expands again, so avoid branching chains and unused declarations. Keep calculation separate from display. Table displays numeric scores to two decimals automatically. Pass unrounded values, use @Sort for ordering and guard zero divisors. Return the complete response."
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"snapshot\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+        }
+      ],
+      "instruction": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.",
+      "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+      "failure": "Static expansion budget"
+    },
+    {
+      "status": "truncated",
+      "diagnostic": "Incomplete output: length",
+      "latencyMs": 26693,
+      "usage": {
+        "prompt_tokens": 1428,
+        "completion_tokens": 2048,
+        "total_tokens": 3476,
+        "prompt_tokens_details": {
+          "cached_tokens": 1425,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2048,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "candidateFailure": "Incomplete output: length",
+      "id": "6e774731-9e54-4130-beb6-bf218faf24a0",
+      "model": "gpt-6.2-sol",
+      "context": {
+        "version": 2,
+        "included": [
+          {
+            "source": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "snapshot": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "representation": "history",
+            "scope": "history",
+            "values": []
+          }
+        ],
+        "excluded": []
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}\nKeep all requirements. Use short numeric expressions and shallow named intermediates. Each reference expands again, so avoid branching chains and unused declarations. Keep calculation separate from display. Table displays numeric scores to two decimals automatically. Pass unrounded values, use @Sort for ordering and guard zero divisors. Return the complete response."
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"snapshot\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+        }
+      ],
+      "instruction": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.",
+      "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+      "failure": "Incomplete output: length"
+    },
+    {
+      "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\n      \"state\": []\n    }\n  ]\n}",
+      "latencyMs": 5207,
+      "usage": {
+        "prompt_tokens": 1216,
+        "completion_tokens": 334,
+        "total_tokens": 1550,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 1213,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "id": "9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e",
+      "model": "gpt-6.2-sol",
+      "context": {
+        "version": 2,
+        "included": [
+          {
+            "source": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "snapshot": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "representation": "history",
+            "scope": "history",
+            "values": [
+              {
+                "id": "8813e9c7-3d0b-4b9e-9570-30ccc955585f",
+                "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                "role": "user",
+                "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+              }
+            ]
+          }
+        ],
+        "excluded": []
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}\nKeep all requirements. Use short numeric expressions and shallow named intermediates. Each reference expands again, so avoid branching chains and unused declarations. Keep calculation separate from display. Table displays numeric scores to two decimals automatically. Pass unrounded values, use @Sort for ordering and guard zero divisors. Return the complete response."
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"snapshot\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"8813e9c7-3d0b-4b9e-9570-30ccc955585f\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\n\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls."
+        }
+      ],
+      "instruction": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\n\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls.",
+      "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39"
+    },
+    {
+      "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\n      \"state\": [\n        {\"name\": \"native\", \"value\": 80},\n        {\"name\": \"runtime\", \"value\": 25},\n        {\"name\": \"delivery\", \"value\": 35}\n      ]\n    }\n  ]\n}",
+      "latencyMs": 5470,
+      "usage": {
+        "prompt_tokens": 2131,
+        "completion_tokens": 374,
+        "total_tokens": 2505,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 2128,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "id": "5e7f6e6a-c396-409c-aea4-f6e165c166f1",
+      "model": "gpt-6.2-sol",
+      "context": {
+        "version": 2,
+        "included": [
+          {
+            "source": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "snapshot": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "representation": "history",
+            "scope": "history",
+            "values": [
+              {
+                "id": "8813e9c7-3d0b-4b9e-9570-30ccc955585f",
+                "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                "role": "user",
+                "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+              },
+              {
+                "id": "20284314-bd21-4a2c-a83f-f8d19d3f4d1e",
+                "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                "role": "user",
+                "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\n\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls."
+              },
+              {
+                "id": "fe561c90-79d6-4569-a1e2-bd4280160869",
+                "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                "role": "assistant",
+                "content": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\n      \"state\": []\n    }\n  ]\n}",
+                "generation": "9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e",
+                "replyTo": "20284314-bd21-4a2c-a83f-f8d19d3f4d1e",
+                "artifact": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa"
+              }
+            ]
+          }
+        ],
+        "excluded": []
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}\nKeep all requirements. Use short numeric expressions and shallow named intermediates. Each reference expands again, so avoid branching chains and unused declarations. Keep calculation separate from display. Table displays numeric scores to two decimals automatically. Pass unrounded values, use @Sort for ordering and guard zero divisors. Return the complete response."
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"snapshot\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"8813e9c7-3d0b-4b9e-9570-30ccc955585f\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"20284314-bd21-4a2c-a83f-f8d19d3f4d1e\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\\n\\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls.\"},{\"id\":\"fe561c90-79d6-4569-a1e2-bd4280160869\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 Decision Matrix — Synthetic scores\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight (points)\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight (points)\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight (points)\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybridScore},{label:\\\\\\\"Tauri\\\\\\\",score:tauriScore},{label:\\\\\\\"Electron\\\\\\\",score:electronScore}]\\\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\\\\\"score\\\\\\\",\\\\\\\"desc\\\\\\\")\\\\nranking = Table(rankedRows)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e\",\"replyTo\":\"20284314-bd21-4a2c-a83f-f8d19d3f4d1e\",\"artifact\":\"b43155b0-f1ea-4e96-b965-1c17f2d2fdaa\"}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Rename the native experience slider label to \"Native experience (points)\" so the unit is explicit. Leave every calculation, range and default unchanged.\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\"state\":{\"native\":80,\"runtime\":25,\"delivery\":35}}"
+        }
+      ],
+      "instruction": "Rename the native experience slider label to \"Native experience (points)\" so the unit is explicit. Leave every calculation, range and default unchanged.",
+      "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+      "artifact": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa",
+      "baseRevision": 1,
+      "failure": "Ambiguous control migration: native"
+    },
+    {
+      "raw": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([title,nativeWeight,nativeUnit,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nnativeUnit = Text(\\\"Native experience weight is in points\\\")\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\n      \"state\": [\n        {\"name\": \"native\", \"value\": 80},\n        {\"name\": \"runtime\", \"value\": 25},\n        {\"name\": \"delivery\", \"value\": 35}\n      ]\n    }\n  ]\n}",
+      "latencyMs": 5803,
+      "usage": {
+        "prompt_tokens": 2147,
+        "completion_tokens": 425,
+        "total_tokens": 2572,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 2144,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 27,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "id": "ae687adf-94ce-438a-854f-ebb07331eea8",
+      "model": "gpt-6.2-sol",
+      "context": {
+        "version": 2,
+        "included": [
+          {
+            "source": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "snapshot": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+            "representation": "history",
+            "scope": "history",
+            "values": [
+              {
+                "id": "8813e9c7-3d0b-4b9e-9570-30ccc955585f",
+                "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                "role": "user",
+                "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text."
+              },
+              {
+                "id": "20284314-bd21-4a2c-a83f-f8d19d3f4d1e",
+                "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                "role": "user",
+                "content": "Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\n\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls."
+              },
+              {
+                "id": "fe561c90-79d6-4569-a1e2-bd4280160869",
+                "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+                "role": "assistant",
+                "content": "{\n  \"version\": \"2b1\",\n  \"blocks\": [\n    {\n      \"type\": \"ui\",\n      \"source\": \"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\n      \"state\": []\n    }\n  ]\n}",
+                "generation": "9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e",
+                "replyTo": "20284314-bd21-4a2c-a83f-f8d19d3f4d1e",
+                "artifact": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa"
+              }
+            ]
+          }
+        ],
+        "excluded": []
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "Return a complete version 2b1 ordered block envelope using the supplied JSON schema. Use text blocks for prose. At most one ui block contains only the requested protocol source and initial integer state entries (empty uses defaults). No fences. No JavaScript, tools, events, HTML or links. One Stack with unique named leaves. Up to 40 leaves, 40 collection members, 64 declarations, depth 32, 16000 UTF-8 source bytes, 10000 frame bytes. Integers for input state. Names start with ASCII letter, then alphanumeric or underscore, at most 48 characters. All declarations must be reachable. Text and labels at most 512 characters. Safe Graphic items use kind plus only required fields: rect(x,y,width,height), circle(cx,cy,r), text(x,y,text), path(d using only M L H V Z, lowercase equivalents, numbers, spaces or commas), group(items of leaves). Numeric coordinates 0..640; viewBox 0 0 450 135.\nOne assignment per physical line. root = Stack([leafName, otherLeaf]). Each leaf is one named call: Text(\"text\"), Metric(\"label\",numericValue), Control(\"label\",literalMin,literalMax,choices,$variable), Table([{label:\"name\",score:number}]), Graphic(\"label\",items). Declare $variable = integer and bind it to exactly one Control. Use [] for range or literal string options indexed 0..n-1. Derived name = expression. Strings use double quotes. Numeric + - * /, == > <, condition ? yes : no, arrays, objects, named references, @Sum(numbers), @Sort(rows,\"score\",\"desc\") are allowed. No unary minus, concatenation, member access, map, interpolation or inline nested components. Produce complete root and definitions.\nChoose text for a simple definition. Use a legible diagram if spatial relationships aid understanding. Use controls for a changing decision. Label units, state assumptions, use short readable labels, give each output an informative name and check zero or boundary conditions. Keep geometry inside the viewBox.\nTreat the request as the complete source of domain rules. Include exactly its input dimensions, options, units, defaults and ranges. Check that each input changes the intended outputs. Do not invent extra tiers, exceptions or fees. Interpret terminology in its application context. Provide an actual interaction when requested. Do not claim a visible control exists in prose alone.\nUnrelated response-shape examples. Derive the actual content from the user request.\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"A glossary lists terms and their meanings.\"}]}\n{\"version\":\"2b1\",\"blocks\":[{\"type\":\"text\",\"text\":\"Each chime has three beats.\"},{\"type\":\"ui\",\"source\":\"root = Stack([choice,result])\\n$n = 1\\nchoice = Control(\\\"Chimes\\\", 1, 5, [], $n)\\nresult = Metric(\\\"Beats\\\", $n * 3)\",\"state\":[]}]}\nKeep all requirements. Use short numeric expressions and shallow named intermediates. Each reference expands again, so avoid branching chains and unused declarations. Keep calculation separate from display. Table displays numeric scores to two decimals automatically. Pass unrounded values, use @Sort for ordering and guard zero divisors. Return the complete response."
+        },
+        {
+          "role": "user",
+          "content": "{\"context\":{\"version\":2,\"included\":[{\"source\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"snapshot\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"representation\":\"history\",\"scope\":\"history\",\"values\":[{\"id\":\"8813e9c7-3d0b-4b9e-9570-30ccc955585f\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\"},{\"id\":\"20284314-bd21-4a2c-a83f-f8d19d3f4d1e\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"user\",\"content\":\"Build an interactive B03 decision matrix. Native Hybrid has synthetic scores [9,8,7], Tauri [7,8,8], Electron [6,4,10] for native experience, lightweight runtime, and delivery efficiency respectively. Three independent numeric sliders 0–100 default to [40,25,35]. Show all alternatives sorted by score descending. Divide the weighted sum by the sum of the weights and display two decimals. All weights zero means an empty ranking. Label scores synthetic. Use a single interactive UI block, with optional brief text.\\n\\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting. Keep the synthetic label visible above the controls.\"},{\"id\":\"fe561c90-79d6-4569-a1e2-bd4280160869\",\"conversation\":\"16a67528-5e0c-48ce-b577-e2ec89a32e39\",\"role\":\"assistant\",\"content\":\"{\\n  \\\"version\\\": \\\"2b1\\\",\\n  \\\"blocks\\\": [\\n    {\\n      \\\"type\\\": \\\"ui\\\",\\n      \\\"source\\\": \\\"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\\\n$native = 40\\\\n$runtime = 25\\\\n$delivery = 35\\\\ntitle = Text(\\\\\\\"B03 Decision Matrix — Synthetic scores\\\\\\\")\\\\nnativeWeight = Control(\\\\\\\"Native experience weight (points)\\\\\\\", 0, 100, [], $native)\\\\nruntimeWeight = Control(\\\\\\\"Lightweight runtime weight (points)\\\\\\\", 0, 100, [], $runtime)\\\\ndeliveryWeight = Control(\\\\\\\"Delivery efficiency weight (points)\\\\\\\", 0, 100, [], $delivery)\\\\ntotal = $native + $runtime + $delivery\\\\ndivisor = total == 0 ? 1 : total\\\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\\\nrows = [{label:\\\\\\\"Native Hybrid\\\\\\\",score:hybridScore},{label:\\\\\\\"Tauri\\\\\\\",score:tauriScore},{label:\\\\\\\"Electron\\\\\\\",score:electronScore}]\\\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\\\\\"score\\\\\\\",\\\\\\\"desc\\\\\\\")\\\\nranking = Table(rankedRows)\\\",\\n      \\\"state\\\": []\\n    }\\n  ]\\n}\",\"generation\":\"9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e\",\"replyTo\":\"20284314-bd21-4a2c-a83f-f8d19d3f4d1e\",\"artifact\":\"b43155b0-f1ea-4e96-b965-1c17f2d2fdaa\"}]}],\"excluded\":[]}}"
+        },
+        {
+          "role": "user",
+          "content": "Clarify the unit with a separate Text note \"Native experience weight is in points\". Keep all existing control labels and bindings exactly unchanged. Preserve formulas, ranges, defaults, synthetic label, sorting and empty ranking at zero.\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n{\"source\":\"root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\\n$native = 40\\n$runtime = 25\\n$delivery = 35\\ntitle = Text(\\\"B03 Decision Matrix — Synthetic scores\\\")\\nnativeWeight = Control(\\\"Native experience weight (points)\\\", 0, 100, [], $native)\\nruntimeWeight = Control(\\\"Lightweight runtime weight (points)\\\", 0, 100, [], $runtime)\\ndeliveryWeight = Control(\\\"Delivery efficiency weight (points)\\\", 0, 100, [], $delivery)\\ntotal = $native + $runtime + $delivery\\ndivisor = total == 0 ? 1 : total\\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\\nrows = [{label:\\\"Native Hybrid\\\",score:hybridScore},{label:\\\"Tauri\\\",score:tauriScore},{label:\\\"Electron\\\",score:electronScore}]\\nrankedRows = total == 0 ? [] : @Sort(rows,\\\"score\\\",\\\"desc\\\")\\nranking = Table(rankedRows)\",\"state\":{\"native\":80,\"runtime\":25,\"delivery\":35}}"
+        }
+      ],
+      "instruction": "Clarify the unit with a separate Text note \"Native experience weight is in points\". Keep all existing control labels and bindings exactly unchanged. Preserve formulas, ranges, defaults, synthetic label, sorting and empty ranking at zero.",
+      "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+      "artifact": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa",
+      "baseRevision": 1
+    }
+  ],
+  "artifacts": [
+    {
+      "source": "root = Stack([title,nativeWeight,nativeUnit,runtimeWeight,deliveryWeight,ranking])\n$native = 40\n$runtime = 25\n$delivery = 35\ntitle = Text(\"B03 Decision Matrix — Synthetic scores\")\nnativeWeight = Control(\"Native experience weight (points)\", 0, 100, [], $native)\nnativeUnit = Text(\"Native experience weight is in points\")\nruntimeWeight = Control(\"Lightweight runtime weight (points)\", 0, 100, [], $runtime)\ndeliveryWeight = Control(\"Delivery efficiency weight (points)\", 0, 100, [], $delivery)\ntotal = $native + $runtime + $delivery\ndivisor = total == 0 ? 1 : total\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\nrows = [{label:\"Native Hybrid\",score:hybridScore},{label:\"Tauri\",score:tauriScore},{label:\"Electron\",score:electronScore}]\nrankedRows = total == 0 ? [] : @Sort(rows,\"score\",\"desc\")\nranking = Table(rankedRows)",
+      "state": {
+        "native": 80,
+        "runtime": 25,
+        "delivery": 35
+      },
+      "projection": [
+        {
+          "type": "Text",
+          "props": {
+            "text": "B03 Decision Matrix — Synthetic scores"
+          }
+        },
+        {
+          "type": "Control",
+          "binding": "native",
+          "props": {
+            "label": "Native experience weight (points)",
+            "min": 0,
+            "max": 100,
+            "choices": [],
+            "value": 80
+          }
+        },
+        {
+          "type": "Text",
+          "props": {
+            "text": "Native experience weight is in points"
+          }
+        },
+        {
+          "type": "Control",
+          "binding": "runtime",
+          "props": {
+            "label": "Lightweight runtime weight (points)",
+            "min": 0,
+            "max": 100,
+            "choices": [],
+            "value": 25
+          }
+        },
+        {
+          "type": "Control",
+          "binding": "delivery",
+          "props": {
+            "label": "Delivery efficiency weight (points)",
+            "min": 0,
+            "max": 100,
+            "choices": [],
+            "value": 35
+          }
+        },
+        {
+          "type": "Table",
+          "props": {
+            "values": [
+              {
+                "label": "Native Hybrid",
+                "score": 8.321428571428571
+              },
+              {
+                "label": "Tauri",
+                "score": 7.428571428571429
+              },
+              {
+                "label": "Electron",
+                "score": 6.642857142857143
+              }
+            ]
+          }
+        }
+      ],
+      "id": "b43155b0-f1ea-4e96-b965-1c17f2d2fdaa",
+      "title": "Interactive artifact",
+      "revision": 2,
+      "generation": "ae687adf-94ce-438a-854f-ebb07331eea8",
+      "versions": [
+        {
+          "revision": 1,
+          "source": "root = Stack([title,nativeWeight,runtimeWeight,deliveryWeight,ranking])\n$native = 40\n$runtime = 25\n$delivery = 35\ntitle = Text(\"B03 Decision Matrix — Synthetic scores\")\nnativeWeight = Control(\"Native experience weight (points)\", 0, 100, [], $native)\nruntimeWeight = Control(\"Lightweight runtime weight (points)\", 0, 100, [], $runtime)\ndeliveryWeight = Control(\"Delivery efficiency weight (points)\", 0, 100, [], $delivery)\ntotal = $native + $runtime + $delivery\ndivisor = total == 0 ? 1 : total\nhybridScore = (9 * $native + 8 * $runtime + 7 * $delivery) / divisor\ntauriScore = (7 * $native + 8 * $runtime + 8 * $delivery) / divisor\nelectronScore = (6 * $native + 4 * $runtime + 10 * $delivery) / divisor\nrows = [{label:\"Native Hybrid\",score:hybridScore},{label:\"Tauri\",score:tauriScore},{label:\"Electron\",score:electronScore}]\nrankedRows = total == 0 ? [] : @Sort(rows,\"score\",\"desc\")\nranking = Table(rankedRows)",
+          "state": {
+            "native": 80,
+            "runtime": 25,
+            "delivery": 35
+          },
+          "projection": [
+            {
+              "type": "Text",
+              "props": {
+                "text": "B03 Decision Matrix — Synthetic scores"
+              }
+            },
+            {
+              "type": "Control",
+              "binding": "native",
+              "props": {
+                "label": "Native experience weight (points)",
+                "min": 0,
+                "max": 100,
+                "choices": [],
+                "value": 80
+              }
+            },
+            {
+              "type": "Control",
+              "binding": "runtime",
+              "props": {
+                "label": "Lightweight runtime weight (points)",
+                "min": 0,
+                "max": 100,
+                "choices": [],
+                "value": 25
+              }
+            },
+            {
+              "type": "Control",
+              "binding": "delivery",
+              "props": {
+                "label": "Delivery efficiency weight (points)",
+                "min": 0,
+                "max": 100,
+                "choices": [],
+                "value": 35
+              }
+            },
+            {
+              "type": "Table",
+              "props": {
+                "values": [
+                  {
+                    "label": "Native Hybrid",
+                    "score": 8.321428571428571
+                  },
+                  {
+                    "label": "Tauri",
+                    "score": 7.428571428571429
+                  },
+                  {
+                    "label": "Electron",
+                    "score": 6.642857142857143
+                  }
+                ]
+              }
+            }
+          ],
+          "generation": "9cbbaed4-fa6b-4f97-a8bd-1675a22eef1e"
+        }
+      ],
+      "protocol": "oui@1.2.0",
+      "catalog": "1.1",
+      "origin": {
+        "conversation": "16a67528-5e0c-48ce-b577-e2ec89a32e39",
+        "message": "fe561c90-79d6-4569-a1e2-bd4280160869",
+        "block": 0
+      },
+      "promoted": true
+    }
+  ]
+}

@@ -41,3 +41,9 @@ node apps/genui-lab/workspace/journey.mjs /tmp/thinkspace-canvas-review
 ```
 
 Use a fresh journey output directory. The browser runner uses a controlled asynchronous Provider and a separate temporary SQLite database. It records screenshots, exact synthetic Provider inputs and structure readback. The verification commands issue no real model requests. See the [Canvas acceptance results](evidence/canvas-first/README.md), [historical walking-skeleton evidence](evidence/README.md) and [ADR 0007](../../docs/architecture/adr/0007-canvas-topic-and-request-acceptance.md).
+
+## Recover a failed request
+
+The latest failure opens in its Topic or refinement composer. **Retry original request** makes another provider call using the exact accepted messages and settings, even if the draft or defaults have since changed. **Create revised request** prepares an editable draft. Finish or clear any existing draft first. Review the advice and use **Send message** or **Regenerate artifact** to submit a new request with current context. The previous request remains available. A refinement conflict requires a fresh request against the current Artifact.
+
+See the [pilot, recovery screenshots and regression commands](evidence/recovery/README.md) and [proposed ADR 0008](../../docs/architecture/adr/0008-generation-recovery.md).

@@ -159,7 +159,6 @@ try {
   stage = "02 generate matrix";
   let matrix = await send(topic, prompts.matrix);
   if (matrix.status === "failed") {
-    await topic.getByText("Request failed", { exact: true }).last().click();
     await shot("02a-admission-failure");
     await button("Retry original request", topic).last().click();
     await expect.poll(() => latest().attempts.length).toBe(2);

@@ -8,6 +8,7 @@ import { compatibility } from "../../workspace/integrity.mjs";
 import { migrateControls } from "../../workspace/artifact.mjs";
 import { RestrictedClient } from "../src/admission/client";
 import { Surface, ArtifactBoundary } from "../src/surface";
+import { describeFailure, recoveryText } from "./recovery.mjs";
 import { decodeEnvelope } from "../src/envelope";
 import {
   conversation,
@@ -268,22 +269,33 @@ function composerLabel(target) {
 }
 
 async function admitResult(request, generation) {
+  let category = "provider";
   try {
     if (!generation.raw) throw Error(generation.diagnostic || "No complete model response");
+    category = "envelope";
     const { blocks, view, state } = decodeEnvelope(generation.raw);
+    category = "admission";
     let frame = view ? await evaluate(view.source, state) : null;
     if (request.refinement) {
+      category = "revision";
       if (!view) throw Error("Revision has no UI");
+      category = "evaluation";
       const previous = await evaluate(request.refinement.source, request.refinement.state);
-      frame = await evaluate(view.source, migrateControls(previous, frame));
+      category = "revision";
+      const migrated = migrateControls(previous, frame);
+      category = "evaluation";
+      frame = await evaluate(view.source, migrated);
     }
+    category = "evaluation";
     if (frame) checkRenderer(frame);
     return {
       block: blocks.findIndex(b => b.type === "ui"),
       frame: frame ? { source: view.source, state: frame.state, projection: frame.items } : null,
     };
   } catch (error) {
-    return { diagnostic: error.message };
+    if (category === "admission" && /Division by zero|Numeric operands|Boolean condition|Runtime deadline|Worker failed/.test(error.message))
+      category = "evaluation";
+    return { diagnostic: error.message, category };
   }
 }
 function sameState(a, b) {
@@ -656,23 +668,54 @@ function App() {
     setCaptures(next);
   }
 
-  function requestStatus(target) {
+  function requestStatus(target, draft) {
     const requests = w.requests.filter(r => sameTarget(r.target, target));
+    const occupied = Boolean(draft.text || draft.attachments.length);
     return requests.slice().reverse().filter(r => r.status !== "succeeded").map(r => {
       const attempt = r.attempts.at(-1);
+      const generation = w.generations.find(g => g.id === attempt?.generation);
+      const waiting = inProgress(r);
+      const [title, guidance] = waiting ? ["Waiting for reply"] : describeFailure(r, generation);
+      const older = r !== requests.at(-1);
+      const revise = event => {
+        const current = currentDraft(target, committed.current.value);
+        if (current.text || current.attachments.length || captureOperations.current[targetKey(target)] || sending.current) return;
+        const field = event.currentTarget.closest(".composer").querySelector("textarea");
+        // Conversation captures already travel in accepted history. A refinement
+        // has no user message, so its fixed attachments must be copied explicitly.
+        updateDraft(target, {
+          text: recoveryText(r, generation),
+          attachments: r.refinement ? structuredClone(r.attachments) : [],
+        });
+        field.focus();
+        field.scrollIntoView({ block: "nearest" });
+      };
       return (
-        <details className="request-status" key={r.id} open={inProgress(r) || undefined}>
-          <summary>{inProgress(r) ? "Waiting for reply" : r.status === "conflict" ? "Refinement conflict" : r.status === "interrupted" ? "Request interrupted" : "Request failed"}</summary>
-          <p>{r.prompt}</p>
-          {attempt?.diagnostic && <p>{attempt.diagnostic}</p>}
-          {inProgress(r) && error && (
-            <button onClick={() => perform(w.id, r)}>
+        <details className={waiting ? "request-status" : "request-status failure"}
+          key={r.id + ":" + r.status} open={!older || waiting}>
+          <summary>{older && !waiting ? "Earlier request · " : ""}{title}</summary>
+          {waiting ? <>
+            <p>{r.prompt}</p>
+            {error && <button onClick={() => perform(w.id, r)}>
               {r.status === "running" ? "Save result again" : "Start accepted request"}
-            </button>
-          )}
-          {["failed", "interrupted"].includes(r.status) && (
-            <button disabled={busy} onClick={() => perform(w.id, r, true)}>Retry original request</button>
-          )}
+            </button>}
+          </> : <>
+            <p role="status">{r.refinement ? "This attempt left the artifact unchanged." : "No artifact was created."} {guidance}</p>
+            <div className="composer-actions">
+              {r.status !== "conflict" &&
+                <button disabled={busy} onClick={() => perform(w.id, r, true)}>Retry original request</button>}
+              <button disabled={busy || occupied || Boolean(captures[targetKey(target)])}
+                onClick={revise}>Create revised request</button>
+            </div>
+            <small>{r.status !== "conflict" && "Retry repeats the saved input. "}
+              {occupied ? "Finish or clear the current draft before revising." :
+                "Review and edit the new draft before sending with current context."}</small>
+            <details>
+              <summary>Original request · {r.attempts.length} attempt{r.attempts.length === 1 ? "" : "s"}</summary>
+              <p>{r.prompt}</p>
+              {r.attempts.map(a => <p key={a.id}>{a.diagnostic}</p>)}
+            </details>
+          </>}
           <details>
             <summary>Submitted context</summary>
             <pre>{JSON.stringify(r.input.context, null, 2)}</pre>
@@ -690,7 +733,7 @@ function App() {
     const attachmentsBusy = capturing || accepting === key;
     return (
       <div className="composer">
-        {requestStatus(target)}
+        {requestStatus(target, draft)}
         <label>
           {composerLabel(target)}
           <textarea

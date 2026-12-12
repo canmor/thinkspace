@@ -159,7 +159,10 @@ export function requestOperations(store, provider) {
         }
       }
     }
-    if (diagnostic) attempt.diagnostic = diagnostic;
+    if (diagnostic) {
+      attempt.diagnostic = diagnostic;
+      if (candidate?.category) attempt.category = candidate.category;
+    }
     w.generations.push(diagnostic ? { ...generation, failure: diagnostic } : generation);
     Object.assign(attempt, { status, generation: generation.id });
     request.status = status;

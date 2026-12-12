@@ -229,3 +229,41 @@ test("AC-19/21: migration preserves old captures and originals, validates new ca
   assert.deepEqual(store.read(baseline.id).value.generations.slice(0, baseline.generations.length), baseline.generations);
   assert.equal(calls.length, 2);
 });
+
+test("pre-upgrade retry keeps baseline system input and a new request uses compact guidance", async t => {
+  const calls = [];
+  const {store,ops} = await fixture(t, (messages,configuration) => {
+    calls.push({messages,configuration});
+    return {status:"truncated",diagnostic:"Incomplete output: length"};
+  });
+  const w = upgrade(workspace("Saved input"));
+  const target = {kind:"conversation",id:w.conversations[0].id};
+  store.save(w,0);
+  const {request} = await ops.accept(saveDraft(store,w.id,target,"Keep two decimals."));
+  // Construct a pre-upgrade SQLite fixture before the first execution.
+  const record = store.read(w.id);
+  const baseline = JSON.parse(await readFile(new URL(
+    "./evidence/recovery/raw/B03-1701-baseline.json",import.meta.url)));
+  record.value.requests[0].input.messages[0] = baseline.messages[0];
+  store.save(record.value,record.revision);
+  let previousAttemptId = null;
+  for (const retry of [false,true]) {
+    const {attemptId} = ops.run({id:w.id,requestId:request.id,retry,previousAttemptId});
+    assert.notEqual(attemptId,previousAttemptId);
+    await ops.finish({...command(w.id,request.id,attemptId),candidate:{category:"provider"}});
+    previousAttemptId = attemptId;
+  }
+  assert.deepEqual(calls[0],calls[1]);
+  assert.deepEqual(calls[1].messages[0],baseline.messages[0]);
+  const failed = store.read(w.id).value.requests[0];
+  assert.equal(failed.attempts.length,2);
+  assert.equal(failed.status,"failed");
+  const revised = await ops.accept(saveDraft(store,w.id,target,request.prompt+" Use simple expressions."));
+  assert.notEqual(revised.request.id,failed.id);
+  assert.notEqual(revised.request.userMessage,failed.userMessage);
+  assert.deepEqual(revised.record.value.requests[0],failed);
+  assert.notDeepEqual(revised.request.input.messages[0],baseline.messages[0]);
+  assert.equal(revised.record.value.artifacts.length,0);
+  assert.equal(revised.record.value.generations.length,2);
+  assert.equal(calls.length,2);
+});
