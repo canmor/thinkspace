@@ -64,6 +64,13 @@ async function verify(task, frame, result) {
     } else {
       const metrics = items.filter(x => x.type === "Metric");
       const visible = await surface.locator("[data-metric]").allTextContents();
+      if (task === "T11" && items.some(x => x.type === "Graphic" && /one dot per cell/i.test(x.props.label))) {
+        // This pilot candidate additionally claims one dot per cell.
+        const dots = await surface.locator("svg circle").evaluateAll(nodes =>
+          nodes.filter(node => Number(node.getAttribute("r")) > 0).length);
+        observation.dots = dots;
+        assert.equal(dots, sample.outputs[0]);
+      }
       observation.actual = roles.map(rx => {
         const index = metrics.findIndex(m => rx.test(m.props.label));
         assert.ok(index >= 0);
@@ -73,15 +80,16 @@ async function verify(task, frame, result) {
       assert.deepEqual(observation.actual, sample.outputs);
     }
   }
-  result.semantic = true;
+  result.numeric = true;
   if (task === "B03") assert.match(await page.locator("main").innerText(), /synthetic/i);
   if (task === "T11") assert.match(await surface.innerText(), /litre|liter|\bL\b/i);
   if (task === "T12") assert.match(await surface.innerText(), /credits/i);
+  result.semantic = true;
 }
 
 async function evaluate(id, task, response) {
   const {latencyMs, usage, raw, diagnostic, status} = response;
-  const row = {id, latencyMs, usage, generated:false, admitted:false, semantic:false,
+  const row = {id, latencyMs, usage, generated:false, admitted:false, numeric:false, semantic:false,
     delivered:false, retries:0, usableMs:null};
   if (!raw) return {...row, failure:status === "truncated" ? "truncation" : "provider", diagnostic};
   const start = performance.now();

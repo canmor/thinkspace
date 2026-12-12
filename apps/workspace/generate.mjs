@@ -1,4 +1,4 @@
-import { compact } from "../genui-lab/workspace/compact.mjs";
+import { conditional } from "../genui-lab/workspace/compact.mjs";
 import { prompt } from "../genui-lab/generation/v2/plan.mjs";
 import { request } from "../genui-lab/generation/v2/provider.mjs";
 import { compile } from "./domain.mjs";
@@ -30,7 +30,7 @@ export async function prepare(w, conversation, instruction, handoff, attachments
     throw Error("Enter a request within 16000 bytes");
   const context = compile(w, conversation, 64000, attachments);
   const system = prompt(arm, "oui")[0];
-  system.content += "\n" + compact;
+  system.content += "\n" + conditional;
   const content = await submissionInstruction(
     w,
     conversation,

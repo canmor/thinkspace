@@ -267,3 +267,42 @@ test("pre-upgrade retry keeps baseline system input and a new request uses compa
   assert.equal(revised.record.value.generations.length,2);
   assert.equal(calls.length,2);
 });
+
+test("R7-02: stale initial and interrupted refinements spend no provider call or pending slot", async t => {
+  let calls = 0;
+  const {store,ops} = await fixture(t, () => { calls++; return {diagnostic:"unexpected call"}; });
+  const w = upgrade(JSON.parse(await readFile(
+    new URL("./evidence/acceptance-final/journey.json", import.meta.url))).workspace);
+  store.save(w,0);
+  const target = {kind:"refine",id:w.artifacts[0].id};
+  const accept = async () => (await ops.accept(saveDraft(store,w.id,target,"Keep controls"))).request;
+  const accepted = await accept();
+  const changeState = () => {
+    const record = store.read(w.id);
+    record.value.artifacts[0].state.a++;
+    store.save(record.value,record.revision);
+  };
+  changeState();
+  const start = ops.run({id:w.id,requestId:accepted.id});
+  assert.match(start.conflict,/No provider call/);
+  assert.equal(start.attemptId,undefined);
+  const stopped = start.record.value.requests.at(-1);
+  assert.equal(stopped.status,"conflict");
+  assert.deepEqual(stopped.input,accepted.input);
+  assert.equal(stopped.attempts[0].generation,undefined);
+  assert.equal(calls,0);
+
+  // Restore a valid frame for another acceptance, then simulate restart before run.
+  const restored = store.read(w.id);
+  restored.value.artifacts[0].state = w.artifacts[0].state;
+  store.save(restored.value,restored.revision);
+  const interrupted = await accept();
+  ops.recover();
+  changeState();
+  const before = store.read(w.id);
+  assert.equal(before.value.requests.at(-1).status,"interrupted");
+  const blocked = ops.run({id:w.id,requestId:interrupted.id,retry:true});
+  assert.match(blocked.conflict,/No provider call/);
+  assert.deepEqual(store.read(w.id),before);
+  assert.equal(calls,0);
+});

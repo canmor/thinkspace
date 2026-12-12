@@ -1,3 +1,11 @@
+// Admitted control state is a flat map of integer values.
+export function matchesBaseline(artifact, baseline) {
+  if (!artifact || artifact.revision !== baseline.revision) return false;
+  const keys = Object.keys(baseline.state);
+  return keys.length === Object.keys(artifact.state).length &&
+    keys.every(key => artifact.state[key] === baseline.state[key]);
+}
+
 // Bindings are stable only within this artifact. Require the complete previous
 // control contract as well. A rename, removed control or domain change needs review.
 export function migrateControls(previous, candidate) {

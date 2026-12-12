@@ -1,5 +1,7 @@
 # Generation reliability and recovery · PX-01 / PX-06
 
+**Historical scope.** These results and live screenshots cover the original compact prompt at 1f131bb. [Review corrections, exact adopted prompt and separate T13 evidence](review/README.md) describe the subsequent change. The controls below now run the updated code.
+
 ## Confirmed boundaries
 
 PR [#6 review](https://github.com/canmor/thinkspace/pull/6#pullrequestreview-6309802219) covers cabcc9b, merged at 8016b55. The eight successful publications in the separate Canvas journey do not enter this sample. The [three earlier receipts](../product-experience-01/receipts/) show three different outcomes.

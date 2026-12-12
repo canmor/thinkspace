@@ -518,6 +518,37 @@ try {
   assert.equal((await saved()).artifacts[0].revision, 1);
   assert.equal((await saved()).requests.at(-1).target.id, bId);
   assert.equal((await saved()).requests.at(-1).attachments[0].source, otherId);
+  const rejected = (await saved()).requests.at(-1);
+  const fixed = rejected.attachments[0];
+  assert.equal(fixed.values[0].state.a, 40);
+  await other.getByRole("slider").first().fill("67");
+  await expect.poll(async () => (await saved()).artifacts.at(-1).state.a).toBe(67);
+  await refine.fill("Keep this draft");
+  await expect(button("Create revised request", focus)).toBeDisabled();
+  const priorCall = calls.at(-1);
+  await button("Retry original request", focus).click();
+  await expect.poll(async () => (await saved()).requests.at(-1).attempts.length).toBe(2);
+  await status("failed");
+  const retried = (await saved()).requests.at(-1);
+  assert.equal(retried.id, rejected.id);
+  assert.deepEqual(retried.input, rejected.input);
+  assert.notEqual(retried.attempts[0].id, retried.attempts[1].id);
+  assert.deepEqual(calls.at(-1).messages, priorCall.messages);
+  assert.deepEqual(calls.at(-1).configuration, priorCall.configuration);
+  await expect(refine).toHaveValue("Keep this draft");
+  const rejectStale = async () => {
+    const before = await saved(), count = calls.length;
+    const response = await page.request.post(origin + "/api", {
+      headers: { origin },
+      data: { op:"run", id:before.id, requestId:retried.id, retry:true, previousAttemptId:retried.attempts.at(-1).id },
+    });
+    assert.ok(response.ok());
+    const result = await response.json();
+    assert.match(result.conflict, /No provider call/);
+    assert.equal(result.attemptId, undefined);
+    assert.deepEqual(await saved(), before);
+    assert.equal(calls.length, count);
+  };
   await refine.fill("Refine after change");
   await regenerate.click();
   await waitFor("Refine after change");
@@ -526,13 +557,79 @@ try {
   calls.find(call => call.instruction.startsWith("Refine after change")).gate.resolve(ui(source));
   await status("conflict");
   assert.equal((await saved()).artifacts[0].state.a, 82);
+  const earlier = focus.locator(".failure").filter({ hasText:"Reject candidate" });
+  await earlier.locator("summary").first().click();
+  await expect(earlier.getByText(/Retry is unavailable/)).toBeVisible();
+  await expect(button("Retry original request", earlier)).toHaveCount(0);
+  await refine.fill("Preserve this too");
+  await expect.poll(async () => (await draft(bId, "refine"))?.text).toBe("Preserve this too");
+  await rejectStale();
+  await expect(button("Create revised request", earlier)).toBeDisabled();
+  await refine.fill("");
+  await button("Create revised request", earlier).click();
+  await expect.poll(async () => (await draft(bId, "refine"))?.attachments).toEqual([fixed]);
+  await expect(focus.getByText("Source changed since capture")).toBeVisible();
+  await take("r7-stale");
+  const beforeReopen = await saved();
+  await closed(server);
+  server = await serve({ ...options, port });
+  await page.reload();
+  await expect(firstMatrix).toBeVisible();
+  await choose(firstMatrix);
+  await button("Open Focus", firstMatrix).click();
+  await expect(refine).toHaveValue(/^Reject candidate/);
+  assert.deepEqual((await draft(bId,"refine")).attachments, [fixed]);
+  assert.deepEqual((await saved()).requests, beforeReopen.requests);
   await refine.fill("Refine successfully");
   await regenerate.click();
   await status("succeeded");
   assert.equal((await saved()).artifacts[0].revision, 2);
+  const revised = (await saved()).requests.at(-1);
+  assert.notEqual(revised.id, rejected.id);
+  assert.equal(revised.refinement.state.a, 82);
+  assert.deepEqual(revised.attachments, [fixed]);
+  const submitted = JSON.parse(calls.at(-1).messages[1].content).context.included;
+  assert.deepEqual(submitted.filter(e => e.scope === "attachment"), [{
+    source:otherId, snapshot:fixed.id, representation:"artifact", scope:"attachment", values:fixed.values,
+  }]);
+  assert.deepEqual((await saved()).requests.find(r => r.id === rejected.id), retried);
+  // Restore the old parameters to isolate revision drift from state drift.
+  await focus.getByRole("slider").first().fill(String(retried.refinement.state.a));
+  await expect.poll(async () => (await saved()).artifacts[0].state).toEqual(retried.refinement.state);
+  await rejectStale();
+  await expect(earlier.locator("summary").first()).toContainText("Artifact changed");
+  await focus.getByRole("slider").first().fill("82");
+  await expect.poll(async () => (await saved()).artifacts[0].state.a).toBe(82);
+  observed["R7-02"] = { rejected:retried.id, revised:revised.id, snapshot:fixed.id,
+    captured:fixed.values[0].state.a, sourceNow:67, acceptedState:revised.refinement.state.a,
+    matchingRetry:true, staleProviderCalls:0, restartMatched:true };
   observed["AC-22"] = "Invalid revision failed, a concurrent change caused conflict, and a later valid revision preserved 82.";
   await take("03-artifact-refinement");
   await button("Close Focus", focus).click();
+
+  // A failed conversation already owns the capture through its user message.
+  await choose(continued);
+  await message(continued).focus();
+  await choose(other);
+  await button("Attach to current request", other).click();
+  await expect.poll(async () => (await draft(cId))?.attachments[0]?.source).toBe(otherId);
+  await choose(continued);
+  await send(continued, "Reject candidate with capture", "failed");
+  const failedChat = (await saved()).requests.at(-1);
+  const [chatCapture] = failedChat.attachments;
+  await button("Create revised request", continued).click();
+  await expect(message(continued)).toHaveValue(/^Reject candidate with capture/);
+  await expect.poll(async () => (await draft(cId))?.attachments).toEqual([]);
+  await send(continued, "Explain the captured weights");
+  const chatRevision = (await saved()).requests.at(-1);
+  const historyEntries = JSON.parse(calls.at(-1).messages[1].content).context.included;
+  const retained = historyEntries.filter(e => e.snapshot === chatCapture.id);
+  assert.equal(retained.length, 1);
+  assert.equal(retained[0].scope, "historical");
+  assert.deepEqual(retained[0].values, chatCapture.values);
+  assert.deepEqual(chatRevision.attachments, []);
+  observed["R7-conversation"] = { failed:failedChat.id, revised:chatRevision.id,
+    snapshot:chatCapture.id, historical:retained.length, newAttachments:chatRevision.attachments.length };
 
   const firstWorkspaceId = (await saved()).id;
   const workspacePicker = page.getByRole("combobox", { name: "Workspace", exact: true });

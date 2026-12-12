@@ -1,0 +1,392 @@
+{
+  "run": {
+    "completedAt": "2026-12-12T03:00:55.548Z",
+    "node": "v26.7.0",
+    "chromium": "159.0.8154.6",
+    "provider": "controlled"
+  },
+  "providerCalls": 15,
+  "restartMatched": true,
+  "controls": {
+    "R7-02": {
+      "rejected": "e574213f-9297-46e1-8c72-6137ca7d5742",
+      "revised": "163a8923-c4d2-4d5c-af4f-a228e4151e25",
+      "snapshot": "2e9977ab-fafa-4f21-94e1-1e7bf957a875",
+      "captured": 40,
+      "sourceNow": 67,
+      "acceptedState": 82,
+      "matchingRetry": true,
+      "staleProviderCalls": 0,
+      "restartMatched": true
+    },
+    "AC-22": "Invalid revision failed, a concurrent change caused conflict, and a later valid revision preserved 82.",
+    "R7-conversation": {
+      "failed": "283086c0-f5d0-4862-8d9c-370f651e5466",
+      "revised": "f6b337f5-b2b8-4c9b-bad0-157b720ad4cc",
+      "snapshot": "1c395904-f253-451d-965e-2dca45a5fc1a",
+      "historical": 1,
+      "newAttachments": 0
+    }
+  },
+  "attempts": [
+    {
+      "id": "e574213f-9297-46e1-8c72-6137ca7d5742",
+      "draftRevision": "4fd5f5fe-85f8-4dda-abaf-a304e160dcde",
+      "target": {
+        "kind": "refine",
+        "id": "cd2002c1-1301-497e-b614-a5db76999edb"
+      },
+      "status": "failed",
+      "attempts": [
+        {
+          "id": "db6de057-e17c-452d-9b35-a24d56c4fad6",
+          "status": "failed",
+          "diagnostic": "Invalid or duplicate declaration",
+          "category": "admission",
+          "generation": "0321557d-df0c-48db-aea9-cfd2e74314d7"
+        },
+        {
+          "id": "afd5dabf-07ca-4f26-bcae-121e19b29838",
+          "status": "failed",
+          "diagnostic": "Invalid or duplicate declaration",
+          "category": "admission",
+          "generation": "a2770816-4a0e-43b3-9c30-967491de516a"
+        }
+      ]
+    },
+    {
+      "id": "163a8923-c4d2-4d5c-af4f-a228e4151e25",
+      "draftRevision": "1ff7ecb9-976c-4171-8795-a710ea939be1",
+      "target": {
+        "kind": "refine",
+        "id": "cd2002c1-1301-497e-b614-a5db76999edb"
+      },
+      "status": "succeeded",
+      "attempts": [
+        {
+          "id": "b545f00e-d392-4904-bb35-be5c762117ed",
+          "status": "succeeded",
+          "generation": "40cde98c-9af1-4c94-b523-715791cf7575"
+        }
+      ]
+    },
+    {
+      "id": "283086c0-f5d0-4862-8d9c-370f651e5466",
+      "draftRevision": "37914320-dc5c-49bd-9128-946dccff941c",
+      "target": {
+        "kind": "conversation",
+        "id": "b77a4271-3f4b-43b1-a923-5f6b7b42647b"
+      },
+      "status": "failed",
+      "attempts": [
+        {
+          "id": "ce98bbf0-09f0-43ed-b9e7-adaa20c5ca11",
+          "status": "failed",
+          "diagnostic": "Invalid or duplicate declaration",
+          "category": "admission",
+          "generation": "d531df2f-406b-4f06-bdcd-abe429dfba26"
+        }
+      ]
+    },
+    {
+      "id": "f6b337f5-b2b8-4c9b-bad0-157b720ad4cc",
+      "draftRevision": "434f93bd-05cd-4b01-b7ea-5b6a8c0dc682",
+      "target": {
+        "kind": "conversation",
+        "id": "b77a4271-3f4b-43b1-a923-5f6b7b42647b"
+      },
+      "status": "succeeded",
+      "attempts": [
+        {
+          "id": "7906079d-2a64-4408-bec6-ba13ab9dafac",
+          "status": "succeeded",
+          "generation": "ce97a7fc-9f2a-40f5-9e96-49376bfb9d59"
+        }
+      ]
+    }
+  ],
+  "replay": [
+    {
+      "id": "B03-1701-baseline",
+      "generated": false,
+      "admitted": false,
+      "numeric": false,
+      "semantic": false,
+      "delivered": false,
+      "failure": "truncation",
+      "diagnostic": "Incomplete output: length"
+    },
+    {
+      "id": "B03-1701-compact",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    },
+    {
+      "id": "B03-1702-baseline",
+      "generated": false,
+      "admitted": false,
+      "numeric": false,
+      "semantic": false,
+      "delivered": false,
+      "failure": "truncation",
+      "diagnostic": "Incomplete output: length"
+    },
+    {
+      "id": "B03-1702-compact",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    },
+    {
+      "id": "T11-1701-baseline",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    },
+    {
+      "id": "T11-1701-compact",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    },
+    {
+      "id": "T11-1702-baseline",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    },
+    {
+      "id": "T11-1702-compact",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    },
+    {
+      "id": "T12-1701-baseline",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    },
+    {
+      "id": "T12-1701-compact",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    },
+    {
+      "id": "T12-1702-baseline",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    },
+    {
+      "id": "T12-1702-compact",
+      "generated": true,
+      "admitted": true,
+      "numeric": true,
+      "semantic": true,
+      "delivered": true,
+      "failure": null,
+      "diagnostic": null
+    }
+  ],
+  "tray": [
+    {
+      "inputs": [
+        1,
+        2
+      ],
+      "expected": 2,
+      "dots": 2
+    },
+    {
+      "inputs": [
+        1,
+        3
+      ],
+      "expected": 3,
+      "dots": 3
+    },
+    {
+      "inputs": [
+        1,
+        4
+      ],
+      "expected": 4,
+      "dots": 4
+    },
+    {
+      "inputs": [
+        1,
+        5
+      ],
+      "expected": 5,
+      "dots": 5
+    },
+    {
+      "inputs": [
+        1,
+        6
+      ],
+      "expected": 6,
+      "dots": 6
+    },
+    {
+      "inputs": [
+        2,
+        2
+      ],
+      "expected": 4,
+      "dots": 4
+    },
+    {
+      "inputs": [
+        2,
+        3
+      ],
+      "expected": 6,
+      "dots": 6
+    },
+    {
+      "inputs": [
+        2,
+        4
+      ],
+      "expected": 8,
+      "dots": 8
+    },
+    {
+      "inputs": [
+        2,
+        5
+      ],
+      "expected": 10,
+      "dots": 10
+    },
+    {
+      "inputs": [
+        2,
+        6
+      ],
+      "expected": 12,
+      "dots": 12
+    },
+    {
+      "inputs": [
+        3,
+        2
+      ],
+      "expected": 6,
+      "dots": 6
+    },
+    {
+      "inputs": [
+        3,
+        3
+      ],
+      "expected": 9,
+      "dots": 9
+    },
+    {
+      "inputs": [
+        3,
+        4
+      ],
+      "expected": 12,
+      "dots": 12
+    },
+    {
+      "inputs": [
+        3,
+        5
+      ],
+      "expected": 15,
+      "dots": 15
+    },
+    {
+      "inputs": [
+        3,
+        6
+      ],
+      "expected": 18,
+      "dots": 18
+    },
+    {
+      "inputs": [
+        4,
+        2
+      ],
+      "expected": 8,
+      "dots": 8
+    },
+    {
+      "inputs": [
+        4,
+        3
+      ],
+      "expected": 12,
+      "dots": 12
+    },
+    {
+      "inputs": [
+        4,
+        4
+      ],
+      "expected": 16,
+      "dots": 16
+    },
+    {
+      "inputs": [
+        4,
+        5
+      ],
+      "expected": 20,
+      "dots": 20
+    },
+    {
+      "inputs": [
+        4,
+        6
+      ],
+      "expected": 24,
+      "dots": 24
+    }
+  ]
+}

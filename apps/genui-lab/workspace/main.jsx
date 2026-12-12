@@ -5,7 +5,7 @@ import { ReactFlow, Background, Controls, Handle, Position, useReactFlow, ReactF
 import "@xyflow/react/dist/style.css";
 import "./workspace.css";
 import { compatibility } from "../../workspace/integrity.mjs";
-import { migrateControls } from "../../workspace/artifact.mjs";
+import { migrateControls, matchesBaseline } from "../../workspace/artifact.mjs";
 import { RestrictedClient } from "../src/admission/client";
 import { Surface, ArtifactBoundary } from "../src/surface";
 import { describeFailure, recoveryText } from "./recovery.mjs";
@@ -298,14 +298,9 @@ async function admitResult(request, generation) {
     return { diagnostic: error.message, category };
   }
 }
-function sameState(a, b) {
-  return Object.keys(a).length === Object.keys(b).length &&
-    Object.keys(a).every(key => a[key] === b[key]);
-}
-
 function CapturedSource({ artifact, capture, watch, current, update, disabled }) {
   const live = useSyncExternalStore(watch, current) || artifact;
-  if (!live || (live.revision === capture.revision && sameState(live.state, capture.state))) return null;
+  if (!live || matchesBaseline(live, capture)) return null;
   return <><small className="changed">Source changed since capture</small>
     <button onClick={update} disabled={disabled}>Update to current</button></>;
 }
@@ -677,6 +672,8 @@ function App() {
       const waiting = inProgress(r);
       const [title, guidance] = waiting ? ["Waiting for reply"] : describeFailure(r, generation);
       const older = r !== requests.at(-1);
+      const stale = r.refinement && !matchesBaseline(w.artifacts.find(a => a.id === r.target.id), r.refinement);
+      const canRetry = !stale && ["failed", "interrupted"].includes(r.status);
       const revise = event => {
         const current = currentDraft(target, committed.current.value);
         if (current.text || current.attachments.length || captureOperations.current[targetKey(target)] || sending.current) return;
@@ -693,7 +690,7 @@ function App() {
       return (
         <details className={waiting ? "request-status" : "request-status failure"}
           key={r.id + ":" + r.status} open={!older || waiting}>
-          <summary>{older && !waiting ? "Earlier request · " : ""}{title}</summary>
+          <summary>{older && !waiting ? "Earlier request · " : ""}{title}{!waiting && stale && r.status !== "conflict" && " · Artifact changed"}</summary>
           {waiting ? <>
             <p>{r.prompt}</p>
             {error && <button onClick={() => perform(w.id, r)}>
@@ -701,13 +698,16 @@ function App() {
             </button>}
           </> : <>
             <p role="status">{r.refinement ? "This attempt left the artifact unchanged." : "No artifact was created."} {guidance}</p>
+            {stale && r.status !== "conflict" && (
+              <p>The revision or values changed. Retry is unavailable. Create a revised request using the current artifact.</p>
+            )}
             <div className="composer-actions">
-              {r.status !== "conflict" &&
+              {canRetry &&
                 <button disabled={busy} onClick={() => perform(w.id, r, true)}>Retry original request</button>}
               <button disabled={busy || occupied || Boolean(captures[targetKey(target)])}
                 onClick={revise}>Create revised request</button>
             </div>
-            <small>{r.status !== "conflict" && "Retry repeats the saved input. "}
+            <small>{canRetry && "Retry repeats the saved input. "}
               {occupied ? "Finish or clear the current draft before revising." :
                 "Review and edit the new draft before sending with current context."}</small>
             <details>

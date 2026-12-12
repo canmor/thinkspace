@@ -4,7 +4,7 @@ export function describeFailure(request, generation) {
   if (request.status === "conflict")
     return ["Artifact changed", "Start a new refinement from its current values."];
   if (request.status === "interrupted")
-    return ["Request interrupted", "The server restarted. Retrying may incur another provider charge."];
+    return ["Request interrupted", "The server restarted before the result was saved. The provider may have processed the request."];
   if (generation?.status === "truncated" || detail === "Incomplete output: length")
     return ["Output cut short", "The model stopped before finishing. Ask for a concise, complete response."];
   if (generation?.status === "refused")
@@ -16,14 +16,16 @@ export function describeFailure(request, generation) {
   switch (attempt.category) {
     case "envelope": return ["Unreadable response", "Request a complete response in the supported format."];
     case "evaluation": return ["Preview failed", "Check calculations, input ranges and boundary cases."];
-    case "revision": return ["Incompatible revision", "Keep existing controls, labels, ranges and options."];
+    case "revision": return ["Incompatible revision", "This revision must keep existing controls, labels, ranges and options. Review conflicting instructions before sending."];
     default: return ["Artifact rejected", "Ask for simpler expressions and supported controls."];
   }
 }
 
 export function recoveryText(request, generation) {
-  if (request.attempts.at(-1)?.category === "revision")
-    return request.prompt + "\n\nPreserve existing controls exactly. Explain any incompatible change separately.";
+  if (request.attempts.at(-1)?.category === "revision") return request.prompt;
   if (!generation?.raw && generation?.status !== "truncated") return request.prompt;
-  return request.prompt + "\n\nKeep every requirement. Use a compact, complete interface with simple calculations. Let the built-in display handle formatting.";
+  const advice = request.refinement
+    ? "Keep all requirements. Use simple calculations and let the built-in display handle formatting."
+    : "Keep all requirements and the requested format. Give a concise, complete response.";
+  return request.prompt + "\n\n" + advice;
 }
