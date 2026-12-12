@@ -39,3 +39,5 @@ Handoff baseline: 2026-11-27. Product discovery, not an implemented system. Star
 [Run the local Canvas-first workspace](apps/workspace/README.md) to edit Topics, attach Artifact captures and fork from an earlier answer. [Canvas-first decision](docs/architecture/adr/0007-canvas-topic-and-request-acceptance.md) · [Walking skeleton baseline](docs/architecture/adr/0006-integrated-walking-skeleton.md)
 
 [Generation reliability pilot and recovery journey](apps/workspace/evidence/recovery/README.md) · [Proposed generation and recovery decision](docs/architecture/adr/0008-generation-recovery.md)
+
+[Context and navigation review](apps/workspace/evidence/navigation/README.md) · [Proposed ADR 0009](docs/architecture/adr/0009-context-navigation.md)

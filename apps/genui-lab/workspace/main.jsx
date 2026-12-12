@@ -1,3 +1,5 @@
+import {Entry, Envelope, Inspector, Preview, Values, Live, draftContext, kind, name as sourceName} from "./context";
+import {Navigation, Messages, activity, restore, persist, summary} from "./navigation";
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
@@ -13,12 +15,11 @@ import { decodeEnvelope } from "../src/envelope";
 import {
   conversation,
   history,
-  compile,
   snapshot,
 } from "../../workspace/domain.mjs";
 
 import {
-  addTopic, place, segmentAt, segmentMessages, targetExists, targetKey,
+  addTopic, place, segmentAt, segmentMessages, segmentPath, targetExists, targetKey,
 } from "../../workspace/topics.mjs";
 
 async function api(op, data = {}) {
@@ -57,10 +58,10 @@ async function artifactValue(art, version = art, state = version.state) {
     projection: frame.items,
   };
 }
-function RevisionDetails({ title, children }) {
-  const [open, setOpen] = useState(false);
+function RevisionDetails({ title, children, reveal }) {
+  const [open, setOpen] = useState(Boolean(reveal));
   return (
-    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+    <details open={reveal || undefined} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>{title}</summary>
       {open && children}
     </details>
@@ -169,6 +170,11 @@ function CanvasNode({ data, selected }) {
         <small>{data.kind}</small>
         <button className="nodrag" onClick={data.focus}>Open Focus</button>
       </div>
+      <div className="overview">
+        {data.status && <button className="nodrag" onClick={e => { e.stopPropagation(); data.visit(); }}>{data.status}</button>}
+        {data.draft && <small>Draft available</small>}
+        {!data.content && <div>{data.summary}</div>}
+      </div>
       {data.content && <div className="node-content nodrag nowheel nopan" onClick={event => event.stopPropagation()}>{data.content}</div>}
       <Handle type="source" position={Position.Right} />
     </div>
@@ -186,7 +192,7 @@ function Reveal({ id, group, positions }) {
       if (group && innerWidth >= 700) {
         flow.fitView({ nodes: group.map(id => ({ id })), maxZoom: 1, padding: 0.14, duration: 180 });
       } else {
-        flow.setCenter(p.x + 195, p.y + 160, { zoom: 1, duration: 180 });
+        flow.setCenter(p.x + 195, p.y + Math.min(300, innerHeight * 0.31), { zoom: 1, duration: 180 });
       }
     });
     return () => cancelAnimationFrame(frame);
@@ -194,18 +200,22 @@ function Reveal({ id, group, positions }) {
   return null;
 }
 
-function Canvas({ w, selected, reveal, select, move, focus, render }) {
+function Canvas({ w, selected, reveal, select, move, focus, render, items, drafts, visit, viewport }) {
   const [drag, setDrag] = useState(null);
   const [measurements, setMeasurements] = useState({});
   const nodes = [
     ...w.segments.map(s => ({
       id: s.id,
       title: w.conversations.find(c => c.id === s.conversationId).title,
-      kind: s.endAtMessageId ? "Shared history" : s.startAfterMessageId ? "Continuation" : "Conversation",
+      kind: kind(w,s), summary: summary(segmentMessages(w,s)),
     })),
-    ...w.artifacts.filter(a => a.promoted).map(a => ({ ...a, kind: "Artifact" })),
-    ...(w.fork ? [{ id: w.fork.id, title: "Branch of " + w.conversations.find(c => c.id === w.fork.conversationId).title, kind: "Fork draft" }] : []),
+    ...w.artifacts.filter(a => a.promoted).map(a => ({ ...a, kind: "Artifact", summary: "Revision " + a.revision + " · " + sourceName(w,a.origin.conversation) })),
+    ...(w.fork ? [{ id: w.fork.id, title: "Branch of " + w.conversations.find(c => c.id === w.fork.conversationId).title, kind: "Fork draft", summary: "From " + sourceName(w,w.fork.conversationId) }] : []),
   ];
+  function badge(id) {
+    const item = items.find(i => i.id === id && i.waiting) || items.find(i => i.id === id && i.unseen);
+    return {status:item?.state, visit:() => visit(item), draft:drafts.some(d => d.target.id === id)};
+  }
   const links = [];
   for (const s of w.segments) {
     if (s.startAfterMessageId)
@@ -227,7 +237,7 @@ function Canvas({ w, selected, reveal, select, move, focus, render }) {
       nodes={nodes.map(n => ({
         id: n.id, type: "topic", selected: n.id === selected,
         className: n.kind === "Artifact" ? "artifact-node" : "",
-        data: { ...n, content: render(n.id), focus: () => focus(n.id) },
+        data: { ...n, ...badge(n.id), content: render(n.id), focus: () => focus(n.id) },
         dragHandle: ".node-heading",
         measured: measurements[n.id],
         position: n.id === drag?.id ? drag.position : w.placements[n.id].position,
@@ -237,7 +247,8 @@ function Canvas({ w, selected, reveal, select, move, focus, render }) {
         markerEnd: { type: "arrowclosed" },
         style: { strokeDasharray: label === "context" || label === "draft" ? "5 3" : undefined },
       }))}
-      defaultViewport={{ x: 20, y: 20, zoom: 1 }}
+      onMoveEnd={(_,viewport) => persist(w.id,{viewport})}
+      defaultViewport={viewport || { x: 20, y: 20, zoom: 1 }}
       minZoom={0.3}
       onNodeClick={(_, n) => select(n.id)}
       onNodesChange={changes => {
@@ -302,10 +313,10 @@ function CapturedSource({ artifact, capture, watch, current, update, disabled })
   const live = useSyncExternalStore(watch, current) || artifact;
   if (!live || matchesBaseline(live, capture)) return null;
   return <><small className="changed">Source changed since capture</small>
-    <button onClick={update} disabled={disabled}>Update to current</button></>;
+    <Values value={live} title="Live"/><button onClick={update} disabled={disabled}>Update to current</button></>;
 }
 
-function RequestStatus({ request: r, generation, older, busy, occupied, error, capturing, revise, run, watch, current }) {
+function RequestStatus({ w, request: r, generation, older, busy, occupied, error, capturing, revise, run, watch, current }) {
   const waiting = inProgress(r);
   const [title, guidance] = waiting ? ["Waiting for reply"] : describeFailure(r, generation);
   const retryable = r.status === "failed" || r.status === "interrupted";
@@ -315,7 +326,7 @@ function RequestStatus({ request: r, generation, older, busy, occupied, error, c
     retryable && Boolean(r.refinement) && !matchesBaseline(current(), r.refinement));
   const canRetry = retryable && !stale;
   return (
-    <details className={waiting ? "request-status" : "request-status failure"}
+    <details data-result={r.id} className={waiting ? "request-status" : "request-status failure"}
       open={!older || waiting}>
       <summary>{older && !waiting ? "Earlier request · " : ""}{title}{stale && " · Artifact changed"}</summary>
       {waiting ? <>
@@ -345,14 +356,26 @@ function RequestStatus({ request: r, generation, older, busy, occupied, error, c
       </>}
       <details>
         <summary>Submitted context</summary>
-        <pre>{JSON.stringify(r.input.context, null, 2)}</pre>
+        <Envelope w={w} context={r.input.context} submitted/>
       </details>
     </details>
   );
 }
 
+// Read the same committed revision as the inspector, even when it is closed.
+// Slider saves intentionally bypass App. Bind the click to this render.
+function SendButton({ watch, current, send, disabled, refine }) {
+  const artifact = useSyncExternalStore(watch, current);
+  return <button className="primary" disabled={disabled} onClick={() => send(artifact)}>
+    {refine ? "Regenerate artifact" : "Send message"}
+  </button>;
+}
+
 function App() {
   const [record, setRecord] = useState(null);
+  const [source,setSource] = useState(null);
+  const [seen,setSeen] = useState([]);
+  const initial = useRef(null);
   const [list, setList] = useState([]);
   const [selected, select] = useState("");
   const [active, setActive] = useState(null);
@@ -379,9 +402,37 @@ function App() {
   const w = record && committed.current?.value;
   const busy = accepting !== null || Boolean(w?.requests.some(inProgress));
 
-  function show(id) {
+  useEffect(() => {
+    if (w) persist(w.id,{active,selected,focus,seen});
+  },[w?.id,active,selected,focus,seen]);
+  function visit(item) {
+    if (!item.waiting) setSeen(prev => [...new Set([...prev,item.token])]);
+    select(item.id);
+    setReveal(prev => ({id:item.id,sequence:prev.sequence+1,item}));
+  }
+  useEffect(() => {
+    const item = reveal.item;
+    if (!item && !reveal.editor) return;
+    const frame = requestAnimationFrame(() => {
+      const el = reveal.editor
+        ? Array.from(document.querySelectorAll("[data-editor]")).find(el => el.dataset.editor === reveal.id)
+        : Array.from(document.querySelectorAll("[data-result]")).find(el =>
+            el.dataset.result === (item.message || item.request));
+      if (!el) return;
+      if (el.tagName === "DETAILS") el.open = true;
+      if (item) el.animate([{backgroundColor:"#ffe5a6"},{backgroundColor:"transparent"}], { duration:1800 });
+      for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+        if (parent.matches("details")) parent.open = true;
+        if (parent.matches(".messages,.node-content,.focus"))
+          parent.scrollTop += (el.getBoundingClientRect().top - parent.getBoundingClientRect().top) /
+            (parent.getBoundingClientRect().width / parent.offsetWidth) - 8;
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  },[reveal]);
+  function show(id, editor = false) {
     select(id);
-    setReveal(prev => ({ id, sequence: prev.sequence + 1 }));
+    setReveal(prev => ({ id, editor, sequence: prev.sequence + 1 }));
   }
   function apply(next, notify = true) {
     if (next.value.id !== committed.current?.value.id ||
@@ -409,17 +460,21 @@ function App() {
     committed.current = next;
     conflictFrames.current.clear();
     setRecord(next);
-    const id = next.value.conversations[0].id;
-    setActive({ kind: "conversation", id });
-    show(id);
-    setFocus(null);
+    const view = restore(next.value);
+    initial.current = view.viewport;
+    setSeen(view.seen);
+    setSource(null);
+    setActive(view.active);
+    select(view.selected);
+    setReveal(prev => ({id:view.viewport ? null : view.active.id,sequence:prev.sequence+1}));
+    setFocus(view.focus);
     edits.current = {};
     setOptimistic({});
     captureOperations.current = {};
     setCaptures(captureOperations.current);
     setForkPrompt(null);
     setError("");
-    localStorage.setItem("workspace", next.value.id);
+    try { localStorage.setItem("workspace", next.value.id); } catch { setError("Browser storage unavailable. Reopen workspaces manually."); }
   }
   function changeWorkspace(load) {
     function checkDrafts() {
@@ -440,7 +495,8 @@ function App() {
     enqueue(async () => {
       const rows = await api("list");
       setList(rows);
-      const last = localStorage.getItem("workspace");
+      let last;
+      try { last = localStorage.getItem("workspace"); } catch { return; }
       if (rows.some(row => row.id === last)) open(await api("read", { id: last }));
     });
   }, []);
@@ -528,18 +584,30 @@ function App() {
     for (const r of w?.requests.filter(inProgress) || []) void perform(w.id, r);
   }, [w?.id]);
 
-  function send(target) {
+  function send(target, draft, artifact) {
     const key = targetKey(target);
     if (sending.current || busy || captureOperations.current[key]) return;
-    const id = committed.current.value.id;
-    const draft = currentDraft(target, committed.current.value);
+    // Fix the displayed input before waiting for any earlier writes or Worker
+    // operations. The server still recompiles and compares at acceptance.
+    const id = w.id;
+    let input;
+    try {
+      input = { id, submissionKey: draft.revision, draft,
+        context: draftContext(w, target, draft.attachments) };
+      if (target.kind === "refine") {
+        const { revision, state, source } = artifact;
+        input.baseline = { revision, state, source };
+      }
+    } catch (error) {
+      setError(error.message);
+      return;
+    }
     const enqueued = Promise.withResolvers();
     sending.current = { key, workspaceId: id, enqueued: enqueued.promise };
     setAccepting(key);
     setError("");
     const accept = () => enqueue(async () => {
       if (committed.current.value.id !== id) throw Error("The active workspace changed");
-      const input = { id, submissionKey: draft.revision, draft };
       let result;
       try {
         result = await api("accept", input).catch(async original => {
@@ -737,7 +805,7 @@ function App() {
         field.scrollIntoView({ block: "nearest" });
       };
       return (
-        <RequestStatus key={r.id + ":" + r.status} request={r} generation={generation}
+        <RequestStatus w={w} key={r.id + ":" + r.status} request={r} generation={generation}
           older={r !== requests.at(-1)} busy={busy} occupied={occupied} error={error}
           capturing={Boolean(captures[targetKey(target)])} revise={revise}
           run={retry => perform(w.id, r, retry)} watch={watchArtifact}
@@ -757,7 +825,7 @@ function App() {
         {requestStatus(target, draft)}
         <label>
           {composerLabel(target)}
-          <textarea
+          <textarea data-editor={target.id}
             value={draft.text}
             placeholder={target.kind === "fork" ? "Continue from this answer…" : "Write to " + title + "…"}
             onFocus={() => setActive(prev => sameTarget(prev, target) ? prev : target)}
@@ -770,8 +838,8 @@ function App() {
             const value = ref.values[0];
             return (
               <li key={ref.id}>
-                <strong>{art?.title || w.conversations.find(c => c.id === ref.source)?.title}</strong>
-                <small>{art ? "Revision " + value.revision + " · " + JSON.stringify(value.state) : ref.representation}</small>
+                {art && <strong>{sourceName(w,art.id)}</strong>}
+                {art ? <Values value={value}/> : <Entry w={w} entry={{...ref,scope:"attachment"}}/>}
                 {art && <CapturedSource artifact={art} capture={value} watch={watchArtifact}
                   current={() => committed.current.value.artifacts.find(a => a.id === art.id) || null}
                   update={() => capture(target, art, ref.id)} disabled={attachmentsBusy} />}
@@ -786,10 +854,10 @@ function App() {
           </div>
         )}
         <div className="composer-actions">
-          <button className="primary" disabled={Boolean(busy || captures[key] || !draft.text.trim())}
-            onClick={() => { setActive(target); send(target); }}>
-            {target.kind === "refine" ? "Regenerate artifact" : "Send message"}
-          </button>
+          <SendButton watch={watchArtifact} refine={target.kind === "refine"}
+            current={() => target.kind === "refine" ? committed.current.value.artifacts.find(a => a.id === target.id) : null}
+            disabled={Boolean(busy || captures[key] || !draft.text.trim())}
+            send={artifact => { setActive(target); send(target, draft, artifact); }}/>
           {capturing && <small role="status">Capturing attachment…</small>}
           {busy && <small>One request at a time. You can keep editing.</small>}
           {optimistic[key] && (
@@ -800,11 +868,12 @@ function App() {
     );
   }
 
-  function messageView(c, message, frozen = false) {
+  function messageView(c, message, frozen = false, canonical = false) {
     const art = w.artifacts.find(a => a.id === message.artifact);
     return (
-      <article key={message.id}>
+      <article key={message.id} data-result={canonical ? message.id : undefined}>
         <strong className="message-role">{message.role === "assistant" ? "Assistant" : "You"}</strong>
+        <button className="source-link" onClick={() => preview(active,message.conversation,[message],true)}>Preview message</button>
         {message.role === "user" ? <p>{message.content}</p> : (
           <>
             <MessageBlocks message={message} render={(block, i) => {
@@ -822,10 +891,9 @@ function App() {
                 </div>
               );
             }} />
-            <details>
-              <summary>Submitted context</summary>
-              <pre>{JSON.stringify(w.generations.find(g => g.id === message.generation)?.context, null, 2)}</pre>
-            </details>
+            <RevisionDetails title="Submitted context">
+              <Envelope w={w} submitted context={w.generations.find(g => g.id === message.generation)?.context}/>
+            </RevisionDetails>
             <button onClick={() => startFork(c, message.id)}>Branch here</button>
             {art && (
               <button onClick={() => Promise.resolve(interactions.current.get(art.id)).then(() => edit(next => {
@@ -840,54 +908,21 @@ function App() {
     );
   }
 
-  function contextInspector(c, target) {
-    const draft = currentDraft(target);
-    const candidates = [];
-    for (const node of w.conversations.filter(n => n.id !== c.id)) {
-      const messages = history(w, node);
-      candidates.push({ id: node.id, label: node.title, source: node.id, kind: "conversation", values: messages });
-      for (const m of messages)
-        candidates.push({ id: m.id + node.id, label: node.title + " · " + m.content.slice(0, 45), source: node.id, kind: "message", values: [m] });
-    }
-    return (
-      <details>
-        <summary>Context inspector</summary>
-        {c.references.length > 0 && (
-          <ul aria-label="Persistent conversation materials">
-            {c.references.map(ref => (
-              <li key={ref.id}>
-                {w.artifacts.find(a => a.id === ref.source)?.title || w.conversations.find(n => n.id === ref.source)?.title}
-                {" · "}{ref.representation === "artifact" ? JSON.stringify(ref.values[0].state) : ref.representation}
-                {" "}
-                <button onClick={() => edit(next => {
-                  const node = next.conversations.find(n => n.id === c.id);
-                  node.references = node.references.filter(r => r.id !== ref.id);
-                }).catch(() => {})}>Remove persistent snapshot</button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <label>Attach a conversation or message
-          <select defaultValue="" disabled={captures[targetKey(target)]?.pending || accepting === targetKey(target)} onChange={e => {
-            const entry = candidates.find(s => s.id === e.target.value);
-            if (entry) updateDraft(target, {
-              attachments: [...currentDraft(target).attachments, snapshot(entry.source, entry.kind, entry.values)],
-            });
-            e.target.value = "";
-          }}>
-            <option value="">Choose a snapshot</option>
-            {candidates.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-          </select>
-        </label>
-        <details>
-          <summary>Compiled context JSON</summary>
-          <pre>{(() => {
-            try { return JSON.stringify(compile(w, c, 64000, draft.attachments), null, 2); }
-            catch (error) { return error.message; }
-          })()}</pre>
-        </details>
-      </details>
-    );
+  function preview(target,id,values,single,historical = false) {
+    setSource({target,id,values,single,historical});
+  }
+  function contextInspector(c,target) {
+    const key = targetKey(target);
+    return <Inspector key={key} w={w} target={target} draft={currentDraft(target)}
+      disabled={captures[key]?.pending || accepting === key}
+      preview={(...args) => preview(target,...args)}>
+      {c?.references.map(ref => <button key={ref.id} onClick={() => edit(next => {
+        const node = next.conversations.find(n => n.id === c.id);
+        node.references = node.references.filter(r => r.id !== ref.id);
+      }).catch(() => {})}>Remove persistent snapshot · {sourceName(w,ref.source)}</button>)}
+      {target.kind === "refine" && <Live watch={watchArtifact} title="Refinement baseline · sent with instruction"
+        current={() => committed.current.value.artifacts.find(a => a.id === target.id)}/>}
+    </Inspector>;
   }
 
   function artifactView(artifact) {
@@ -895,17 +930,22 @@ function App() {
     return (
       <>
         {interactive(artifact)}
+        <Live watch={watchArtifact} current={() => committed.current.value.artifacts.find(a => a.id === artifact.id)}/>
+        <small>Capture for {sourceName(w,active.id)}</small>
         <div className="artifact-actions">
           <button disabled={!active || captures[targetKey(active)]?.pending || accepting === targetKey(active)} onClick={() => capture(active, artifact)}>
             Attach to current request
           </button>
           <button onClick={() => setActive(target)}>Refine artifact</button>
         </div>
-        <RevisionDetails title={"Revision " + artifact.revision + " · provenance"}>
+        <RevisionDetails key={reveal.item?.id === artifact.id ? reveal.sequence : 0}
+          reveal={reveal.item?.id === artifact.id && w.requests.some(r => r.id === reveal.item.request && r.status === "succeeded")}
+          title={"Revision " + artifact.revision + " · provenance"}>
           {[...artifact.versions, artifact].slice().reverse().map(v => {
             const g = w.generations.find(g => g.id === v.generation);
             return (
-              <div key={v.revision}>
+              <div key={v.revision} data-result={w.requests.find(r => r.attempts.at(-1)?.generation === v.generation)?.id}>
+                <details><summary>Submitted context</summary><Envelope w={w} submitted context={g.context}/></details>
                 <p>Revision {v.revision} · {g.model} · {g.id}</p>
                 <p>{g.instruction || g.messages.at(-1).content}</p>
                 <MessageBlocks message={{ content: g.raw }}
@@ -916,7 +956,7 @@ function App() {
           })}
         </RevisionDetails>
         {(sameTarget(active, target) || w.drafts[targetKey(target)] || w.requests.some(r => sameTarget(r.target, target) && r.status !== "succeeded")) &&
-          composer(target, artifact.title)}
+          <>{contextInspector(null,target)}{composer(target, artifact.title)}</>}
       </>
     );
   }
@@ -940,6 +980,7 @@ function App() {
             <summary>History through selected answer</summary>
             {messages.map(m => messageView(c, m, true))}
           </details>
+          {contextInspector(null,{kind:"fork",id})}
           {composer({ kind: "fork", id }, "Branch of " + c.title)}
         </>
       );
@@ -954,7 +995,11 @@ function App() {
             {history(w, c).slice(0, history(w, c).length - c.messages.length).map(m => messageView(c, m, true))}
           </details>
         )}
-        <div className="messages">{own.map(m => messageView(c, m, Boolean(segment.endAtMessageId)))}</div>
+        <button className="source-link" onClick={() =>
+          preview(active, c.id, segmentPath(w, segment), false, Boolean(segment.endAtMessageId))}>
+          {segment.endAtMessageId ? "Preview historical path" : "Preview full path"}
+        </button>
+        <Messages messages={own}>{own.map(m => messageView(c, m, Boolean(segment.endAtMessageId),true))}</Messages>
         {segment.appendTargetId && (
           <>
             {contextInspector(c, target)}
@@ -965,6 +1010,10 @@ function App() {
     );
   }
 
+  const items = w && activity(w,seen);
+  const drafts = w && Object.values({...w.drafts,...optimistic}).filter(d =>
+    targetExists(w,d.target) && (d.text || d.attachments.length || d.target.kind === "fork"));
+  if (w?.fork && !drafts.some(d => d.target.kind === "fork")) drafts.push(emptyDraft({kind:"fork",id:w.fork.id}));
   const activeTitle = w && active && (active.kind === "fork"
     ? w.fork && "Branch of " + w.conversations.find(c => c.id === w.fork.conversationId)?.title
     : [...w.conversations, ...w.artifacts].find(n => n.id === active.id)?.title);
@@ -994,6 +1043,13 @@ function App() {
       {error && <div role="alert" className="workspace-error">{error}<button onClick={() => setError("")}>Dismiss</button></div>}
       {w && (
         <main className="workspace">
+          {source && <Preview w={w} source={source} close={() => setSource(null)}
+            disabled={captures[targetKey(source.target)]?.pending || accepting === targetKey(source.target) || !targetExists(w,source.target)}
+            attach={() => {
+              const ref = snapshot(source.id,source.single ? "message" : "conversation",source.values);
+              updateDraft(source.target,{attachments:[...currentDraft(source.target).attachments,ref]});
+              setSource(null);
+            }}/>}
           <div className="workspace-tools">
             <h1>{w.name}</h1>
             <button onClick={() => edit(next => {
@@ -1005,7 +1061,9 @@ function App() {
               setActive({ kind: "conversation", id });
               show(id);
             }).catch(() => {})}>New conversation</button>
-            {activeTitle && <button className="target-label" onClick={() => show(active.id)}>
+            <Navigation w={w} locate={show} selected={selected} items={items} drafts={drafts} visit={visit}
+              resume={target => {setActive(target); show(target.id,true);}}/>
+            {activeTitle && <button className="target-label" onClick={() => show(active.id,true)}>
               {active.kind === "refine" ? "Refining" : "Writing to"} <strong>{activeTitle}</strong>
             </button>}
             {selected && <button onClick={() => {
@@ -1028,7 +1086,7 @@ function App() {
           <div className={"layout" + (focus ? " with-focus" : "")}>
             <div className="canvas" aria-label="Canvas">
               <ReactFlowProvider key={w.id}>
-                <Canvas w={w} selected={selected} select={select} focus={setFocus} reveal={reveal}
+                <Canvas w={w} items={items} drafts={drafts} visit={visit} viewport={initial.current} selected={selected} select={select} focus={setFocus} reveal={reveal}
                   move={(id, position) => edit(next => {
                     if (next.placements[id]) next.placements[id].position = position;
                   }).catch(() => {})} render={content} />

@@ -43,7 +43,7 @@ export function requestOperations(store, provider) {
       }
     }
   }
-  async function accept({ id, submissionKey, draft }) {
+  async function accept({ id, submissionKey, draft, context, baseline }) {
     const record = read(id), w = record.value;
     const { target, text, revision, attachments } = draft;
     if (typeof submissionKey !== "string" || !submissionKey)
@@ -61,12 +61,23 @@ export function requestOperations(store, provider) {
       throw Error("The saved draft changed. Check its text and materials before sending.");
 
     const a = target.kind === "refine" && w.artifacts.find(a => a.id === target.id);
+    if (baseline && (!a || !matchesBaseline(a, baseline) || a.source !== baseline.source))
+      throw Error("Refinement preview changed. Review the current artifact before sending.");
     const fork = target.kind === "fork";
     const c = fork ? forkTopic(w, w.fork) : w.conversations.find(
       c => c.id === (a ? a.origin.conversation : target.id),
     );
     const refinement = a ? { id: a.id, revision: a.revision, source: a.source, state: a.state } : null;
-    const input = await prepare(w, c, text, { refinement }, attachments);
+    // A preview of a prospective branch uses its draft ID until acceptance.
+    if (fork && context) {
+      const first = context.included[0];
+      if (first?.representation !== "history" || first.source !== target.id || first.snapshot !== target.id)
+        throw Error("Fork preview changed");
+      context = { ...context, included: [
+        { ...first, source: c.id, snapshot: c.id }, ...context.included.slice(1),
+      ] };
+    }
+    const input = await prepare(w, c, text, { refinement, context }, attachments);
     const historyBoundary = history(w, c).at(-1)?.id ?? null;
     const userMessage = a ? null : append(c, "user", text).id;
     const request = {

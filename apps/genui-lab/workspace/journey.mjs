@@ -256,7 +256,7 @@ try {
   await expect(button("Writing to Exploration")).toBeVisible();
   await expect(attachments(c).locator("li")).toHaveCount(2);
   await expect(attachments(c)).toContainText('"a":70');
-  await button("Remove attachment", attachments(c).locator("li").filter({ hasText: '"a":70' })).click();
+  await button("Remove attachment", attachments(c).locator("li").filter({ has: page.locator(".values").filter({hasText: "Captured"}).filter({hasText: '"a":70'}) })).click();
   await expect.poll(async () => (await draft(cId)).attachments.map(ref => ref.values[0].state.a)).toEqual([60]);
   observed["AC-04"] = "Canvas text and a=60 appeared in Focus. Focus changed the text and added a=70, and Canvas reopened with both changes.";
 
@@ -425,7 +425,7 @@ try {
   const child = forked.conversations.at(-1);
   const continued = card("Exploration", "Continuation");
   const shared = card("Exploration", "Shared history");
-  const childCard = card(child.title, "Conversation");
+  const childCard = card(child.title, "Branch");
   await expect(shared).toHaveCount(1);
   await expect(continued).toHaveCount(1);
   await expect(childCard).toBeVisible();
@@ -628,8 +628,7 @@ try {
   server = await serve({ ...options, port });
   await page.reload();
   await expect(firstMatrix).toBeVisible();
-  await choose(firstMatrix);
-  await button("Open Focus", firstMatrix).click();
+  await expect(focus).toBeVisible();
   await expect(refine).toHaveValue(/^Reject candidate/);
   assert.deepEqual((await draft(bId,"refine")).attachments, [fixed]);
   assert.deepEqual((await saved()).requests, beforeReopen.requests);
@@ -724,6 +723,17 @@ try {
   assert.equal(calls.length, previousProviderCalls);
   assert.equal((await saved()).requests.length, beforeSwitch.requests.length);
   await page.evaluate(() => window.sliderGate.release());
+  // The held Worker changed the reviewed baseline. Preserve the newer text
+  // under the usual rejected-acceptance rule, then explicitly resubmit at 83.
+  await expect(page.locator(".workspace-error")).toContainText("Refinement preview changed");
+  await expect(workspacePicker).toBeEnabled();
+  await expect.poll(async () => (await draft(bId, "refine"))?.text).toBe(followupText);
+  assert.equal((await saved()).requests.length, beforeSwitch.requests.length);
+  assert.equal(calls.length, previousProviderCalls);
+  await expect(focus.getByRole("slider").first()).toHaveValue("83");
+  await refine.fill(submissionText);
+  await regenerate.click();
+  await refine.fill(followupText);
   await waitFor(submissionText);
   await expect(workspacePicker).toBeEnabled();
   await workspacePicker.selectOption(destination.id);
@@ -736,6 +746,7 @@ try {
   const returnedWorkspace = await saved();
   const submission = returnedWorkspace.requests.at(-1);
   assert.equal(submission.prompt, submissionText);
+  assert.equal(submission.refinement.state.a, 83);
   assert.equal(returnedWorkspace.requests.length, beforeSwitch.requests.length + 1);
   assert.equal(calls.length, previousProviderCalls + 1);
   await reopenRefine();
@@ -801,7 +812,10 @@ try {
   observed["AC-18"] = "The saved ForkDraft, anchor and second Artifact capture reopened with the rest of the workspace and made no Provider call.";
   assert.deepEqual(errors, []);
   await page.setViewportSize({ width: 430, height: 900 });
-  await page.getByRole("button", { name: "Writing to Exploration" }).click();
+  await expect(page.getByRole("button", { name: "Writing to Branch of Exploration", exact:true })).toBeVisible();
+  await choose(continued);
+  await message(continued).focus();
+  await button("Writing to Exploration").click();
   await expect(continued).toBeInViewport({ ratio: 0.95 });
   await take("04-narrow-canvas");
   await writeFile(join(out, "journey.json"), JSON.stringify({

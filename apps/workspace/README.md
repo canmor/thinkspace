@@ -47,3 +47,9 @@ Use a fresh journey output directory. The browser runner uses a controlled async
 The latest failure opens in its Topic or refinement composer. **Retry original request** makes another provider call using the exact accepted messages and settings, even if the draft or defaults have since changed. **Create revised request** prepares an editable draft. Finish or clear any existing draft first. Review the advice and use **Send message** or **Regenerate artifact** to submit a new request with current context. The previous request remains available. When the Artifact revision or values have changed, the original refinement cannot be retried. Create a revised request against the current Artifact. Fixed refinement attachments keep their saved values unless explicitly updated. Conversation captures remain in history. Review conflicting instructions such as a requested control rename before sending.
 
 See the [pilot, recovery screenshots and regression commands](evidence/recovery/README.md) and [proposed ADR 0008](../../docs/architecture/adr/0008-generation-recovery.md).
+
+## Context and navigation review
+
+Use **Locate** to reveal an object without changing the writing target. **Preview message** and **Preview full path** open a confirmation for that target. **Preview historical path** stops at the selected closed Topic’s final answer. If context or the refinement baseline changes while submission waits, review the updated values and send again. The **Context inspector** picker belongs to its own draft. Review labeled captures and omissions there, then compare with **Submitted context** after acceptance. **Activity** opens a result and acknowledges it. **Writing to** returns to the editor. **Resume draft** explicitly changes targets. Use the same browser origin to restore the workspace view.
+
+[Follow-up findings, recording and reproduction](evidence/navigation/README.md) · [Proposed ADR 0009](../../docs/architecture/adr/0009-context-navigation.md)

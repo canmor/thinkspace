@@ -1,0 +1,15 @@
+[
+  {
+    "title": "Pending",
+    "providerCallsAfterClick": 1,
+    "reviewed": [
+      "history",
+      "persistent"
+    ],
+    "sentToGate": [
+      "history"
+    ]
+  },
+  "Expected values to be strictly equal:\n\n1 !== 0\n",
+  []
+]

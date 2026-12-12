@@ -243,7 +243,7 @@ try {
   assert.deepEqual(art().origin, initial.origin);
   const continuation = card("Exploration", "Continuation");
   const shared = card("Exploration", "Shared history");
-  const branch = card("Branch of Exploration");
+  const branch = card("Branch of Exploration", "Branch");
   await button("Fit View").click();
   await expect(heading(shared)).toBeInViewport();
   await expect(heading(continuation)).toBeInViewport();
@@ -271,8 +271,12 @@ try {
   stage = "08 compose context";
   await branch.getByText("Context inspector", { exact: true }).click();
   const selector = branch.getByLabel("Attach a conversation or message");
+  await expect(selector).toBeVisible();
   const pickerOptions = await selector.getByRole("option").allTextContents();
-  await selector.selectOption(originalAnswer.id + root);
+  const checkpoint = pickerOptions.filter(option => /Assistant.*NATIVE-CHECKPOINT/i.test(option));
+  assert.equal(checkpoint.length,1);
+  await selector.selectOption({label:checkpoint[0]});
+  await button("Attach to current request",page.getByRole("dialog")).click();
   await choose(artifact);
   await button("Attach to current request", artifact).click();
   await expect(attach(branch).locator("li")).toHaveCount(2);
