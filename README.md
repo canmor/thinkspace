@@ -4,7 +4,9 @@
 
 An AI Thinking Workspace for complex problem solving: graph-based conversation, generative UI and composable context.
 
-Handoff baseline: 2026-11-27. Product discovery, not an implemented system. Start with [Goal 1](docs/spikes/genui-lab/goal-01.md); review evidence before Goal 2. This package is self-contained and does not require the originating chat.
+[Run the local product workspace](apps/workspace/README.md) · [Product review and screenshots](apps/workspace/evidence/product-workspace/README.md) · [Proposed ADR 0010](docs/architecture/adr/0010-product-workspace.md)
+
+The personal-use increment is awaiting product and architecture review. The original 2026-11-27 discovery handoff and milestone evidence follow.
 
 ## Reading order
 - [Product](docs/product/vision.md)

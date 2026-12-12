@@ -16,7 +16,7 @@ export function targetExists(w, target) {
 
 export function place(w, id, near, side = 1) {
   const anchor = w.placements[near]?.position;
-  const index = Object.keys(w.placements).length;
+
   const occupied = Object.entries(w.placements)
     .filter(([key]) => key !== id)
     .map(([, placement]) => placement.position);
@@ -28,25 +28,36 @@ export function place(w, id, near, side = 1) {
         return;
       }
     }
+    const position = { x: anchor.x + side * 455, y: anchor.y };
+    while (occupiedAt(position)) position.y += 610;
+    w.placements[id] = { position };
+    return;
   }
-  const position = {
-    x: anchor ? anchor.x + side * 455 : (index % 2) * 455,
-    y: anchor?.y ?? Math.floor(index / 2) * 610,
-  };
-  while (occupiedAt(position)) position.y += 610;
-  w.placements[id] = { position };
+  // Grow the free grid two columns and a row at a time. Reuse gaps left by
+  // manual moves without changing the placement of any existing object.
+  for (let row = 0; ; row++) {
+    for (let y = 0; y <= row; y++) {
+      for (let x = y === row ? 0 : 2 * row; x < 2 * row + 2; x++) {
+        const position = { x: x * 455, y: y * 610 };
+        if (!occupiedAt(position)) {
+          w.placements[id] = { position };
+          return;
+        }
+      }
+    }
+  }
 
   function occupiedAt(position) {
     return occupied.some(p => Math.abs(p.x - position.x) < 425 && Math.abs(p.y - position.y) < 580);
   }
 }
 
-export function addTopic(w, node) {
+export function addTopic(w, node, near) {
   w.segments.push({
     id: node.id, conversationId: node.id, startAfterMessageId: null,
     endAtMessageId: null, appendTargetId: node.id,
   });
-  place(w, node.id);
+  place(w, node.id, near);
 }
 
 export function segmentMessages(w, segment) {

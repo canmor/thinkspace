@@ -79,3 +79,11 @@ test("T13 matched restraint receipts contain only a single sentence and identica
     }
   }
 });
+
+test("missing credentials give server-side setup guidance without asking for a browser secret", () => {
+  const [title, guidance] = describeFailure({
+    status: "failed", attempts: [{ diagnostic: "Set OPENAI_API_KEY in the local backend environment" }],
+  }, { status: "retryable-error" });
+  assert.equal(title, "Provider key missing");
+  assert.match(guidance, /OPENAI_API_KEY.*server environment/);
+});
