@@ -1,3 +1,4 @@
+import { legacyProvider } from "./legacy-provider.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { DatabaseSync } from "node:sqlite";
@@ -16,7 +17,7 @@ const prompts = [
   "In one short sentence, suggest an alternative for a remote team. Text only.",
   "Use both attached sources. State the captured discussion minutes and give one remote workshop recommendation in a sentence. Text only.",
 ];
-const options = { path, port: 0 };
+const options = { path, port: 0, provider: legacyProvider };
 if (!live)
   options.provider = async (messages) => {
     calls.push(messages);

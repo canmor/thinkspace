@@ -1,5 +1,5 @@
 import {z} from 'zod'
-import {bytes,check,limits,safeKey} from './admission/policy'
+import {bytes,check,limits,safeKey} from './admission/policy.ts'
 const text=z.object({type:z.literal('text'),text:z.string().min(1)}).strict()
 const ui=z.object({type:z.literal('ui'),source:z.string().min(1),state:z.array(z.object({name:z.string(),value:z.number().int()}).strict()).max(limits.components)}).strict()
 const schema=z.object({version:z.literal('2b1'),blocks:z.array(z.discriminatedUnion('type',[text,ui])).min(1).max(8)}).strict()

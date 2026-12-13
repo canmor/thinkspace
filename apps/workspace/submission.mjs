@@ -1,3 +1,5 @@
+import { decodeEnvelope } from "../genui-lab/src/envelope.ts";
+import { migrateControls } from "./artifact.mjs";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual as equal } from "node:util";
@@ -96,4 +98,27 @@ export async function submissionInstruction(
     "\nRegenerate the complete artifact. Preserve existing semantic bindings and control contracts.\n" +
     JSON.stringify({ source: art.source, state: art.state })
   );
+}
+
+// The browser checks the complete envelope and mounts a detached Surface.
+// Bind its candidate to the terminal response and independently re-evaluate
+// the exact source and migrated values before the final optimistic write.
+export async function checkPublication(request, generation, candidate) {
+  if (generation.status !== "completed" || !generation.raw || !candidate)
+    throw Error("Missing completed generation");
+  const { blocks, view, state } = decodeEnvelope(generation.raw);
+  const index = blocks.findIndex(b => b.type === "ui");
+  if (index !== candidate.block) throw Error("Unexpected UI block");
+  if (!view) {
+    if (request.refinement || candidate.frame) throw Error("Missing UI");
+    return;
+  }
+  const { source } = view;
+  let frame = await evaluate(source, state);
+  if (request.refinement) {
+    const previous = await evaluate(request.refinement.source, request.refinement.state);
+    frame = await evaluate(source, migrateControls(previous, frame));
+  }
+  if (!equal(candidate.frame, { source, state: frame.state, projection: frame.items }))
+    throw Error("Publication frame mismatch");
 }

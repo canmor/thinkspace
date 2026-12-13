@@ -1,0 +1,21 @@
+✖ R10-01 failed write after rotation isolates the registration across restart (84.69475ms)
+✖ R10-01 failed write after logout isolates the registration across restart (443.329ms)
+✖ R10-01 failed confirmation after rename blocks the original retry without another provider call (65.498ms)
+✖ R10-01 unwritable marker blocks locally and discloses unconfirmed sign-out (30.208834ms)
+✖ R10-01 refresh cannot start without a saved recovery record (27.275416ms)
+✖ R10-01 failed API key removal disables the key until removal can be saved (58.664125ms)
+✔ R10-02 a quota rejection during refresh still requires explicit Resume (39.851417ms)
+✖ R10-02 held T1 stream after quota change (62.985084ms)
+✖ R10-02 held T1 stream after consent change (54.316334ms)
+✔ R10-02 held T1 stream after old access token change (38.585375ms)
+✔ R10-02 held T1 stream after new grant change (56.503167ms)
+✖ R10-03 direct finish validates the full envelope before durable text publication (40.857959ms)
+✖ R10-03 duplicate overrides cannot mutate an Artifact and a valid refinement migrates state (324.048375ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 3
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1379.055208

@@ -5,10 +5,29 @@ Run from the repository root with Node 26.7.0 and npm. The local Web application
 ```sh
 npm ci --prefix apps/genui-lab
 (cd apps/genui-lab && npx --no-install vite build --config workspace.config.mjs)
-node --env-file=.env apps/workspace/server.mjs
+node apps/workspace/server.mjs
 ```
 
-Open [the workspace](http://127.0.0.1:4178). Supply an authorized OpenAI API credential in the server environment as `OPENAI_API_KEY` or use the lab's ignored `.env` with `OPENAI_TOKEN`. Omit the env-file argument when using an exported variable. The live adapter uses the experimental gpt-6.2-sol configuration and requires access to that model. The default database is `~/.thinkspace/workspaces.sqlite`. Set `THINKSPACE_DB` to use a different local file. Local workspace records include conversation content and submitted context in plaintext.
+Open [the workspace](http://127.0.0.1:4178) on this computer. The default database is `~/.thinkspace/workspaces.sqlite`. Set `THINKSPACE_DB` to use a different local file. Workspace content and submitted context are stored locally in plaintext. Submitted content goes to OpenAI.
+
+## Model settings
+
+Choose **Set up model** in the header. The account icon opens the same settings on small screens. No environment file is required. A first question stays editable while you connect.
+
+- **ChatGPT plan** · Choose **Continue with ChatGPT**, authorize in the OpenAI tab, then return to Thinkspace. Eligible plan or credit use requires a separate grant. If disabled, choose **Enable plan use**. Choose **Load models** for the intended registration. Equal emails can have distinct registration labels.
+- **API billing** · Choose **Add API key**, paste your own OpenAI API key into the masked field and choose **Connect key**. This uses separate API billing. Never paste credentials into a prompt. Removing a key in Thinkspace does not revoke it at OpenAI.
+- Select a listed model and choose **Verify and use model**. This spends one short synthetic request on the selected account. Only a completed strict response activates the choice. Some listed models may fail verification. Use **Refresh list** to check availability. Switching back to a previously verified account checks the catalog again.
+- The composer identifies the billing method. **Submitted context** shows the stored choice and reported usage when present. **Retry original request** retains the accepted account and model. **Create revised request** uses current settings at the next send. A removed key or an old request without a registration cannot use another connection automatically.
+- For a limit, check [ChatGPT usage](https://chatgpt.com/settings/usage) or [API usage](https://platform.openai.com/usage) and explicitly resume when available. For revoked credentials, sign in again or add a replacement key. **Sign out** attempts remote revocation and clears the local session. If the app cannot confirm revocation, disconnect it in ChatGPT settings.
+- If **Connection disabled** appears, check protected storage. After a failed session update, use **Sign in again** on the original registration. If sign-out was uncertain, use **Retry local sign-out** after repairing storage and disconnect Thinkspace in ChatGPT settings. For an API key, retry **Remove key** or revoke it at OpenAI. If storage could not save the recovery record, restarting can load the previous credentials. Resolve the warning before restarting.
+
+[Official integration gate, reproducible tests and limitations](evidence/providers/README.md) · [Accepted local architecture](../../docs/architecture/adr/0012-provider-accounts.md)
+
+## Local storage and recovery
+
+One loopback server owns `~/.thinkspace/providers`. On macOS the login Keychain holds the key for the encrypted account file. On other supported POSIX hosts the account file contains **plaintext credentials** protected by an owner-only directory and file. The SQLite workspace contains **plaintext content**, including submitted context. A disposable `THINKSPACE_DB` still shares the normal account settings. The historical lab uses its own environment-key adapter.
+
+Stop the server before taking a consistent local backup or restoring data. Protect the database and any SQLite sidecar files together. Back up the vault separately with restricted permissions and protect the corresponding macOS Keychain key. Restoring a workspace alone does not restore its authorizations. Keep the current vault when restoring older workspace data. Never roll back to a vault with superseded tokens or signed-out connections. If the vault or wrapping key is lost, reconnect explicitly. Requests whose original registration is unavailable require **Create revised request**. Real-account restoration through the normal macOS Keychain still needs a separate owner-authorized restart check.
 
 ## Work on the Canvas
 
@@ -26,7 +45,7 @@ Open [the workspace](http://127.0.0.1:4178). Supply an authorized OpenAI API cre
 - Shift-click headings or press their **+** buttons to select two or more sources. Choose **Create discussion with selected sources**. Review each fixed path or Artifact, name the destination, then cancel or create the discussion. Creating it saves a draft without spending a model call. Review **Context inspector** before sending. You can remove a source, replace a changed Artifact or explicitly review a longer path. An individual message stays fixed.
 - Before creation, the landing question survives reload in the same browser tab if session storage is available. After creation, SQLite owns saved drafts. Local storage remembers the workspace, active editor, selection, Focus, detail overrides, viewport and acknowledgements. Use the same origin to return. A server restart never resubmits a draft.
 
-For a disposable workspace use `THINKSPACE_DB="$(mktemp -d)/workspace.sqlite" node --env-file=.env apps/workspace/server.mjs` from the repository root. Keep the credential server-side. The loopback app stores plaintext locally and sends submitted content to the configured provider. Stop with Ctrl+C. See [product validation](evidence/product-workspace/README.md) for isolated automated runs.
+For a disposable workspace use `THINKSPACE_DB="$(mktemp -d)/workspace.sqlite" node apps/workspace/server.mjs` from the repository root. Keep the credential server-side. The loopback app stores plaintext locally and sends submitted content to the configured provider. Stop with Ctrl+C. See [product validation](evidence/product-workspace/README.md) for isolated automated runs.
 
 If a creation response is lost, the app checks SQLite for the destination. **Check again** repeats only the read-only checks. Restore the server connection before checking. A recovered first question stays editable until you explicitly send it. If the lookup confirms there is no destination, retry with the retained input. When a reloaded tab cannot find a pending discussion in the current database, check the workspace and database selection before recreating it. Keep the same tab open while checking, especially if session storage is unavailable. [PR #9 review evidence](evidence/product-workspace/review/README.md)
 

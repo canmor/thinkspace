@@ -1,3 +1,4 @@
+import { Execution, useModelSettings } from "./accounts";
 import {commitCreation, pendingCreation, restoreCreation} from "./creation.mjs";
 import {CheckCreation, Compose, Search, Mark, Welcome, SendHint, WorkspaceMenu, projection} from "./product";
 import { Icon, modifier } from "./icons";
@@ -27,12 +28,26 @@ import {
   addTopic, place, segmentAt, segmentMessages, segmentPath, targetExists, targetKey,
 } from "../../workspace/topics.mjs";
 
-async function api(op, data = {}) {
+async function api(op, data = {}, preview) {
   const response = await fetch("/api", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ op, ...data }),
   });
+  if (response.ok && response.headers.get("content-type") === "application/x-ndjson") {
+    let buffer = "";
+    for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+      buffer += chunk;
+      const records = buffer.split("\n");
+      buffer = records.pop();
+      for (const line of records) {
+        const update = JSON.parse(line);
+        if ("generation" in update) return update.generation;
+        preview?.(update.text);
+      }
+    }
+    throw Error("Connection interrupted. Choose Save result again to retrieve this attempt.");
+  }
   const result = await response.json();
   if (!response.ok) {
     const error = Error(result.error || "Workspace request failed");
@@ -470,26 +485,30 @@ function CapturedSource({ artifact, capture, watch, current, update, disabled })
   </>;
 }
 
-function RequestStatus({ w, request: r, generation, older, busy, occupied, error, capturing, revise, run, watch, current }) {
+function RequestStatus({ w, request: r, preview, legacy, generation, older, busy, occupied, error, capturing, revise, run, watch, current }) {
   const waiting = inProgress(r);
-  const [title, guidance] = waiting ? ["Waiting for reply"] : describeFailure(r, generation);
+  const [title, guidance] = waiting ? ["Waiting for reply"] :
+    describeFailure(r, legacy && !generation?.raw ? { providerError: "legacy" } : generation);
   const retryable = r.status === "failed" || r.status === "interrupted";
   // Slider commits notify subscribers without rerendering App. Only a change
   // in eligibility needs to refresh this panel, not each new frame.
   const stale = useSyncExternalStore(watch, () =>
     retryable && Boolean(r.refinement) && !matchesBaseline(current(), r.refinement));
-  const canRetry = retryable && !stale;
+  const canRetry = retryable && !stale && !legacy;
   return (
     <details data-result={r.id} className={waiting ? "request-status" : "request-status failure"}
       open={!older || waiting}>
       <summary>{older && !waiting ? "Earlier request · " : ""}{title}{stale && " · Artifact changed"}</summary>
+      <Execution request={r} generation={generation}/>
       {waiting ? <>
         <p>{r.prompt}</p>
+        {preview && <p className="stream-preview" aria-label="Response preview">{preview}</p>}
         {error && <button onClick={() => run(false)}>
           {r.status === "running" ? "Save result again" : "Start accepted request"}
         </button>}
       </> : <>
         <p role="status">{r.refinement ? "This attempt left the artifact unchanged." : "No artifact was created."} {guidance}</p>
+        {legacy && generation?.raw && <p>This older request has no saved account. Create a revised request to use your chosen model.</p>}
         {stale && (
           <p>The revision or values changed. Retry is unavailable. Create a revised request using the current artifact.</p>
         )}
@@ -530,6 +549,8 @@ function focusPane(element) {
 }
 
 function App() {
+  const models = useModelSettings(api);
+  const [previews, setPreviews] = useState({});
   const [multi,setMulti] = useState([]);
   const [review,setReview] = useState(null);
   const [reviewing,setReviewing] = useState(false);
@@ -723,12 +744,12 @@ function App() {
             try {sessionStorage.removeItem("thinkspace.first.1");} catch {}
           }
           setError("Recovered the saved destination. Review the draft before sending.");
-          setList(await api("list"));
+          setList(await models.list());
           return;
         }
         if (!marker.destination) workspaceId.current = marker.workspace;
       }
-      const rows = await api("list");
+      const rows = await models.list();
       setList(rows);
       let last;
       try { last = localStorage.getItem("workspace"); } catch { /* No saved selection. */ }
@@ -817,7 +838,10 @@ function App() {
         return result;
       });
       if (!attemptId) return;
-      const generation = await api("result", { id, requestId: request.id, attemptId });
+      const stream = Boolean(request.input.configuration.protocol);
+      const generation = await api("result", { id, requestId: request.id, attemptId, stream },
+        text => setPreviews(previous => ({ ...previous, [key]: text })));
+      if (generation?.providerError) void models.refresh();
       if (!generation) return;
       const candidate = await admitResult(request, generation);
       try {
@@ -831,6 +855,11 @@ function App() {
       setError(error.message);
     } finally {
       executions.current.delete(key);
+      if (request.input.configuration.protocol) setPreviews(previous => {
+        const next = { ...previous };
+        delete next[key];
+        return next;
+      });
     }
   }
   // A reopened tab can finish an attempt still retained by this server. The server
@@ -842,12 +871,13 @@ function App() {
   function send(target, draft, artifact, workspace = w) {
     const key = targetKey(target);
     if (sending.current || busy || captureOperations.current[key]) return;
+    if (!models.controlled && !models.ready) return models.showSettings();
     // Fix the displayed input before waiting for any earlier writes or Worker
     // operations. The server still recompiles and compares at acceptance.
     const id = workspace.id;
     let input;
     try {
-      input = { id, submissionKey: draft.revision, draft,
+      input = { id, submissionKey: draft.revision, draft, selection: models.selection,
         context: draftContext(workspace, target, draft.attachments) };
       if (target.kind === "refine") {
         const { revision, state, source } = artifact;
@@ -1076,6 +1106,8 @@ function App() {
       };
       return (
         <RequestStatus w={w} key={r.id + ":" + r.status} request={r} generation={generation}
+          preview={previews[w.id + ":" + r.id]}
+          legacy={!models.controlled && !r.input.configuration.registration}
           older={r !== requests.at(-1)} busy={busy} occupied={occupied} error={error}
           capturing={Boolean(captures[targetKey(target)])} revise={revise}
           run={retry => perform(w.id, r, retry)} watch={watchArtifact}
@@ -1094,6 +1126,7 @@ function App() {
     return (
       <div className="composer">
         {requestStatus(target, draft)}
+        {models.billing}
         <label>
           <span className={target.kind === "refine" ? "" : "visually-hidden"}>{composerLabel(target)}</span>
           <textarea data-editor={target.id}
@@ -1176,6 +1209,8 @@ function App() {
               );
             }} />
             <RevisionDetails title="Submitted context">
+              <Execution request={w.requests.find(r => r.userMessage === message.replyTo)}
+                generation={w.generations.find(g => g.id === message.generation)}/>
               <Envelope w={w} submitted context={w.generations.find(g => g.id === message.generation)?.context}/>
             </RevisionDetails>
             <div className="answer-actions">
@@ -1306,6 +1341,7 @@ function App() {
     if (id !== w?.id && !starting) changeWorkspace(()=>api("read",{id}));
   }
   function newWorkspace(submit = false) {
+    if (submit && !models.controlled && !models.ready) return models.showSettings();
     const first = w ? "" : intro;
     setStarting(true);
     changeWorkspace(async()=>{
@@ -1403,6 +1439,7 @@ function App() {
           </select>
         </div>}
         <div className="header-actions">
+          {models.button}
           {(w || list.length > 0) && <button className="search-trigger" aria-label="Quick search" title="Quick search" onClick={()=>setSearch(true)}>
             <Icon name="search" size={17}/><span>Search</span><kbd>{modifier} K</kbd>
           </button>}
@@ -1413,9 +1450,11 @@ function App() {
         </div>
         {accepting !== null && <span role="status">Workspace switching pauses while submitting.</span>}
       </header>
+      {models.modal}
       {!w && <main className="landing">
         <Welcome />
         <div className="first">
+          {models.billing}
           <textarea onKeyDown={e=>{
             if ((e.metaKey || e.ctrlKey) && e.key==="Enter" && !e.nativeEvent.isComposing && intro.trim() && !starting) newWorkspace(true);
           }} aria-label="First question" value={intro} disabled={starting} onChange={e=>{

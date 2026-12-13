@@ -1,3 +1,4 @@
+import { legacyProvider } from "./legacy-provider.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -261,7 +262,7 @@ try {
   const document = await read(),
     view = await transform();
   await new Promise((resolve) => server.close(resolve));
-  server = await serve({ ...options, port, provider: live ? undefined : options.provider });
+  server = await serve({ ...options, port, provider: live ? legacyProvider : options.provider });
   await page.reload();
   await expect(editor(child)).toHaveValue(followup);
   await expect.poll(transform).toBe(view);

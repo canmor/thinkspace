@@ -8,7 +8,9 @@ An AI Thinking Workspace for complex problem solving: graph-based conversation, 
 
 [Responsive workspace review and screenshot comparisons](apps/workspace/evidence/workspace-polish/README.md) · [Proposed ADR 0011](docs/architecture/adr/0011-workspace-presentation.md)
 
-The local, single-user Product Workspace is the accepted MVP 01 baseline. [Re-review](apps/workspace/evidence/product-workspace/review/README.md) closed all three findings. The next milestone is Personal-use Evaluation 01. The original 2026-11-27 discovery handoff and milestone evidence follow.
+MVP 02 adds local, single-user model selection and account management to the [accepted MVP 01 workspace](apps/workspace/evidence/product-workspace/review/README.md). The next milestone is MVP 03, Personal Application Readiness. The original discovery handoff and milestone evidence follow.
+
+[MVP 02 model access and account settings](apps/workspace/README.md#model-settings) · [SIWC gate and evidence](apps/workspace/evidence/providers/README.md) · [PR review checks](apps/workspace/evidence/providers/review/README.md) · [Accepted ADR 0012](docs/architecture/adr/0012-provider-accounts.md)
 
 ## Reading order
 - [Product](docs/product/vision.md)

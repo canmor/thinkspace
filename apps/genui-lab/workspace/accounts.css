@@ -1,0 +1,40 @@
+.models-trigger { border-color: var(--line); }
+.models-trigger span, .billing button {
+  max-width: 145px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.billing, .account-title, .account-actions, .model-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.billing { margin-top: 5px; font-size: 12px; gap: 4px 12px; }
+.billing button, .account-actions button { padding: 4px 0; font-size: inherit; }
+.billing button { display: block; max-width: min(240px, 100%); }
+.usage-link { display: inline-block; color: var(--accent); text-underline-offset: 3px; line-height: 26px; }
+.execution { overflow-wrap: anywhere; color: var(--muted); font-size: 12px; }
+.model-settings { width: min(505px, calc(100vw - 24px)); }
+.model-settings section { border-top: 1px solid var(--line); padding: 16px 0; }
+.model-settings h3 { font-size: 15px; }
+.model-settings p { margin: 5px 0 12px; font-size: 13px; }
+.model-settings footer { margin-top: 0; }
+.model-settings .outline { border-color: var(--control); }
+.model-settings [role="alert"] { color: var(--warning); }
+.model-settings label, .model-settings small, .model-settings .verify { display: block; }
+.model-settings .account-title small { color: var(--teal); background: var(--mint); padding: 2px 7px; border-radius: 5px; }
+.account-state { color: var(--muted); margin: 4px 0; font-size: 13px; }
+.account-actions { font-size: 13px; gap: 13px; }
+.model-row { margin: 8px 0; }
+.model-row select { flex: 1 1 170px; font-size: 14px; }
+.model-settings .verify { margin: 10px 0 5px; }
+.stream-preview { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 140px; overflow: auto; }
+@media (max-width: 900px) {
+  .models-trigger span, .models-trigger svg:last-child { display: none; }
+}
+@media (max-width: 400px) {
+  header:has(.models-trigger) .local { display: none; }
+  .header-actions:has(.models-trigger) button { padding-inline: 6px; }
+}

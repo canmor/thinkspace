@@ -4,16 +4,20 @@ import { resolve, dirname, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
 import { isDeepStrictEqual as equal } from "node:util";
+import { providers } from "./providers.mjs";
+import { openVault } from "./vault.mjs";
 import { openStore } from "./store.mjs";
 import { workspace } from "./domain.mjs";
 import { generate } from "./generate.mjs";
 import { requestOperations } from "./requests.mjs";
 import { upgrade } from "./topics.mjs";
 
-export async function serve({ path, port = 4178, provider }) {
+export async function serve({ path, port = 4178, provider, accounts }) {
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
+  if (provider && accounts) throw Error("Choose one provider boundary");
+  if (!provider) accounts ??= providers(openVault());
   const store = openStore(path);
-  const requests = requestOperations(store, provider);
+  const requests = requestOperations(store, provider || accounts);
   requests.recover();
   const root = fileURLToPath(
     new URL("../genui-lab/dist-workspace/", import.meta.url),
@@ -26,6 +30,21 @@ export async function serve({ path, port = 4178, provider }) {
       const route = new URL(req.url, origin).pathname;
       res.setHeader("Cache-Control", "no-store");
       res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Referrer-Policy", "same-origin");
+      if (route === "/auth/callback" && req.method === "GET" && accounts) {
+        let success = false;
+        try {
+          await accounts.callback(new URL(req.url, origin).searchParams);
+          success = true;
+        } catch { /* Show a local, fixed message. Never echo callback data. */ }
+        res.writeHead(303, { Location: success ? "/auth/finished" : "/auth/stopped" });
+        return res.end();
+      }
+      if (route === "/auth/finished" || route === "/auth/stopped") {
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        return res.end((route === "/auth/finished" ? "Signed in." : "Authorization stopped.") +
+          " Return to Model settings in Thinkspace. You can close this tab.");
+      }
       if (route === "/api") {
         if (
           req.method !== "POST" ||
@@ -44,7 +63,11 @@ export async function serve({ path, port = 4178, provider }) {
         const input = JSON.parse(Buffer.concat(chunks)),
           { op, id, revision } = input;
         let result;
-        if (op === "list") result = store.list();
+        if (op === "settings") result = accounts ? accounts.view() : { controlled: true };
+        else if (op === "account" && accounts) result = await accounts.action(input, origin);
+        else if (op === "list") result = input.settings
+          ? { rows: store.list(), settings: accounts ? accounts.view() : { controlled: true } }
+          : store.list();
         else if (op === "create") {
           const value = upgrade(workspace(input.name));
           // The client can look up a lost INSERT receipt by this UUID. The
@@ -64,6 +87,16 @@ export async function serve({ path, port = 4178, provider }) {
         } else if (op === "read") result = requests.read(id);
         else if (op === "accept") result = await requests.accept(input);
         else if (op === "run") result = requests.run(input);
+        else if (op === "result" && input.stream && accounts) {
+          res.setHeader("Content-Type", "application/x-ndjson");
+          let last = 0;
+          const generation = await requests.result(input, text => {
+            if (res.destroyed || res.writableNeedDrain || Date.now() - last < 70) return;
+            last = Date.now();
+            res.write(JSON.stringify({ text }) + "\n");
+          });
+          return res.end(JSON.stringify({ generation }) + "\n");
+        }
         else if (op === "result") result = await requests.result(input);
         else if (op === "finish") result = await requests.finish(input);
         else if (op === "save") {
@@ -79,7 +112,7 @@ export async function serve({ path, port = 4178, provider }) {
             throw Error("Published messages, inputs and attempts can only change through request operations");
           result = { revision: store.save(input.value, revision) };
         }
-        else if (op === "generate") {
+        else if (op === "generate" && provider) {
           const current = store.read(id);
           if (current.value.schema !== 1) throw Error("Use a saved draft to submit");
           if (current.revision !== revision) throw Error("Workspace changed");
@@ -120,15 +153,25 @@ export async function serve({ path, port = 4178, provider }) {
       );
       res.end(asset);
     } catch (e) {
+      if (res.headersSent) return res.end();
       res.statusCode = 400;
-      res.end(JSON.stringify({ error: e.message }));
+      res.end(JSON.stringify({ error: e instanceof SyntaxError ? "Invalid request" : e.message }));
     }
   });
-  await new Promise((ok, fail) => {
-    server.once("error", fail);
-    server.listen(port, "127.0.0.1", ok);
-  });
-  server.on("close", () => store.close());
+  function release() {
+    accounts?.close();
+    store.close();
+  }
+  try {
+    await new Promise((ok, fail) => {
+      server.once("error", fail);
+      server.listen(port, "127.0.0.1", ok);
+    });
+  } catch (e) {
+    release();
+    throw e;
+  }
+  server.on("close", release);
   return server;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -19,7 +19,7 @@ flowchart TD
   DB --> S[SQLite / local files]
 ```
 
-Presentation is a projection of domain state. Orchestrator coordinates use cases; engines own business rules. Model provider abstracts listModels, capabilities, streaming generate, usage, errors and cancellation. Preserve capabilities instead of lowest common denominator; report unsupported functionality. Do not assume subscription authorization, memory, history, tools or native GenUI are available via inference API. Verify official eligibility and commercial conditions; BYOK fallback. Credentials in OS secure storage or server-side local process, never browser state.
+Presentation is a projection of domain state. Orchestrator coordinates use cases; engines own business rules. Model provider abstracts listModels, capabilities, streaming generate, usage, errors and cancellation. Preserve capabilities instead of lowest common denominator; report unsupported functionality. Do not assume subscription authorization, memory, history, tools or native GenUI are available via inference API. [ADR 0012](adr/0012-provider-accounts.md) defines the local provider boundary. Plan access depends on the grant and model. The user explicitly selects separate API billing. The server owns credential storage.
 
 Deployment proposal: GenUI Lab local Web app (React/TS/Vite); later desktop PoC React Flow, SQLite, Tauri candidate, Electron alternative. Native SwiftUI/AppKit shell with WKWebView is an option if system integration warrants it. Pure Native has potential benefits but greater GenUI ecosystem integration cost. Defer shell decision until benchmark. Use macOS-inspired app chrome and Apps SDK UI for generated content, with consistent tokens. WebKit compatibility and licensing require verification.
 

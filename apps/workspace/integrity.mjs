@@ -191,6 +191,19 @@ function validateReference(w, r) {
   }
 }
 
+function validExecution({ model, configuration: config }) {
+  if (config?.protocol === "responses-2b1") {
+    const fields = ["model", "provider", "protocol", "registration", "stream", "store"];
+    if (config.provider === "api") fields.push("max_output_tokens");
+    return config.model === model && ["api", "chatgpt"].includes(config.provider) &&
+      /^[0-9a-f-]{36}$/.test(config.registration) && config.stream === true && config.store === false &&
+      (config.provider !== "api" || config.max_output_tokens === 2048) &&
+      Object.keys(config).every(field => fields.includes(field));
+  }
+  return config?.arm?.model === model && Number.isSafeInteger(config.arm.tokens) &&
+    Number.isSafeInteger(config.seed);
+}
+
 function validateCanvas(w, unique) {
   check(Array.isArray(w.segments) && object(w.drafts) && Array.isArray(w.requests), "canvas collections");
   if (w.fork !== null) {
@@ -246,9 +259,7 @@ function validateCanvas(w, unique) {
       ["accepted", "running", "succeeded", "failed", "interrupted", "conflict"].includes(r.status) &&
       Array.isArray(r.attempts) && Array.isArray(r.input?.messages) &&
       r.input.context?.version === 2 && string(r.input.model) &&
-      r.input.configuration?.arm?.model === r.input.model &&
-      Number.isSafeInteger(r.input.configuration.arm.tokens) &&
-      Number.isSafeInteger(r.input.configuration.seed),
+      validExecution(r.input),
     "request input or execution");
     keys.add(r.submissionKey);
     const c = w.conversations.find(c => c.id === r.conversation);

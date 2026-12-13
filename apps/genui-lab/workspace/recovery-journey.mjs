@@ -1,3 +1,4 @@
+import { legacyProvider } from "./legacy-provider.mjs";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -82,10 +83,10 @@ try {
   await shot("03-review");
   await expect.poll(() => Object.values(saved().drafts)[0]?.text).toBe(await message.inputValue());
   if (live) {
-    // Replace the recorded adapter with the normal production server, preserving SQLite and origin.
+    // Replace the recorded adapter with the historical BYOK adapter, preserving SQLite and origin.
     const port = server.address().port;
     await close(server);
-    server = await serve({path,port});
+    server = await serve({path,port,provider:legacyProvider});
     await page.reload();
     await expect(message).toHaveValue(suggestion+" Keep the synthetic label visible above the controls.");
   }
