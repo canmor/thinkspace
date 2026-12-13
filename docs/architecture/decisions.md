@@ -40,3 +40,5 @@ Goal 3 · [ADR 0006](adr/0006-integrated-walking-skeleton.md) records the accept
 2026-12-12 · [ADR 0010](adr/0010-product-workspace.md) is accepted for the local, single-user Personal-use MVP 01 Product Workspace. [Re-review of fdae1ed](https://github.com/canmor/thinkspace/pull/9#pullrequestreview-6313330523) closed R9-01–03. Personal-use Evaluation 01 will inform the next increment.
 
 2026-12-13 · [ADR 0011](adr/0011-workspace-presentation.md) proposes responsive Canvas navigation, reading behavior and attachment comparisons for the existing product workspace. [Visual review](../../apps/workspace/evidence/workspace-polish/README.md)
+
+2026-12-13 · [Proposed ADR 0012](adr/0012-provider-accounts.md) covers local ChatGPT plan access, explicit API billing and streamed Responses. [Account-scoped evidence](../../apps/workspace/evidence/providers/README.md) informs A-05 and A-06. Broader eligibility and acceptance remain open.

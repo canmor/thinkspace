@@ -1,3 +1,4 @@
+import { guidance } from "../../workspace/provider-errors.mjs";
 export function describeFailure(request, generation) {
   const attempt = request.attempts.at(-1);
   const detail = attempt?.diagnostic || "";
@@ -5,6 +6,7 @@ export function describeFailure(request, generation) {
     return ["Artifact changed", "Start a new refinement from its current values."];
   if (request.status === "interrupted")
     return ["Request interrupted", "The server restarted before the result was saved. The provider may have processed the request."];
+  if (generation?.providerError && Object.hasOwn(guidance, generation.providerError)) return guidance[generation.providerError];
   if (generation?.status === "truncated" || detail === "Incomplete output: length")
     return ["Output cut short", "The model stopped before finishing. Ask for a concise, complete response."];
   if (generation?.status === "refused")

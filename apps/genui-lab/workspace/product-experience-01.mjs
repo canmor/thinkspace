@@ -37,8 +37,10 @@ const closed = child => child.exitCode === null && child.signalCode === null
   ? (child.kill(), once(child, "exit")) : Promise.resolve();
 async function startBackend(requestedPort = 0) {
   const module = new URL("../../workspace/server.mjs", import.meta.url).href;
-  const code = `import { serve } from ${JSON.stringify(module)};
-    const server = await serve({ path: process.argv[1], port: Number(process.argv[2]) });
+  const adapter = new URL("./legacy-provider.mjs", import.meta.url).href;
+  const code = `import { legacyProvider } from ${JSON.stringify(adapter)};
+    import { serve } from ${JSON.stringify(module)};
+    const server = await serve({ provider: legacyProvider, path: process.argv[1], port: Number(process.argv[2]) });
     console.log(server.address().port);`;
   server = spawn(process.execPath, ["--input-type=module", "-e", code, database, String(requestedPort)],
     { stdio: ["ignore", "pipe", "inherit"] });

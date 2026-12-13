@@ -10,6 +10,8 @@ An AI Thinking Workspace for complex problem solving: graph-based conversation, 
 
 The local, single-user Product Workspace is the accepted MVP 01 baseline. [Re-review](apps/workspace/evidence/product-workspace/review/README.md) closed all three findings. The next milestone is Personal-use Evaluation 01. The original 2026-11-27 discovery handoff and milestone evidence follow.
 
+[MVP 02 model access and account settings](apps/workspace/README.md#model-settings) · [SIWC gate and evidence](apps/workspace/evidence/providers/README.md) · [Proposed ADR 0012](docs/architecture/adr/0012-provider-accounts.md)
+
 ## Reading order
 - [Product](docs/product/vision.md)
 - [Architecture](docs/architecture/overview.md)

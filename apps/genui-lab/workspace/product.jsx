@@ -23,7 +23,7 @@ export function projection(art) {
   return text.length > 180 ? text.slice(0, 179).trimEnd() + "…" : text;
 }
 
-function Modal({ children, close, title, className }) {
+export function Modal({ children, close, title, className }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
     const dialog = ref.current;

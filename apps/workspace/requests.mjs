@@ -1,12 +1,14 @@
 import { isDeepStrictEqual as equal } from "node:util";
 import { matchesBaseline } from "./artifact.mjs";
 import { append, history } from "./domain.mjs";
+import { checkPublication } from "./submission.mjs";
 import { execute, prepare } from "./generate.mjs";
 import { forkTopic, place, targetExists, targetKey, upgrade } from "./topics.mjs";
 
 export const pending = status => status === "accepted" || status === "running";
 
 export function requestOperations(store, provider) {
+  const generate = typeof provider === "function" ? provider : provider.generate;
   // The persisted attempt owns the slot. This map retains its single provider
   // promise and result across transport and publication retries in this process.
   const results = new Map();
@@ -43,7 +45,7 @@ export function requestOperations(store, provider) {
       }
     }
   }
-  async function accept({ id, submissionKey, draft, context, baseline }) {
+  async function accept({ id, submissionKey, draft, context, baseline, selection }) {
     const record = read(id), w = record.value;
     const { target, text, revision, attachments } = draft;
     if (typeof submissionKey !== "string" || !submissionKey)
@@ -77,7 +79,8 @@ export function requestOperations(store, provider) {
         { ...first, source: c.id, snapshot: c.id }, ...context.included.slice(1),
       ] };
     }
-    const input = await prepare(w, c, text, { refinement, context }, attachments);
+    const input = await prepare(w, c, text, { refinement, context }, attachments,
+      provider.snapshot && (() => provider.snapshot(selection)));
     const historyBoundary = history(w, c).at(-1)?.id ?? null;
     const userMessage = a ? null : append(c, "user", text).id;
     const request = {
@@ -120,20 +123,28 @@ export function requestOperations(store, provider) {
     request.attempts.push(attempt);
     request.status = "running";
     record = save(record);
-    const result = execute(request.input, provider).then(generation => ({
+    const stream = { text: "", listeners: new Set() };
+    const result = execute(request.input, generate, text => {
+      stream.text = text;
+      for (const send of stream.listeners) send(text);
+    }).then(generation => ({
       ...generation, instruction: request.prompt, conversation: request.conversation,
       ...(request.refinement ? { artifact: request.target.id, baseRevision: request.refinement.revision } : {}),
     }));
-    results.set(attempt.id, result);
+    results.set(attempt.id, { result, stream });
     return { record, attemptId: attempt.id };
   }
-  async function result({ id, requestId, attemptId }) {
+  async function result({ id, requestId, attemptId }, progress) {
     const request = find(read(id).value, requestId);
     if (request.status !== "running" || request.attempts.at(-1)?.id !== attemptId)
       return null;
     const pending = results.get(attemptId);
     if (!pending) throw Error("Provider result is unavailable");
-    return pending;
+    if (!progress) return pending.result;
+    if (pending.stream.text) progress(pending.stream.text);
+    pending.stream.listeners.add(progress);
+    try { return await pending.result; }
+    finally { pending.stream.listeners.delete(progress); }
   }
   async function finish({ id, requestId, attemptId, candidate }) {
     const starting = read(id);
@@ -141,7 +152,14 @@ export function requestOperations(store, provider) {
     if (initial.status !== "running" || initial.attempts.at(-1)?.id !== attemptId)
       return starting;
     const attemptResult = results.get(attemptId);
-    const generation = attemptResult ? await attemptResult : null;
+    const generation = await attemptResult?.result;
+    if (generation && initial.input.configuration.protocol && !candidate?.diagnostic) {
+      try {
+        await checkPublication(initial, generation, candidate);
+      } catch {
+        candidate = { category: "admission", diagnostic: "Completed response did not match the admitted result." };
+      }
+    }
     const record = read(id);
     const w = record.value, request = find(w, requestId), attempt = request.attempts.at(-1);
     if (request.status !== "running" || attempt?.id !== attemptId)

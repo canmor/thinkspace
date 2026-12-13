@@ -1,0 +1,40 @@
+✔ binding identity and complete contracts control migration; new fields keep admitted defaults (1.065833ms)
+✔ empty, duplicate, absent and failed captures leave all sources untouched (3.745458ms)
+✔ review rejects a changed path or changed values before allocating anything (0.366708ms)
+✔ two selected segments keep their own endpoints and the compiler deduplicates only at send (1.024375ms)
+✔ anchors, direct inclusion, snapshot stability, missing sources and byte budget (3.01575ms)
+✔ provider receives the inspected attributed history (2.714333ms)
+✔ legacy workspace opens; invalid identities, references and version contracts fail at both SQLite boundaries (13.50525ms)
+✔ provider exception retains attributed request and retry diagnosis (2.096208ms)
+✔ dynamic registration, single-use state, PKCE, separate identity and explicit reconsent (62.486709ms)
+✔ issuer, audience, nonce, signature, expiry, subject and issued client are bound (35.330875ms)
+✔ encrypted owner-only state restores, rejects wrong keys, concurrent owners and insecure modes (10.334459ms)
+✔ rotating credentials serialize across requests, survive restart and stop on revoked refresh (52.138334ms)
+✔ plan eligibility, usage lock after deltas, temporary errors, no automatic API fallback and sign-out (454.534ms)
+✔ split UTF-8 SSE previews only prose, terminal output and safe numeric usage win (1.506375ms)
+✔ BYOK acceptance freezes registration and model through settings changes, replay, failure and retry (58.987459ms)
+✔ failed verification never selects a model or spends the other account's balance (44.432792ms)
+✔ two workspaces with the same email keep separate grants and logout stops an in-flight stream (42.276125ms)
+✔ publication rejects an unvalidated frame even beside a completed stream (81.306416ms)
+✔ new acceptance uses the conditional T13 guidance without benchmark input (4.668083ms)
+✔ diagnostics distinguish stages and editable suggestions keep requirements (0.4445ms)
+✔ R7-01: truncation and malformed envelopes preserve text-only intent (0.188292ms)
+✔ R7-01: refinement advice respects the original instruction and explains conflicts separately (0.151875ms)
+✔ T13 matched restraint receipts contain only a single sentence and identical paired inputs (1.4505ms)
+✔ missing credentials give server-side setup guidance without asking for a browser secret (0.148167ms)
+✔ AC-09/10/12/13/14/15/16: fork is atomic, retries reuse input and cuts preserve ownership (19.733ms)
+✔ AC-18: acceptance and result write failures recover only durable state (5.841292ms)
+✔ AC-19/21: migration preserves old captures and originals, validates new captures and budget (496.652334ms)
+✔ pre-upgrade retry keeps baseline system input and a new request uses compact guidance (5.485791ms)
+✔ R7-02: stale initial and interrupted refinements spend no provider call or pending slot (110.445166ms)
+✔ stale context cannot accept a request or split a previewed fork (2.9755ms)
+✔ restart restores branch, anchor and positions and rejects a stale writer (8.442375ms)
+✔ HTTP generation checks the exact stored snapshot before calling the provider (309.182125ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 916.918167
