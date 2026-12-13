@@ -1,3 +1,4 @@
+import { decodeEnvelope } from "../genui-lab/src/envelope.ts";
 import { migrateControls } from "./artifact.mjs";
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -105,17 +106,15 @@ export async function submissionInstruction(
 export async function checkPublication(request, generation, candidate) {
   if (generation.status !== "completed" || !generation.raw || !candidate)
     throw Error("Missing completed generation");
-  const { blocks } = JSON.parse(generation.raw);
+  const { blocks, view, state } = decodeEnvelope(generation.raw);
   const index = blocks.findIndex(b => b.type === "ui");
-  if (index !== candidate.block || blocks.filter(b => b.type === "ui").length > 1)
-    throw Error("Unexpected UI block");
-  if (index === -1) {
+  if (index !== candidate.block) throw Error("Unexpected UI block");
+  if (!view) {
     if (request.refinement || candidate.frame) throw Error("Missing UI");
     return;
   }
-  const { source, state } = blocks[index];
-  const initial = state.length ? Object.fromEntries(state.map(e => [e.name, e.value])) : undefined;
-  let frame = await evaluate(source, initial);
+  const { source } = view;
+  let frame = await evaluate(source, state);
   if (request.refinement) {
     const previous = await evaluate(request.refinement.source, request.refinement.state);
     frame = await evaluate(source, migrateControls(previous, frame));

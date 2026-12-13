@@ -7,12 +7,13 @@ const headers = (credential) => ({
   Authorization: "Bearer " + credential,
   "Content-Type": "application/json",
 });
-export async function discover(fetcher, credential, provider) {
+export async function discover(fetcher, credential, provider, signal) {
+  const timeout = AbortSignal.timeout(20_000);
   const body = await readJSON(
     await fetcher(resource + "/models", {
       headers: headers(credential),
       redirect: "error",
-      signal: AbortSignal.timeout(20_000),
+      signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
     }),
   );
   const models =

@@ -9,8 +9,8 @@ Accepted = explicit product agreement, not technical verification. Proposed = re
 | A-02 | Proposed | Topic-level graph + linear messages, immutable branch anchors |
 | A-03 | Proposed | Context compilation separated from history; direct references; merge via synthesis |
 | A-04 | Proposed | Artifact identity/version/state/provenance separated |
-| A-05 | Proposed | Provider ports and local-first storage |
-| A-06 | Validate | Official SIWC eligibility, usage, commercial rules; BYOK fallback |
+| A-05 | Accepted | Local single-user provider boundary, separate account vault and SQLite workspace storage |
+| A-06 | Validate | Official plan access verified for the tested account and gpt-6.2-sol only. Other eligibility and commercial terms remain open. API billing requires explicit selection. |
 | UI-01 | Proposed | Web Lab React/TS/Vite, reuse Apps SDK UI |
 | UI-02 | Validate | json-render vs OpenUI Lang, free SVG, reactivity, state persistence |
 | UI-03 | Proposed | Declarative UI first, executable sandbox later |
@@ -41,4 +41,4 @@ Goal 3 · [ADR 0006](adr/0006-integrated-walking-skeleton.md) records the accept
 
 2026-12-13 · [ADR 0011](adr/0011-workspace-presentation.md) proposes responsive Canvas navigation, reading behavior and attachment comparisons for the existing product workspace. [Visual review](../../apps/workspace/evidence/workspace-polish/README.md)
 
-2026-12-13 · [Proposed ADR 0012](adr/0012-provider-accounts.md) covers local ChatGPT plan access, explicit API billing and streamed Responses. [Account-scoped evidence](../../apps/workspace/evidence/providers/README.md) informs A-05 and A-06. Broader eligibility and acceptance remain open.
+2026-12-13 · [ADR 0012](adr/0012-provider-accounts.md) records acceptance of the local MVP 02 product direction and core architecture. [Account-scoped evidence](../../apps/workspace/evidence/providers/README.md) establishes feasibility on one account and model. [PR #10 checks](../../apps/workspace/evidence/providers/review/README.md) cover credential persistence failures, grant restrictions after rotation and the independent publication gate.

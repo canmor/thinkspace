@@ -1,6 +1,6 @@
 # MVP 02 · Official access feasibility gate
 
-2026-12-13 · starting point 2a0623a on origin/main. A-05 remains proposed and A-06 requires account-level verification. The older MVP 01 live receipt covers Chat Completions with a key only.
+2026-12-13 · starting point 2a0623a on origin/main. The older MVP 01 live receipt covers Chat Completions with a key only. [PR #10 follow-up](review/README.md) records local acceptance under A-05 and the subsequent controlled checks. The original account-specific A-06 observations below remain unchanged.
 
 ## Before implementation
 

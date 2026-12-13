@@ -1,6 +1,17 @@
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  fsyncSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -46,8 +57,23 @@ export function openVault(
     const path = join(dir, "accounts.json");
     const write = (value) => {
       const temp = join(dir, randomUUID() + ".tmp");
-      writeFileSync(temp, JSON.stringify(value), { flag: "wx", mode: 0o600, flush: true });
-      renameSync(temp, path);
+      const directory = openSync(dir, "r");
+      try {
+        writeFileSync(temp, JSON.stringify(value), { flag: "wx", mode: 0o600, flush: true });
+        renameSync(temp, path);
+        // The recovery record's directory entry must be committed before
+        // sending a rotating token to the issuer.
+        fsyncSync(directory);
+      } catch (e) {
+        try {
+          unlinkSync(temp);
+        } catch {
+          // The rename may already have completed.
+        }
+        throw e;
+      } finally {
+        closeSync(directory);
+      }
     };
     if (!existsSync(path)) write({ host: "urn:uuid:" + randomUUID() });
     privatePath(path);
@@ -67,10 +93,16 @@ export function openVault(
     }
     return {
       host,
-      state,
+      get state() {
+        return state;
+      },
       save(next) {
         try {
-          if (!wrappingKey) return write({ host, state: next });
+          if (!wrappingKey) {
+            write({ host, state: next });
+            state = next;
+            return;
+          }
           key ??= wrappingKey(host, true);
           const iv = randomBytes(12);
           const cipher = createCipheriv("aes-256-gcm", key, iv);
@@ -81,6 +113,7 @@ export function openVault(
             iv: iv.toString("base64"),
             tag: cipher.getAuthTag().toString("base64"),
           });
+          state = next;
         } catch {
           throw new ProviderError("storage");
         }

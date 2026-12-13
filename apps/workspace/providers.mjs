@@ -11,14 +11,19 @@ export function providers(vault, fetcher = fetch) {
     notice,
     queue = Promise.resolve();
   const catalogs = new Map(),
-    sessions = new Map();
+    sessions = new Map(),
+    signingOut = new Set();
   const serial = (task) => {
     const result = queue.then(task);
     queue = result.catch(() => {});
     return result;
   };
   function commit(next) {
-    vault.save(next);
+    try {
+      vault.save(next);
+    } catch {
+      throw new ProviderError("storage");
+    }
     state = next;
   }
   function find(id) {
@@ -26,49 +31,94 @@ export function providers(vault, fetcher = fetch) {
     if (!account) throw new ProviderError("expired");
     return account;
   }
-  function update(account, activate = false) {
+  function replacing(account, active = state.active) {
     const accounts = state.accounts.map((a) => (a.id === account.id ? account : a));
     if (!accounts.includes(account)) accounts.push(account);
-    commit({ accounts, active: activate ? account.id : state.active });
+    return { accounts, active };
+  }
+  function update(account, activate = false) {
+    commit(replacing(account, activate ? account.id : state.active));
   }
   function invalidate(id) {
     sessions.get(id)?.abort();
     sessions.delete(id);
     catalogs.delete(id);
   }
+  // Before a rotating refresh or disconnect, replace this registration on
+  // disk with a credential-free recovery record. The queue excludes all other
+  // writes until the replacement commits. If even the first write fails,
+  // block locally and do not start the remote operation.
+  async function transition(account, recovery, apply) {
+    const { id } = account;
+    const removing = recovery !== "reconnect";
+    const blocked = replacing(
+      { ...account, session: null, model: null, welcome: false, recovery },
+      removing && state.active === id ? null : state.active,
+    );
+    if (removing) state = blocked;
+    try {
+      vault.save(blocked);
+      await apply();
+    } catch (e) {
+      // An explicit rejection did not issue a replacement. Keep the grant
+      // restrictions, including a required Resume, on this token set.
+      if (!removing && e instanceof ProviderError && ["expired", "limit", "consent"].includes(e.kind)) {
+        restrict(account, e);
+        throw e;
+      }
+      state = blocked;
+      invalidate(id);
+      // A final write might have failed while flushing an already renamed
+      // file. Reassert the credential-free record if storage allows it.
+      try {
+        vault.save(blocked);
+      } catch {
+        // No restart guarantee on unwritable storage.
+      }
+      throw new ProviderError(recovery);
+    }
+  }
   function check(account) {
+    if (account.recovery) throw new ProviderError(account.recovery);
+    if (signingOut.has(account.id)) throw new ProviderError("expired");
     if (!account.session) throw new ProviderError("expired");
     if (account.provider === "chatgpt" && (!allowed(account.session) || account.denied))
       throw new ProviderError("consent");
     if (account.paused) throw new ProviderError("limit");
   }
-  function markFailure(account, reason, model) {
+  function markFailure(account, signal, reason, model) {
     const error = safeError(reason);
     const current = state.accounts.find((a) => a.id === account.id);
-    if (current?.session === account.session) {
-      if (error.kind === "expired") {
-        invalidate(account.id);
-        update({ ...current, session: null, model: null });
-      } else if (model && current.model === model && ["unsupported", "ineligible"].includes(error.kind)) {
-        update({ ...current, model: null });
-      } else if (error.kind === "limit") update({ ...current, paused: true });
-      else if (error.kind === "consent" && account.provider === "chatgpt")
-        update({ ...current, denied: true, model: null });
-    }
+    // A controller lives for a grant. Rotation only replaces its token set.
+    if (signal.aborted || sessions.get(account.id)?.signal !== signal || !current?.session) throw error;
+    if (current.session === account.session || ["limit", "consent"].includes(error.kind))
+      restrict(current, error, model);
     throw error;
+  }
+  function restrict(account, error, model) {
+    let change;
+    if (error.kind === "limit") change = { paused: true };
+    else if (error.kind === "consent" && account.provider === "chatgpt")
+      change = { denied: true, model: null };
+    else if (error.kind === "expired") {
+      invalidate(account.id);
+      change = { session: null, model: null };
+    } else if (model && account.model === model && ["unsupported", "ineligible"].includes(error.kind))
+      change = { model: null };
+    else return;
+    // A storage error must not undo the restriction in this process.
+    state = replacing({ ...account, ...change });
+    commit(state);
   }
   async function access(id) {
     let account = find(id);
     check(account);
     if (account.provider === "chatgpt" && account.session.expires <= Date.now() + 60_000) {
-      let session;
-      try {
-        session = await renew(fetcher, account);
-      } catch (e) {
-        markFailure(account, e);
-      }
-      account = { ...account, session };
-      update(account);
+      await transition(account, "reconnect", async () => {
+        const session = await renew(fetcher, account);
+        account = { ...account, session };
+        update(account);
+      });
       check(account);
     }
     if (!sessions.has(id)) sessions.set(id, new AbortController());
@@ -87,7 +137,8 @@ export function providers(vault, fetcher = fetch) {
         id: a.id,
         provider: a.provider,
         label: (a.email || (a.provider === "api" ? "API key" : "ChatGPT")) + " · " + a.id.slice(0, 8),
-        signedIn: Boolean(a.session),
+        signedIn: Boolean(a.session) && !signingOut.has(a.id),
+        recovery: a.recovery && new ProviderError(a.recovery).message,
         plan: allowed(a.session) && !a.denied,
         paused: Boolean(a.paused),
         model: a.model,
@@ -114,15 +165,19 @@ export function providers(vault, fetcher = fetch) {
       const id = previous?.id ?? crypto.randomUUID();
       const plan = allowed(result.session);
       invalidate(id);
-      update({
-        ...previous,
-        id,
-        provider: "chatgpt",
-        ...result,
-        denied: false,
-        model: null,
-        welcome: plan && !previous?.welcomed,
-      });
+      const connect = () =>
+        update({
+          ...previous,
+          recovery: null,
+          id,
+          provider: "chatgpt",
+          ...result,
+          denied: false,
+          model: null,
+          welcome: plan && !previous?.welcomed,
+        });
+      if (previous) await transition(previous, "reconnect", connect);
+      else connect();
       notice = plan ? "Signed in. Choose a model to verify." : new ProviderError("consent").message;
     } catch (e) {
       notice = safeError(e).message;
@@ -159,17 +214,15 @@ export function providers(vault, fetcher = fetch) {
       if (action === "logout") {
         pending = null;
         invalidate(id);
-        const confirmed = account.provider === "api" || (await revoke(fetcher, account));
-        const accounts =
-          account.provider === "api"
-            ? state.accounts.filter((a) => a.id !== id)
-            : state.accounts.map((a) =>
-                a.id === id ? { ...a, session: null, model: null, welcome: false } : a,
-              );
-        commit({ accounts, active: state.active === id ? null : state.active });
-        notice = confirmed
-          ? "Disconnected locally."
-          : "Signed out locally. Remote revocation was not confirmed. Disconnect Thinkspace in ChatGPT settings.";
+        const key = account.provider === "api";
+        await transition(account, key ? "removeKey" : "disconnect", async () => {
+          const confirmed = key || (!account.recovery && (await revoke(fetcher, account)));
+          if (key) commit({ ...state, accounts: state.accounts.filter((a) => a.id !== id) });
+          else update({ ...find(id), recovery: null });
+          notice = confirmed
+            ? "Disconnected locally."
+            : "Signed out locally. Remote revocation was not confirmed. Disconnect Thinkspace in ChatGPT settings.";
+        });
       } else if (action === "welcome") update({ ...account, welcome: false, welcomed: true });
       else if (action === "resume") update({ ...account, paused: false });
       else if (action === "models" || action === "select" || action === "switch") {
@@ -179,7 +232,9 @@ export function providers(vault, fetcher = fetch) {
             throw new ProviderError("ineligible");
           // Recheck membership on activation, even if another tab loaded a list.
           catalogs.delete(id);
-          const models = await discover(fetcher, credential, current.provider);
+          if (signal.aborted) throw new ProviderError("expired");
+          const models = await discover(fetcher, credential, current.provider, signal);
+          if (signal.aborted) throw new ProviderError("expired");
           catalogs.set(id, models);
           const retained = current.model && models.some((m) => m.id === current.model);
           if (current.model && !retained) update({ ...current, model: null });
@@ -194,10 +249,11 @@ export function providers(vault, fetcher = fetch) {
               configuration(current.provider, id, model),
               signal,
             );
+            if (signal.aborted) throw new ProviderError("expired");
             update({ ...current, model, usage }, true);
           }
         } catch (e) {
-          markFailure(current, e, model);
+          markFailure(current, signal, e, model);
         }
       } else throw new ProviderError("settings");
     }
@@ -216,6 +272,7 @@ export function providers(vault, fetcher = fetch) {
     try {
       if (!config.registration) throw new ProviderError("legacy");
       const { account, credential, signal } = await serial(() => access(config.registration));
+      if (signal.aborted) throw new ProviderError("expired");
       if (!equal(config, configuration(account.provider, account.id, config.model)))
         throw new ProviderError("changed");
       let result;
@@ -224,7 +281,7 @@ export function providers(vault, fetcher = fetch) {
         if (signal.aborted) throw new ProviderError("expired");
       } catch (e) {
         await serial(() =>
-          markFailure(account, signal.aborted ? new ProviderError("expired") : e, config.model),
+          markFailure(account, signal, signal.aborted ? new ProviderError("expired") : e, config.model),
         );
       }
       return result;
@@ -237,10 +294,21 @@ export function providers(vault, fetcher = fetch) {
     view,
     snapshot,
     generate,
-    action: (input, origin) =>
-      serial(() => action(input, origin)).catch((e) => {
-        throw safeError(e);
-      }),
+    action(input, origin) {
+      const logout = input.action === "logout";
+      if (logout) {
+        // Stop new sends and in-flight work even while the queue is busy.
+        signingOut.add(input.id);
+        invalidate(input.id);
+      }
+      return serial(() => action(input, origin))
+        .catch((e) => {
+          throw safeError(e);
+        })
+        .finally(() => {
+          if (logout) signingOut.delete(input.id);
+        });
+    },
     callback: (query) => serial(() => callback(query)),
     close() {
       for (const controller of sessions.values()) controller.abort();

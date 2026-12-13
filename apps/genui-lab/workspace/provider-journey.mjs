@@ -12,8 +12,15 @@ const out = process.argv[2];
 await mkdir(out, { mode: 0o700 });
 const path = join(out, "private.sqlite"),
   fake = synthetic();
-const launch = (port) =>
-  serve({ path, port, accounts: providers(openVault(join(out, "runtime"), null), fake.fetch) });
+const launch = (port) => {
+  const vault = openVault(join(out, "runtime"), null);
+  const save = vault.save;
+  vault.save = (next) => {
+    if (fake.failSave?.()) throw Error("synthetic-storage-secret");
+    save(next);
+  };
+  return serve({ path, port, accounts: providers(vault, fake.fetch) });
+};
 let server = await launch(0);
 const port = server.address().port,
   origin = "http://127.0.0.1:" + port;
@@ -61,9 +68,9 @@ try {
     });
     await route.fulfill({ status: 302, headers: { location: origin + "/auth/callback?" + params } });
   });
-  async function login() {
+  async function login(label = "Continue with ChatGPT") {
     const popup = page.waitForEvent("popup");
-    await button("Continue with ChatGPT").click();
+    await button(label).click();
     const tab = await popup;
     await tab.waitForURL(origin + (decline ? "/auth/stopped" : "/auth/finished"));
     await tab.close();
@@ -159,10 +166,32 @@ try {
   await button("Sign out").click();
   await expect(button("Sign in again")).toBeVisible();
   assert.equal(fake.revoked, 1);
+  await login("Sign in again");
+  await expect(button("Load models")).toBeVisible();
+  fake.revokeStatus = 503;
+  fake.failSave = () => fake.revoked > 1;
+  await button("Sign out").click();
+  const recovery = page.locator(".registration [role=alert]");
+  await expect(recovery).toContainText("Disconnect Thinkspace in ChatGPT settings");
+  assert.equal(fake.revoked, 3);
+  const calls = fake.calls.length;
+  fake.failSave = null;
+  await close();
+  server = await launch(port);
+  await page.reload();
+  await button("Model settings").click();
+  await expect(recovery).toContainText("Sign-out not confirmed");
+  await expect(button("Load models")).toHaveCount(0);
+  await expect(button("Sign in again")).toBeVisible();
+  assert.doesNotMatch(await dialog.innerText(), /synthetic-(access|renew|storage-secret)|issued_client/);
+  await button("Retry local sign-out").click();
+  await expect(recovery).toHaveCount(0);
+  await expect(dialog).toContainText("Remote revocation was not confirmed");
+  assert.equal(fake.calls.length, calls);
   await button("Done").click();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: decline, verified plan, transient prose, interrupted UI, admitted retry, BYOK switch, restart, removal, logout",
+    "PASS: decline, verified plan, transient prose, interrupted UI, admitted retry, BYOK switch, restart, removal, logout, failed sign-out recovery",
   );
 } finally {
   await browser.close();

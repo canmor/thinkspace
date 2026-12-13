@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { shapes } from "../svg-schema";
+import { shapes } from "../svg-schema.ts";
 export const versions = {
   catalog: "1.1",
   policy: "1.5.0",

@@ -29,6 +29,18 @@ export const guidance = {
     "Protected storage unavailable",
     "Unlock the login keychain or check local file permissions and restart.",
   ],
+  reconnect: [
+    "Session update could not be confirmed",
+    "This connection is disabled. Check protected storage and sign in again to the original account.",
+  ],
+  disconnect: [
+    "Sign-out not confirmed",
+    "This connection is disabled here. Repair protected storage and retry sign-out before restarting. Disconnect Thinkspace in ChatGPT settings.",
+  ],
+  removeKey: [
+    "Key removal could not be confirmed",
+    "This connection is disabled here. Repair protected storage and remove the key before restarting or revoke it at OpenAI.",
+  ],
 };
 
 export class ProviderError extends Error {

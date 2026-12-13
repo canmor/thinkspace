@@ -227,7 +227,7 @@ function Settings({ settings, api, refresh, close, error, fail }) {
         )}
       </section>
       <footer>
-        {error ? (
+        {error && !settings?.accounts?.some((a) => a.recovery === error) ? (
           <p role="alert">{error}</p>
         ) : (
           <small role="status">
@@ -258,15 +258,18 @@ function Account({ account, active, act, disabled }) {
         {active && <small>Active</small>}
       </div>
       <div className="account-state">
-        {api
-          ? signedIn
-            ? "API billing · Connected"
-            : "API key revoked"
-          : !signedIn
-            ? "Signed out"
-            : "Signed in · Plan use " + (plan ? "authorized" : "disabled")}
+        {account.recovery
+          ? "Connection disabled"
+          : api
+            ? signedIn
+              ? "API billing · Connected"
+              : "API key revoked"
+            : !signedIn
+              ? "Signed out"
+              : "Signed in · Plan use " + (plan ? "authorized" : "disabled")}
         {model && " · " + model}
       </div>
+      {account.recovery && <p role="alert">{account.recovery}</p>}
       <div className="account-actions">
         {!api && (
           <button disabled={disabled} onClick={() => act("authorize", { id, consent: signedIn && !plan })}>
@@ -274,13 +277,13 @@ function Account({ account, active, act, disabled }) {
           </button>
         )}
         <UsageLink provider={provider} />
-        {(api || signedIn) && (
+        {(api || signedIn || account.recovery) && (
           <button disabled={disabled} onClick={() => act("logout", { id })}>
-            {api ? "Remove key" : "Sign out"}
+            {api ? "Remove key" : account.recovery ? "Retry local sign-out" : "Sign out"}
           </button>
         )}
       </div>
-      {paused ? (
+      {paused && signedIn ? (
         <p>
           Usage paused. Check limits first.{" "}
           <button className="outline" disabled={disabled} onClick={() => act("resume", { id })}>
